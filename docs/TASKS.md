@@ -5,7 +5,7 @@ Each task fits one sitting. Do milestones in order.
 ## M1: Engine and tests
 - [x] Scaffold Vite + React (JavaScript) with Vitest; fill in README setup
 - [x] Decide the metric counting convention and algorithm variants (DATA_MODEL.md)
-- [ ] JSDoc types, `buildRun` with freezing and cap, tests
+- [x] JSDoc types, `buildRun` with freezing and cap, tests
 - [ ] Bubble Sort generator, pseudocode, tests
 - [ ] Insertion Sort generator, pseudocode, tests
 - [ ] Merge Sort generator, pseudocode, tests

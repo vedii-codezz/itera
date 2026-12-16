@@ -1,0 +1,17 @@
+// Shared shapes. Source of truth: docs/DATA_MODEL.md
+
+/** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'} Role */
+/** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string}} Highlight */
+/** @typedef {{array: readonly number[], highlights: readonly Highlight[], line: number,
+ *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean}} Snapshot */
+/** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array', summary: string,
+ *             complexity: {best: string, average: string, worst: string, space: string},
+ *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,
+ *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */
+/** @typedef {{snapshots: readonly Snapshot[], truncated: boolean}} RunResult */
+/** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4}} PlaybackState */
+/** @typedef {{input: number[], lanes: {algorithmId: string, run: Snapshot[]}[],
+ *             playback: PlaybackState}} RaceSession */
+/** @typedef {{id: string, name: string, values: number[], target?: number}} Preset */
+
+export {}

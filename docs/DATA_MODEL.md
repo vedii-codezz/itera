@@ -5,7 +5,8 @@ Client-side only. All data is in memory; only the theme is stored (`localStorage
 ## Relationships
 ```
 Preset --fills--> input --+
-                          +--> buildRun --> run: Snapshot[] <--indexes-- PlaybackState
+                          +--> buildRun --> { snapshots, truncated }
+                          |                 snapshots <--indexes-- PlaybackState
 AlgorithmEntry -----------+
 
 RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, 1 PlaybackState
@@ -33,6 +34,7 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, 1 PlaybackState
 | `line` | number | 0-based pseudocode line |
 | `explanation` | string | One plain sentence |
 | `metrics` | object | Running totals, keys from `AlgorithmEntry.metrics` |
+| `done` | boolean | True only on the last Snapshot of a finished run |
 
 **Highlight**: `{ role, indices?: number[], range?: [start, end] }` (range is inclusive)
 Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found`, `best`. `pointer` also has `label` (`low`, `mid`, `high`).
@@ -102,11 +104,12 @@ The 8 presets (fixed values, so runs are repeatable):
 /** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'} Role */
 /** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string}} Highlight */
 /** @typedef {{array: readonly number[], highlights: readonly Highlight[], line: number,
- *             explanation: string, metrics: Readonly<Record<string, number>>}} Snapshot */
+ *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean}} Snapshot */
 /** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array', summary: string,
  *             complexity: {best: string, average: string, worst: string, space: string},
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,
  *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */
+/** @typedef {{snapshots: readonly Snapshot[], truncated: boolean}} RunResult */
 /** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4}} PlaybackState */
 /** @typedef {{input: number[], lanes: {algorithmId: string, run: Snapshot[]}[],
  *             playback: PlaybackState}} RaceSession */
@@ -115,5 +118,5 @@ The 8 presets (fixed values, so runs are repeatable):
 
 ## Rules
 - A Snapshot is never changed after it is yielded (copy the array, then freeze).
-- Cap: ~20,000 Snapshots per run.
+- Cap: 20,000 Snapshots per run (`SNAPSHOT_CAP`). A longer run is cut off and returns `truncated: true`.
 - Input validation (integers, count, range) happens in Input Studio, before `buildRun`.
