@@ -79,6 +79,8 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
   - Binary Search: the initial sort is not counted.
   - Comparisons count element values only, not index or loop checks.
   - Kadane: each "extend or restart" and "new best" check is 1 comparison.
+  - Kadane starts with `current = best = a[0]` and loops from index 1, so comparisons are 2(n - 1). It restarts only if `a[i] > current + a[i]`, and a new best must be strictly larger.
+  - Kadane on empty input (assumed; Input Studio never sends it): one done Snapshot with both sums 0.
 
 ## PlaybackState
 | Field | Type | Notes |

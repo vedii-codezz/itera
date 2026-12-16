@@ -3,6 +3,7 @@ import { insertionSort, insertionSortPseudocode } from './algorithms/insertionSo
 import { mergeSort, mergeSortPseudocode } from './algorithms/mergeSort.js'
 import { quickSort, quickSortPseudocode } from './algorithms/quickSort.js'
 import { binarySearch, binarySearchPseudocode } from './algorithms/binarySearch.js'
+import { kadane, kadanePseudocode } from './algorithms/kadane.js'
 
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
@@ -65,5 +66,17 @@ export const algorithms = [
     needsTarget: true,
     requiresSorted: true,
     run: binarySearch,
+  },
+  {
+    id: 'kadane',
+    name: 'Kadane',
+    category: 'array',
+    summary: 'Finds the contiguous run of values with the largest sum in a single pass.',
+    complexity: { best: 'O(n)', average: 'O(n)', worst: 'O(n)', space: 'O(1)' },
+    pseudocode: kadanePseudocode,
+    metrics: ['comparisons', 'currentSum', 'bestSum'],
+    needsTarget: false,
+    requiresSorted: false,
+    run: kadane,
   },
 ]
