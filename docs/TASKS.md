@@ -17,7 +17,7 @@ Each task fits one sitting. Do milestones in order.
 
 ## M2: Playback and core UI
 - [x] Add light/dark theme tokens (Tailwind already installed)
-- [ ] React Router with the ARCHITECTURE.md routes; `/`, `/visualizer` and `/library` (placeholder) already exist; app shell and top bar with the nav links
+- [ ] React Router with the ARCHITECTURE.md routes; `/`, `/visualizer` and `/library` (placeholder) already exist; app shell and top bar with the nav links; decide whether "Input Studio" in the nav gets its own `/input` route or opens the Visualizer panel
 - [x] `usePlayback`: play, pause, step, restart, speed, with tests
 - [x] SVG bars with highlight roles, negative values and `aux` values
 - [x] Playback Controls with keyboard shortcuts
@@ -25,7 +25,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Metrics Panel and explanation text
 - [x] Assemble the Visualizer screen (top-bar nav and "Edit input" are in the app-shell and Input Studio tasks)
 - [x] Input Studio: parsing, validation, tests
-- [ ] Input Studio: presets, target, preview, hand-off to Visualizer; the Visualizer's "Edit input" button replaces its temporary preset select; the studio passes the Binary Search target to the engine and the Visualizer highlights it
+- [x] Input Studio: presets, target, preview, hand-off to Visualizer; the Visualizer's "Edit input" button replaces its temporary preset select; the studio passes the Binary Search target to the engine and the Visualizer highlights it
 - [ ] Add Motion transitions and reduced-motion handling (bar heights done; bars do not yet travel on a swap, which needs element identity from the engine)
 
 ## Landing page (after M2, before M3)
