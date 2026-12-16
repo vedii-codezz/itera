@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import HeroBackground from '../components/HeroBackground.jsx'
+import { algorithms } from '../engine/registry.js'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-milky'
 const button = `inline-flex min-h-11 items-center justify-center rounded-lg px-6 font-semibold ${focusRing}`
@@ -35,6 +36,23 @@ export default function Landing() {
             </div>
           </div>
         </section>
+
+        <ul
+          aria-label="Algorithms"
+          className="flex flex-col gap-3 px-6 py-6 sm:flex-row sm:flex-wrap sm:justify-center"
+        >
+          {algorithms.map(({ id, name }) => (
+            <li key={id}>
+              {/* TODO: pass the chosen algorithm once the Visualizer exists */}
+              <Link
+                to="/visualizer"
+                className={`${button} w-full border border-silver/40 font-normal`}
+              >
+                {name}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </main>
 
       <footer className="flex flex-col gap-2 px-6 py-4 text-sm text-silver sm:flex-row sm:justify-between">
