@@ -1,3 +1,46 @@
+import { Link } from 'react-router'
+
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-milky'
+const button = `inline-flex min-h-11 items-center justify-center rounded-lg px-6 font-semibold ${focusRing}`
+
 export default function Landing() {
-  return <h1>Itera</h1>
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="flex items-center justify-between px-6 py-4">
+        <Link to="/" className={`font-semibold tracking-widest ${focusRing}`}>
+          ITERA
+        </Link>
+        <Link to="/library" className={`inline-flex min-h-10 items-center ${focusRing}`}>
+          Library
+        </Link>
+      </header>
+
+      <main className="flex flex-1 flex-col">
+        <section className="relative flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
+          <div className="relative z-10 flex w-full flex-col items-center gap-6">
+            <h1 className="text-4xl font-semibold md:text-5xl">Itera</h1>
+            {/* TODO: final pitch copy (docs/SPEC.md) */}
+            <p className="max-w-xl text-lg md:text-xl">
+              Watch algorithms run step by step, synced with pseudocode.
+            </p>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Link to="/visualizer" className={`${button} bg-mint text-black`}>
+                Open visualizer
+              </Link>
+              <Link to="/library" className={`${button} border border-milky`}>
+                Browse algorithms
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="flex flex-col gap-2 px-6 py-4 text-sm text-silver sm:flex-row sm:justify-between">
+        <a href="https://github.com/vedii-codezz/itera" className={focusRing}>
+          GitHub
+        </a>
+        {/* TODO: author and license */}
+      </footer>
+    </div>
+  )
 }

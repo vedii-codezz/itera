@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+/* Brand palette (docs/DESIGN.md). Keep in step with palette.js. */
+@theme {
+  --color-black: #0b0b0e;
+  --color-mint: #9fd5c8;
+  --color-red: #a01f2d;
+  --color-milky: #f1ede6;
+  --color-flashlight: #b76cde;
+  --color-silver: #c8cdd2;
+}
+
+/* shortcut: dark only, until the light/dark theme tokens task in M2. */
+@layer base {
+  body {
+    background: var(--color-black);
+    color: var(--color-milky);
+  }
+}

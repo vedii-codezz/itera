@@ -19,7 +19,7 @@ Read before working: `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md
 - JavaScript only (no TypeScript). JSDoc for shared shapes.
 - Function components and hooks.
 - Components `PascalCase.jsx`; other files `camelCase.js`.
-- Unit tests next to the source as `*.test.js`; E2E in `e2e/`.
+- Unit tests next to the source as `*.test.js` (or `*.test.jsx`); E2E in `e2e/`.
 - `src/engine/` is pure: no React, no DOM, no timers, no randomness.
 - Snapshots are immutable.
 - Colors come from theme tokens, never raw hex in components.
