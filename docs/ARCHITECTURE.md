@@ -52,8 +52,9 @@ registry (AlgorithmEntry)  +  input (values, target)
 ## Landing page background
 - Lazy-loaded on `/` only, so other routes do not download three.js.
 - The static CSS gradient shows while it loads, and stays if WebGL is unavailable or the load fails.
-- With reduced motion, the shader is not loaded at all.
+- With reduced motion, the shader loads with `animate="off"`.
 - `pixelDensity={1}`.
+- `three` is held at 0.186.x: ShaderGradient 2.4 does not compile its shader on 0.187. Check this before upgrading either.
 
 ## Libraries
 | Library | Reason |
@@ -87,10 +88,10 @@ itera/
       registry.js
       buildRun.js      drains a generator into the run cache
     playback/          usePlayback.js
-    components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars, ShaderBackground
+    components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars, HeroBackground, ShaderBackground
     views/             Landing, Visualizer, InputStudio, RaceMode, AlgorithmLibrary
     data/              presets.js
-    styles/            index.css (theme tokens)
+    styles/            index.css (theme tokens), palette.js (hex for the shader)
     App.jsx
     main.jsx
   e2e/                 Playwright specs

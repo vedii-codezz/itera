@@ -1,7 +1,9 @@
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import App from '../App.jsx'
+
+vi.mock('../components/ShaderBackground.jsx', () => ({ default: () => null }))
 
 test('the landing route renders its heading and both buttons', () => {
   const html = renderToString(

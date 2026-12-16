@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import HeroBackground from '../components/HeroBackground.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-milky'
 const button = `inline-flex min-h-11 items-center justify-center rounded-lg px-6 font-semibold ${focusRing}`
@@ -17,6 +18,7 @@ export default function Landing() {
 
       <main className="flex flex-1 flex-col">
         <section className="relative flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
+          <HeroBackground />
           <div className="relative z-10 flex w-full flex-col items-center gap-6">
             <h1 className="text-4xl font-semibold md:text-5xl">Itera</h1>
             {/* TODO: final pitch copy (docs/SPEC.md) */}

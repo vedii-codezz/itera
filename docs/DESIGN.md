@@ -95,7 +95,7 @@ TODO: brand fonts not specified. Assumed until decided:
 ### Shader gradient
 | Item | Direction |
 |---|---|
-| Colors | Black, Red, Flashlight (palette only) |
+| Colors | Black base, Mint and Flashlight accents |
 | Look | `waterPlane`, slow (`uSpeed` about 0.2). TODO: tune |
 | Scrim | Black at 70% or more over the whole hero, above the gradient, below the text |
 | Fallback | Static CSS gradient of the same three colors, with the same scrim |
@@ -113,7 +113,7 @@ Shader lighting can produce pixels brighter than the palette, so the worst case 
 The `focus` token is overridden to Milky inside the hero.
 
 ### Reduced motion
-- With `prefers-reduced-motion: reduce`, show the static CSS gradient and do not load the shader.
+- With `prefers-reduced-motion: reduce`, the shader renders a still frame (`animate="off"`).
 - Otherwise the hero has a visible pause/play button, because the motion runs longer than 5 seconds.
 - The canvas is decorative: `aria-hidden`, and it takes no pointer or touch input.
 

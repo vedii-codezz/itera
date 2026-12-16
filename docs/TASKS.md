@@ -31,7 +31,7 @@ Each task fits one sitting. Do milestones in order.
 ## Landing page (after M2, before M3)
 - [x] Route setup: `/` shows the Landing page, with placeholders for `/visualizer` and `/library`
 - [x] Hero layout: pitch, both buttons and footer ("Browse algorithms" shows a placeholder until the Algorithm Library exists)
-- [ ] Shader gradient with CSS fallback, scrim, pause button and reduced motion (ask before installing the dependencies)
+- [x] Shader gradient with CSS fallback, scrim, pause button and reduced motion
 - [ ] Algorithm row, with names from the registry
 - [ ] Responsive check at 360px and desktop, including touch scrolling over the hero
 

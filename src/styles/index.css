@@ -17,3 +17,11 @@
     color: var(--color-milky);
   }
 }
+
+/* Shown before the shader loads, and if WebGL fails. */
+.hero-gradient {
+  background:
+    radial-gradient(at 20% 25%, var(--color-mint), transparent 55%),
+    radial-gradient(at 80% 75%, var(--color-flashlight), transparent 55%),
+    var(--color-black);
+}
