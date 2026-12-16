@@ -100,6 +100,15 @@ TODO: brand fonts not specified. Assumed until decided:
 | Bars | SVG rects; value labels when space allows; negative values go below a zero baseline |
 | Code line | Active line: background tint, `text` left bar, ">" marker and bold. Long lines wrap. A step without a valid line keeps the previous one |
 
+## Input Studio
+- A panel on the Visualizer, opened by "Edit input". Nothing changes until "Visualize" accepts the draft.
+- Presets and "Randomize" (12 values, 1 to 49) fill the fields. A preset brings its target; Randomize keeps the current one.
+- Values may be separated by commas, spaces or new lines; extra separators are ignored. Enter submits.
+- The target field shows only for algorithms with `needsTarget`.
+- For algorithms with `requiresSorted`, unsorted values show "This input will be sorted".
+- Errors appear on submit, under the field, in the `text` token with an alert icon (no Red text on Black), and are announced. Editing the field clears its error.
+- "Reset" discards the draft and returns to the applied input.
+
 ## Metrics Panel
 - One row per key in the algorithm's `metrics`, then the step count, then best, average, worst and space complexity.
 - On the last step: a "Final totals" heading with a check icon, a `text` border and larger bold numbers.

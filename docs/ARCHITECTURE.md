@@ -90,9 +90,9 @@ itera/
       registry.js
       buildRun.js      drains a generator into the run cache
     playback/          playbackController.js (no React), usePlayback.js
-    components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), HeroBackground, ShaderBackground, ThemeToggle
+    components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), HeroBackground, ShaderBackground, ThemeToggle, InputStudio
     views/             Landing, Visualizer, InputStudio, RaceMode, AlgorithmLibrary
-    data/              presets.js, parseInput.js
+    data/              presets.js, parseInput.js, randomValues.js
     styles/            index.css (theme tokens), theme.js, palette.js (hex for the shader)
     App.jsx
     main.jsx
