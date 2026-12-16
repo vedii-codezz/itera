@@ -22,7 +22,7 @@
 |---|---|---|
 | `bg` | Black | Milky |
 | `text` | Milky | Black |
-| `text-muted` | Silver | Black at reduced opacity (keep 4.5:1) |
+| `text-muted` | Silver | Black at 70% opacity (7.0:1) |
 | `border` | Silver, low opacity | Black, low opacity |
 | `focus` | Flashlight | Black |
 

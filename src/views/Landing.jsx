@@ -1,9 +1,13 @@
 import { Link } from 'react-router'
 import HeroBackground from '../components/HeroBackground.jsx'
+import ThemeToggle from '../components/ThemeToggle.jsx'
 import { algorithms } from '../engine/registry.js'
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-milky'
-const button = `inline-flex min-h-11 items-center justify-center rounded-lg px-6 ${focusRing}`
+const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2'
+const focusRing = `${ring} focus-visible:outline-focus`
+// The hero stays dark in both themes, so it uses palette colors, not theme tokens.
+const heroRing = `${ring} focus-visible:outline-milky`
+const button = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6'
 
 export default function Landing() {
   return (
@@ -12,13 +16,16 @@ export default function Landing() {
         <Link to="/" className={`font-semibold tracking-widest ${focusRing}`}>
           ITERA
         </Link>
-        <Link to="/library" className={`inline-flex min-h-10 items-center ${focusRing}`}>
-          Library
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link to="/library" className={`inline-flex min-h-10 items-center ${focusRing}`}>
+            Library
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col">
-        <section className="relative flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
+        <section className="relative flex flex-1 flex-col items-center justify-center px-6 py-20 text-center text-milky">
           <HeroBackground />
           <div className="relative z-10 flex w-full flex-col items-center gap-6">
             <h1 className="text-4xl font-semibold md:text-5xl">Itera</h1>
@@ -27,10 +34,10 @@ export default function Landing() {
               Watch algorithms run step by step, synced with pseudocode.
             </p>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link to="/visualizer" className={`${button} bg-mint font-semibold text-black`}>
+              <Link to="/visualizer" className={`${button} ${heroRing} bg-mint font-semibold text-black`}>
                 Open visualizer
               </Link>
-              <Link to="/library" className={`${button} border border-milky font-semibold`}>
+              <Link to="/library" className={`${button} ${heroRing} border border-milky font-semibold`}>
                 Browse algorithms
               </Link>
             </div>
@@ -46,7 +53,7 @@ export default function Landing() {
               {/* TODO: pass the chosen algorithm once the Visualizer exists */}
               <Link
                 to="/visualizer"
-                className={`${button} w-full border border-silver/40`}
+                className={`${button} ${focusRing} w-full border border-border`}
               >
                 {name}
               </Link>
@@ -55,7 +62,7 @@ export default function Landing() {
         </ul>
       </main>
 
-      <footer className="flex flex-col gap-2 px-6 py-4 text-sm text-silver sm:flex-row sm:justify-between">
+      <footer className="flex flex-col gap-2 px-6 py-4 text-sm text-text-muted sm:flex-row sm:justify-between">
         <a href="https://github.com/vedii-codezz/itera" className={focusRing}>
           GitHub
         </a>

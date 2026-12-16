@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Brand palette (docs/DESIGN.md). Keep in step with palette.js. */
-@theme {
+@theme static {
   --color-black: #0b0b0e;
   --color-mint: #9fd5c8;
   --color-red: #a01f2d;
@@ -10,11 +10,37 @@
   --color-silver: #c8cdd2;
 }
 
-/* shortcut: dark only, until the light/dark theme tokens task in M2. */
+/* Theme tokens. `inline` makes each utility read the variable of the current theme. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-focus: var(--focus);
+}
+
+:root {
+  color-scheme: light;
+  --bg: var(--color-milky);
+  --text: var(--color-black);
+  --text-muted: color-mix(in srgb, var(--color-black) 70%, transparent);
+  --border: color-mix(in srgb, var(--color-black) 30%, transparent);
+  --focus: var(--color-black);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--color-black);
+  --text: var(--color-milky);
+  --text-muted: var(--color-silver);
+  --border: color-mix(in srgb, var(--color-silver) 30%, transparent);
+  --focus: var(--color-flashlight);
+}
+
 @layer base {
   body {
-    background: var(--color-black);
-    color: var(--color-milky);
+    background: var(--bg);
+    color: var(--text);
   }
 }
 
