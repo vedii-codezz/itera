@@ -46,6 +46,7 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 | Kadane | `comparisons`, `currentSum`, `bestSum` |
 
 ### Algorithm variants
+- Bubble Sort: early exit after a pass with no swaps; the inner loop shrinks each pass.
 - Quick Sort: Lomuto partition, last element as pivot.
 - Merge Sort: top-down.
 - Insertion Sort: shifts, not swaps.
