@@ -46,8 +46,9 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, 1 PlaybackState
 - Merge Sort sets it from "copy both halves" through the last write of that merge.
 - No other algorithm sets it.
 
-**Highlight**: `{ role, indices?: number[], range?: [start, end] }` (range is inclusive)
-Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found`, `best`. `pointer` also has `label` (`low`, `mid`, `high`).
+**Highlight**: `{ role, indices?: number[], range?: [start, end], gap?: number }` (range is inclusive)
+Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found`, `best`, `target`. `pointer` also has `label` (`low`, `mid`, `high`).
+`target` has either `indices` or `gap`; `gap: i` means "before position `i`", from 0 to `array.length` (after the last value).
 
 | Algorithm | Metric keys |
 |---|---|
@@ -66,6 +67,7 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 - Unsorted input is sorted by the generator, on a copy; the first Snapshot then reads "Input sorted for Binary Search". Sorted input (duplicates allowed) has no notice.
 - `mid = floor((low + high) / 2)`; one comparison per mid check.
 - The last Snapshot says found (with a `found` highlight) or not found. With duplicates, any matching position is valid.
+- Every Snapshot has one `target` highlight: all matching positions, or the `gap` where the target would be inserted. Working it out is not counted.
 
 ### Counting convention
 - `comparisons` and `writes` are counted separately and both are shown.
@@ -88,9 +90,16 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 | `index` | number | `0 .. length-1` |
 | `length` | number | Snapshots in the run (longest lane in Race Mode) |
 | `isPlaying` | boolean | False at the end |
+| `done` | boolean | True when `index` is the last one |
 | `speed` | `0.25 \| 0.5 \| 1 \| 2 \| 4` | Multiplier |
 
-Base step duration at 1x: TODO.
+Step duration at 1x: `STEP_MS` = 600 ms, in `src/playback/playbackController.js`. A step takes `STEP_MS / speed`. TODO: tune.
+
+Behavior (assumed, please confirm):
+- Reaching the last Snapshot pauses. `play` then does nothing; use `restart` first.
+- `stepForward`, `stepBack` and `restart` pause.
+- `seek` clamps to the run and keeps playing, unless it lands on the end.
+- A speed change while playing restarts the current step at the new duration.
 
 ## RaceSession
 | Field | Type | Notes |
@@ -122,8 +131,8 @@ The 8 presets (fixed values, so runs are repeatable):
 
 ## Schema (JSDoc)
 ```js
-/** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'} Role */
-/** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string}} Highlight */
+/** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'|'target'} Role */
+/** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string, gap?: number}} Highlight */
 /** @typedef {{label: 'key'|'left'|'right', values: number[], start: number, next: number}} AuxBuffer */
 /** @typedef {{array: readonly number[], highlights: readonly Highlight[], line: number,
  *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean,
@@ -133,7 +142,7 @@ The 8 presets (fixed values, so runs are repeatable):
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,
  *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */
 /** @typedef {{snapshots: readonly Snapshot[], truncated: boolean}} RunResult */
-/** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4}} PlaybackState */
+/** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4, done: boolean}} PlaybackState */
 /** @typedef {{input: number[], lanes: {algorithmId: string, run: Snapshot[]}[],
  *             playback: PlaybackState}} RaceSession */
 /** @typedef {{id: string, name: string, values: number[], target: number}} Preset */

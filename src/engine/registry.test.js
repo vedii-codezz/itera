@@ -40,6 +40,10 @@ describe.each(algorithms)('registry entry $id', (entry) => {
           expect(index).toBeGreaterThanOrEqual(0)
           expect(index).toBeLessThan(values.length)
         }
+        for (const { gap } of s.highlights.filter((h) => h.gap !== undefined)) {
+          expect(gap).toBeGreaterThanOrEqual(0)
+          expect(gap).toBeLessThanOrEqual(values.length)
+        }
         if (!usesAux.includes(entry.id)) expect(s).not.toHaveProperty('aux')
       }
     }

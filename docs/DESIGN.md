@@ -47,6 +47,7 @@ Each role has a color **and** a non-color cue.
 | range (active window) | Silver band | bracket under bars |
 | sorted / found | Mint | check marker |
 | best (Kadane) | Mint | second bracket labelled "best" |
+| target (Binary Search) | `text` token (Milky in dark, Black in light) | dashed outline and a marker labelled "target"; when absent, a dashed caret between bars |
 
 ## Typography
 TODO: brand fonts not specified. Assumed until decided:
