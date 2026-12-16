@@ -49,6 +49,11 @@ describe('Bubble Sort', () => {
     expect(run(inputs.sorted).at(-1).metrics).toEqual({ comparisons: 4, writes: 0 })
   })
 
+  test('points at every pseudocode line except those listed in its source comment', () => {
+    const reached = new Set(Object.values(inputs).flatMap((values) => run(values).map((s) => s.line)))
+    expect([...reached].sort((a, b) => a - b)).toEqual([3, 4, 6, 7])
+  })
+
   test('produces frozen snapshots that match the registry entry', () => {
     for (const s of run(inputs.random)) {
       expect(Object.isFrozen(s)).toBe(true)

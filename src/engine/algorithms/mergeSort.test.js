@@ -47,7 +47,13 @@ describe('Merge Sort', () => {
     expect(snapshots).toHaveLength(20)
   })
 
-  // [3, 7, 11, 15, 19]: merges of size 2, 3, 2, 5 -> 12 writes; comparisons 1 + 2 + 1 + 3 = 7.
+  // Hand calculation for [3, 7, 11, 15, 19]. The left half takes the extra element:
+  // [3, 7, 11] + [15, 19], and [3, 7, 11] is [3, 7] + [11].
+  //   [3] + [7]:               3|7                -> 1 comparison,  2 writes
+  //   [3, 7] + [11]:           3|11, 7|11         -> 2 comparisons, 3 writes
+  //   [15] + [19]:             15|19              -> 1 comparison,  2 writes
+  //   [3, 7, 11] + [15, 19]:   3|15, 7|15, 11|15  -> 3 comparisons, 5 writes
+  // Total: 7 comparisons, 12 writes.
   test('still writes every merged element on sorted input', () => {
     expect(run(inputs.sorted).at(-1).metrics).toEqual({ comparisons: 7, writes: 12 })
   })

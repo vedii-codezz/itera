@@ -1,3 +1,5 @@
+// No snapshot points at lines 0 ('for pass'), 1 ('swapped = false'), 2 ('for i')
+// or 5 ('swapped = true').
 export const bubbleSortPseudocode = [
   'for pass = 0 to n - 2',
   '  swapped = false',

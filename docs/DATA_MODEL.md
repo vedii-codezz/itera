@@ -48,7 +48,7 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 ### Algorithm variants
 - Bubble Sort: early exit after a pass with no swaps; the inner loop shrinks each pass.
 - Quick Sort: Lomuto partition, last element as pivot.
-- Merge Sort: top-down.
+- Merge Sort: top-down; `mid = floor((lo + hi) / 2)`, so the left half takes the extra element.
 - Insertion Sort: shifts, not swaps.
 
 ### Counting convention
