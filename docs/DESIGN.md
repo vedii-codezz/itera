@@ -222,6 +222,7 @@ The `focus` token is overridden to Milky inside the hero.
 ```
 
 ### Input Studio
+The wireframe shows the planned `/input` screen. For now the same content is a panel on `/visualizer`.
 ```
 +------------------------------------------------------------------+
 | ITERA    Visualizer [Input Studio] Race Mode  Library      (o/*) |

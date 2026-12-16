@@ -178,3 +178,14 @@ test('plays at the chosen speed, mid-run and on the next run', () => {
     vi.useRealTimers()
   }
 })
+
+test('keys typed in the Input Studio fields do not control playback', () => {
+  click('Step forward')
+  press('Edit input')
+  const field = container.querySelector('textarea')
+  for (const key of [' ', 'ArrowLeft', 'ArrowRight']) {
+    act(() => void field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })))
+  }
+  expect(container.textContent).toContain('Step 2 /')
+  expect(button('Pause')).toBeNull()
+})
