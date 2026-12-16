@@ -15,13 +15,14 @@ Status: **scaffolded**. Bubble Sort engine done; no UI yet.
 
 ## Features (MVP)
 - Algorithms: Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane
+- **Landing page**
 - **Visualizer** (SVG), **Playback Controls**, **Pseudocode Panel**, **Metrics Panel**
 - **Input Studio**: up to 48 integers, 8 presets
 - **Race Mode**: compare sorting algorithms side by side
 - **Algorithm Library**
 
 ## Tech stack
-React, JavaScript, Vite, Tailwind CSS, Motion, SVG, Lucide, Vitest, Playwright, Vercel
+React, JavaScript, Vite, Tailwind CSS, Motion, SVG, Lucide, React Router, ShaderGradient, Vitest, Playwright, Vercel
 
 ## Setup
 Tested with Node 26.14 and npm 11.

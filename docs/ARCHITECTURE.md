@@ -36,6 +36,25 @@ registry (AlgorithmEntry)  +  input (values, target)
   - A tick is one Snapshot, not equal CPU time. Compare metrics, not just who finishes first; the UI should say so.
 - Adding an algorithm = one generator file + one registry entry + one test.
 
+## Routes
+| Route | Screen |
+|---|---|
+| `/` | Landing page |
+| `/visualizer` | Visualizer |
+| `/input` | Input Studio |
+| `/race` | Race Mode |
+| `/library` | Algorithm Library |
+
+- React Router with normal (non-hash) URLs.
+- Vercel needs a rewrite of all paths to `/index.html`, so that refreshing a route does not return 404.
+- TODO: how the chosen algorithm is passed to the Visualizer (path or query parameter).
+
+## Landing page background
+- Lazy-loaded on `/` only, so other routes do not download three.js.
+- The static CSS gradient shows while it loads, and stays if WebGL is unavailable or the load fails.
+- With reduced motion, the shader is not loaded at all.
+- `pixelDensity={1}`.
+
 ## Libraries
 | Library | Reason |
 |---|---|
@@ -44,6 +63,9 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Vite | Fast dev server and static build |
 | Tailwind CSS | Theme tokens and consistent spacing without custom CSS files |
 | Motion (`motion` package) | Animates bar moves and swaps |
+| React Router (`react-router`) | Clean, shareable URLs for each screen |
+| ShaderGradient (`@shadergradient/react`) | Ready-made animated gradient for the Landing page hero |
+| `three`, `@react-three/fiber`, `three-stdlib`, `camera-controls` | Required alongside ShaderGradient |
 | SVG | Crisp, inspectable, accessible drawing at this data size |
 | Lucide (`lucide-react`) | Consistent icon set |
 | Vitest | Unit tests that share the Vite config |
@@ -65,8 +87,8 @@ itera/
       registry.js
       buildRun.js      drains a generator into the run cache
     playback/          usePlayback.js
-    components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars
-    views/             Visualizer, InputStudio, RaceMode, AlgorithmLibrary
+    components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars, ShaderBackground
+    views/             Landing, Visualizer, InputStudio, RaceMode, AlgorithmLibrary
     data/              presets.js
     styles/            index.css (theme tokens)
     App.jsx
@@ -79,5 +101,5 @@ itera/
 - State lives in React hooks and context; no state library.
 
 ## TODO
-- Routing: React Router or minimal hash routing (decide before the UI milestone)
+- Bundle budget for the lazy shader chunk
 - Node version and package manager (assumed: current LTS, npm)

@@ -3,6 +3,7 @@
 ## MVP
 | Feature | Includes |
 |---|---|
+| Landing page | Hero with a shader gradient background, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", a short row of the six algorithms, footer |
 | Algorithms | Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane |
 | Visualizer | SVG bars with highlights and a one-line explanation per step |
 | Playback Controls | Play/pause, step back, step forward, restart, speed 0.25x-4x |
@@ -28,6 +29,7 @@
 - Running user-written code (the code editor is "later")
 - Non-integer input, or more than 48 values
 - Racing Binary Search or Kadane
+- Mentioning "later" features (graphs, trees, AI tutor and the rest) on the Landing page
 
 ## User stories
 | ID | As a | I want to | So that | Done when |
@@ -40,7 +42,7 @@
 | S6 | student | set a search target | I can see found and not-found cases | Both end with a clear explanation |
 | S7 | student | watch live metrics | I can reason about cost | Counts match the current step, also after stepping back |
 | S8 | student | race sorting algorithms | I can compare their work | Same input, one set of controls, final counts visible |
-| S9 | recruiter | understand the app within a minute | I can judge the project | The first screen shows a runnable visualization with no setup |
+| S9 | recruiter | understand the app within a minute | I can judge the project | The Landing page states what Itera is, and "Open visualizer" reaches a runnable Visualizer with a default preset in one click |
 | S10 | any user | switch light/dark | it is comfortable to read | Both themes meet the contrast rules in DESIGN.md |
 
 ## Non-functional
@@ -62,4 +64,5 @@
 
 ## TODO
 - Project deadline and evaluation criteria for the minor project
+- Final Landing page pitch (draft: "Watch algorithms run step by step, synced with pseudocode.")
 - Whether input should be shareable by URL (not currently in scope)

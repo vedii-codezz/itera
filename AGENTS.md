@@ -23,7 +23,7 @@ Read before working: `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md
 - `src/engine/` is pure: no React, no DOM, no timers, no randomness.
 - Snapshots are immutable.
 - Colors come from theme tokens, never raw hex in components.
-- Use the feature and entity names from the docs exactly: Visualizer, Playback Controls, Pseudocode Panel, Input Studio, Metrics Panel, Race Mode, Algorithm Library; `AlgorithmEntry`, `Snapshot`, `PlaybackState`, `RaceSession`, `Preset`.
+- Use the feature and entity names from the docs exactly: Landing page, Visualizer, Playback Controls, Pseudocode Panel, Input Studio, Metrics Panel, Race Mode, Algorithm Library; `AlgorithmEntry`, `Snapshot`, `PlaybackState`, `RaceSession`, `Preset`.
 
 ## Rules for AI-assisted work
 - Work on one task from `docs/TASKS.md` at a time; tick it when done.

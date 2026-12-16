@@ -17,7 +17,7 @@ Each task fits one sitting. Do milestones in order.
 
 ## M2: Playback and core UI
 - [ ] Add light/dark theme tokens (Tailwind already installed)
-- [ ] Choose routing; app shell and top bar
+- [ ] React Router with the ARCHITECTURE.md routes; `/` redirects to `/visualizer` for now; app shell and top bar
 - [ ] `usePlayback`: play, pause, step, restart, speed, with tests
 - [ ] SVG bars with highlight roles and negative values
 - [ ] Playback Controls with keyboard shortcuts
@@ -27,6 +27,13 @@ Each task fits one sitting. Do milestones in order.
 - [ ] Input Studio: parsing, validation, tests
 - [ ] Input Studio: presets, target, preview, hand-off to Visualizer
 - [ ] Add Motion transitions and reduced-motion handling
+
+## Landing page (after M2, before M3)
+- [ ] Route setup: replace the `/` redirect with the Landing page; logo links to `/`
+- [ ] Hero layout: pitch, both buttons and footer ("Browse algorithms" shows a placeholder until the Algorithm Library exists)
+- [ ] Shader gradient with CSS fallback, scrim, pause button and reduced motion (ask before installing the dependencies)
+- [ ] Algorithm row, with names from the registry
+- [ ] Responsive check at 360px and desktop, including touch scrolling over the hero
 
 ## M3: Race Mode, library, polish
 - [ ] RaceSession and shared tick, with tests
@@ -41,7 +48,7 @@ Each task fits one sitting. Do milestones in order.
 - [ ] Playwright: run an algorithm and step through it
 - [ ] Playwright: custom input and Race Mode
 - [ ] Performance check at 48 values and 4x
-- [ ] Deploy to Vercel
+- [ ] Deploy to Vercel, with the rewrite for app routes
 - [ ] README: screenshots, live link, license
 - [ ] Demo script for viva and interviews
 

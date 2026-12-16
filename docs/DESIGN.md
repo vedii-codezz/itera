@@ -5,6 +5,7 @@
 - Color carries algorithm state, not decoration.
 - Flat surfaces, thin borders, little or no shadow.
 - Motion explains change (swap, move). It never delays a step.
+- Exception: the Landing page hero has a decorative, moving shader gradient. The color and motion rules above apply to all other screens.
 
 ## Palette
 | Name | Hex |
@@ -65,7 +66,8 @@ TODO: brand fonts not specified. Assumed until decided:
 ## Key screens
 | Screen | Purpose |
 |---|---|
-| Visualizer | Run one algorithm (default screen) |
+| Landing page | Introduce Itera and lead into the app (route `/`) |
+| Visualizer | Run one algorithm |
 | Input Studio | Build or pick input |
 | Race Mode | Compare sorting algorithms |
 | Algorithm Library | Browse and choose |
@@ -81,7 +83,92 @@ TODO: brand fonts not specified. Assumed until decided:
 | Bars | SVG rects; value labels when space allows; negative values go below a zero baseline |
 | Code line | Active line: background tint plus left bar |
 
+## Landing page
+
+### Hero text rules
+- Order: name, one-line pitch, two buttons.
+- Heading "Itera"; pitch is one sentence, about 12 words at most. Final copy: TODO (draft in SPEC.md).
+- Text is Milky only. No Red or Flashlight text in the hero.
+- Buttons: "Open visualizer" (Mint fill, Black text), "Browse algorithms" (Milky outline and text).
+- Heading size 40-56px on desktop, 32-40px on mobile; pitch 16-20px (assumed until fonts are chosen).
+
+### Shader gradient
+| Item | Direction |
+|---|---|
+| Colors | Black, Red, Flashlight (palette only) |
+| Look | `waterPlane`, slow (`uSpeed` about 0.2). TODO: tune |
+| Scrim | Black at 70% or more over the whole hero, above the gradient, below the text |
+| Fallback | Static CSS gradient of the same three colors, with the same scrim |
+| Themes | Hero keeps this dark treatment in light and dark; the rest of the page follows the theme |
+
+### Contrast
+Shader lighting can produce pixels brighter than the palette, so the worst case is a white pixel under a 70% Black scrim:
+
+| Foreground | Ratio | Use in hero |
+|---|---|---|
+| Milky | 6.45:1 | Text, button outline, focus ring |
+| Silver | 4.7:1 | Secondary text |
+| Flashlight | about 2.2:1 | Not for text or focus ring |
+
+The `focus` token is overridden to Milky inside the hero.
+
+### Reduced motion
+- With `prefers-reduced-motion: reduce`, show the static CSS gradient and do not load the shader.
+- Otherwise the hero has a visible pause/play button, because the motion runs longer than 5 seconds.
+- The canvas is decorative: `aria-hidden`, and it takes no pointer or touch input.
+
+### Page content
+- Algorithm row: the six algorithm names from the registry. Assumed: each opens the Visualizer with that algorithm.
+- Footer: GitHub link. Author and license: TODO.
+- Assumed: the Landing page top bar has only the logo, "Library" and the theme toggle.
+
 ## Wireframes
+
+### Landing page (desktop)
+```
++------------------------------------------------------------------+
+| ITERA                                       Library        (o/*) |
++------------------------------------------------------------------+
+|::::::::::::::::: shader gradient + Black scrim ::::::::::::::::::|
+|                                                                  |
+|                              Itera                               |
+|       Watch algorithms run step by step, synced with code.       |
+|                                                                  |
+|            [ Open visualizer ]   [ Browse algorithms ]           |
+|                                                            [||]  |
++------------------------------------------------------------------+
+| [Bubble Sort] [Insertion Sort] [Merge Sort]                      |
+| [Quick Sort]  [Binary Search]  [Kadane]                          |
++------------------------------------------------------------------+
+| GitHub                                     Author / license TODO |
++------------------------------------------------------------------+
+```
+
+### Landing page (mobile, 360px)
+```
++--------------------------+
+| ITERA     Library  (o/*) |
++--------------------------+
+|::::: gradient + scrim :::|
+|          Itera           |
+|  Watch algorithms run    |
+|  step by step, synced    |
+|  with code.              |
+| [   Open visualizer    ] |
+| [  Browse algorithms   ] |
+|                     [||] |
++--------------------------+
+| [Bubble Sort]            |
+| [Insertion Sort]         |
+| [Merge Sort]             |
+| [Quick Sort]             |
+| [Binary Search]          |
+| [Kadane]                 |
++--------------------------+
+| GitHub                   |
+| Author / license TODO    |
++--------------------------+
+```
 
 ### Visualizer
 ```
