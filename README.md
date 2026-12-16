@@ -2,7 +2,7 @@
 
 A browser-only DSA visualizer: watch algorithms run step by step, synced with pseudocode. No backend, no accounts.
 
-Status: **in progress**. Landing page and Bubble Sort engine done; Visualizer not built yet.
+Status: **in progress**. Landing page done; Visualizer not built yet. Engine progress is in [docs/TASKS.md](docs/TASKS.md).
 
 ## Target users
 - CS students learning data structures and algorithms

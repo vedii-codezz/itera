@@ -57,6 +57,7 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 - Assumed edge cases:
   - A swap of an index with itself is skipped (0 writes).
   - Insertion Sort: each shift is 1 write; placing the key is 1 write, or 0 if it did not move.
+  - Insertion Sort: a value equal to the key is not shifted (stable).
   - Merge Sort: only writes back into `array` count, not copies into temporary buffers.
   - Binary Search: the initial sort is not counted.
   - Comparisons count element values only, not index or loop checks.
