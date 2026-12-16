@@ -2,6 +2,7 @@ import { bubbleSort, bubbleSortPseudocode } from './algorithms/bubbleSort.js'
 import { insertionSort, insertionSortPseudocode } from './algorithms/insertionSort.js'
 import { mergeSort, mergeSortPseudocode } from './algorithms/mergeSort.js'
 import { quickSort, quickSortPseudocode } from './algorithms/quickSort.js'
+import { binarySearch, binarySearchPseudocode } from './algorithms/binarySearch.js'
 
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
@@ -52,5 +53,17 @@ export const algorithms = [
     needsTarget: false,
     requiresSorted: false,
     run: quickSort,
+  },
+  {
+    id: 'binary-search',
+    name: 'Binary Search',
+    category: 'searching',
+    summary: 'Finds a target in sorted data by checking the middle and discarding half each time.',
+    complexity: { best: 'O(1)', average: 'O(log n)', worst: 'O(log n)', space: 'O(1)' },
+    pseudocode: binarySearchPseudocode,
+    metrics: ['comparisons'],
+    needsTarget: true,
+    requiresSorted: true,
+    run: binarySearch,
   },
 ]

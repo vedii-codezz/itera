@@ -23,7 +23,7 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, 1 PlaybackState
 | `pseudocode` | string[] | `Snapshot.line` indexes into this |
 | `metrics` | string[] | Keys this algorithm reports |
 | `needsTarget` | boolean | True for Binary Search |
-| `requiresSorted` | boolean | True for Binary Search |
+| `requiresSorted` | boolean | True for Binary Search; its generator sorts its own copy if needed |
 | `run` | `function*(values, target?)` | Yields Snapshot; works on a copy of `values` |
 
 ## Snapshot (immutable, one per step)
@@ -60,6 +60,12 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 - Quick Sort: Lomuto partition, last element as pivot; `a[j] <= pivot` goes to the small side. Not stable.
 - Merge Sort: top-down; `mid = floor((lo + hi) / 2)`, so the left half takes the extra element.
 - Insertion Sort: shifts, not swaps.
+
+### Binary Search rules
+- A target is required (`needsTarget`). Without a finite number the generator throws, so `buildRun` throws.
+- Unsorted input is sorted by the generator, on a copy; the first Snapshot then reads "Input sorted for Binary Search". Sorted input (duplicates allowed) has no notice.
+- `mid = floor((low + high) / 2)`; one comparison per mid check.
+- The last Snapshot says found (with a `found` highlight) or not found. With duplicates, any matching position is valid.
 
 ### Counting convention
 - `comparisons` and `writes` are counted separately and both are shown.

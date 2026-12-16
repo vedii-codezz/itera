@@ -52,7 +52,7 @@
 
 ## Decisions
 - Input length is 1-48; values are integers from -999 to 999.
-- Binary Search sorts the input first and shows a notice.
+- Binary Search sorts unsorted input first and shows a notice; already-sorted input shows none.
 - Race Mode compares sorting algorithms only, with 2-4 lanes.
 - Speed has five fixed steps: 0.25x, 0.5x, 1x, 2x, 4x.
 

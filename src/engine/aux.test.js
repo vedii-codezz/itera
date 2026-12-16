@@ -4,7 +4,10 @@ import { algorithms } from './registry.js'
 
 const usesAux = ['insertion', 'merge']
 const input = [2, 3, 1, 2]
-const run = (id) => buildRun(algorithms.find((a) => a.id === id).run(input)).snapshots
+const run = (id) => {
+  const entry = algorithms.find((a) => a.id === id)
+  return buildRun(entry.run(input, entry.needsTarget ? input[0] : undefined)).snapshots
+}
 
 describe('Snapshot aux', () => {
   // Covers algorithms added later, too.
