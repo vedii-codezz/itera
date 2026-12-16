@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import Bars from '../components/Bars.jsx'
+import MetricsPanel from '../components/MetricsPanel.jsx'
 import PlaybackControls from '../components/PlaybackControls.jsx'
 import PseudocodePanel from '../components/PseudocodePanel.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
@@ -67,9 +68,13 @@ export default function Visualizer() {
 
         <Bars snapshot={snapshot} hasAux={hasAux} />
 
-        <p className="min-h-12 font-mono text-sm">{snapshot.explanation}</p>
+        {/* Announced when stepping, not on every tick of playback. */}
+        <p aria-live={playback.isPlaying ? 'off' : 'polite'} className="min-h-12 font-mono text-sm">
+          {snapshot.explanation}
+        </p>
 
         <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} />
+        <MetricsPanel entry={entry} snapshot={snapshot} index={playback.index} length={playback.length} />
         <PseudocodePanel lines={entry.pseudocode} snapshots={snapshots} index={playback.index} />
       </main>
     </div>

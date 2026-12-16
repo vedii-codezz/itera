@@ -100,6 +100,10 @@ TODO: brand fonts not specified. Assumed until decided:
 | Bars | SVG rects; value labels when space allows; negative values go below a zero baseline |
 | Code line | Active line: background tint, `text` left bar, ">" marker and bold. A step without a valid line keeps the previous one |
 
+## Metrics Panel
+- One row per key in the algorithm's `metrics`, then the step count, then best, average, worst and space complexity.
+- On the last step: a "Final totals" heading with a check icon, a `text` border and larger bold numbers.
+
 ## Landing page
 
 ### Hero text rules

@@ -22,7 +22,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] SVG bars with highlight roles, negative values and `aux` values
 - [x] Playback Controls with keyboard shortcuts
 - [x] Pseudocode Panel synced to `line`
-- [ ] Metrics Panel and explanation text
+- [x] Metrics Panel and explanation text
 - [ ] Assemble the Visualizer screen
 - [ ] Input Studio: parsing, validation, tests
 - [ ] Input Studio: presets, target, preview, hand-off to Visualizer; the studio passes the Binary Search target to the engine and the Visualizer highlights it
