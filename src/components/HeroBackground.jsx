@@ -46,10 +46,11 @@ export default function HeroBackground() {
   return (
     <>
       <div aria-hidden="true" className="hero-gradient pointer-events-none absolute inset-0 overflow-hidden">
-        {useShader && (
+        {/* Not rendered under reduced motion, so the chunk is never downloaded. */}
+        {useShader && !reducedMotion && (
           <ShaderBoundary onError={() => setUseShader(false)}>
             <Suspense fallback={null}>
-              <ShaderBackground animate={!reducedMotion && !paused} />
+              <ShaderBackground animate={!paused} />
             </Suspense>
           </ShaderBoundary>
         )}

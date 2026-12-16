@@ -52,7 +52,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 ## Landing page background
 - Lazy-loaded on `/` only, so other routes do not download three.js.
 - The static CSS gradient shows while it loads, and stays if WebGL is unavailable or the load fails.
-- With reduced motion, the shader loads with `animate="off"`.
+- With reduced motion, the shader chunk is not downloaded.
 - `pixelDensity={1}`.
 - Known gap: a shader that loads and then fails (compile error, lost WebGL context) is not detected, so its canvas stays over the CSS gradient.
 - `three` is pinned to 0.186.1 because ShaderGradient 2.4 does not compile its shader on 0.187; also, `@react-three/fiber` does not support React 19.4 or later.
@@ -71,6 +71,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 | SVG | Crisp, inspectable, accessible drawing at this data size |
 | Lucide (`lucide-react`) | Consistent icon set |
 | Vitest | Unit tests that share the Vite config |
+| jsdom | Browser-like DOM for component tests |
 | Playwright | End-to-end tests in real browsers |
 | Vercel | Free static hosting with preview deploys |
 

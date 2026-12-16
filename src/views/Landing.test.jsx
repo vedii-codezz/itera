@@ -1,17 +1,62 @@
-import { renderToString } from 'react-dom/server'
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
-import { expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 
-vi.mock('../components/ShaderBackground.jsx', () => ({ default: () => null }))
+vi.mock('../components/ShaderBackground.jsx', () => ({ default: () => <div data-testid="shader" /> }))
 
-test('the landing route renders its heading and both buttons', () => {
-  const html = renderToString(
-    <MemoryRouter initialEntries={['/']}>
-      <App />
-    </MemoryRouter>,
-  )
-  expect(html).toMatch(/<h1[^>]*>Itera<\/h1>/)
-  expect(html).toMatch(/href="\/visualizer"[^>]*>Open visualizer</)
-  expect(html).toMatch(/href="\/library"[^>]*>Browse algorithms</)
+let container
+let root
+
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  // jsdom has no WebGL: pretend it does, so only the motion setting decides.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({})
+  container = document.body.appendChild(document.createElement('div'))
+  root = createRoot(container)
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  container.remove()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+async function renderLanding({ reducedMotion }) {
+  vi.stubGlobal('matchMedia', (query) => ({
+    matches: reducedMotion && query === '(prefers-reduced-motion: reduce)',
+    addEventListener() {},
+    removeEventListener() {},
+  }))
+  await act(async () => {
+    root.render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+  })
+  await act(() => vi.dynamicImportSettled())
+}
+
+const shader = () => container.querySelector('[data-testid="shader"]')
+const pauseButton = () => container.querySelector('button[aria-label*="background animation"]')
+
+test('the landing route renders its heading, both buttons and the shader', async () => {
+  await renderLanding({ reducedMotion: false })
+  expect(container.querySelector('h1').textContent).toBe('Itera')
+  const links = [...container.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])
+  expect(links).toContainEqual(['Open visualizer', '/visualizer'])
+  expect(links).toContainEqual(['Browse algorithms', '/library'])
+  expect(shader()).not.toBeNull()
+  expect(pauseButton()).not.toBeNull()
+})
+
+test('with reduced motion, shows only the CSS gradient', async () => {
+  await renderLanding({ reducedMotion: true })
+  expect(container.querySelector('.hero-gradient')).not.toBeNull()
+  expect(shader()).toBeNull()
+  expect(pauseButton()).toBeNull()
 })
