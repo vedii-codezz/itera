@@ -27,6 +27,7 @@ Read before working: `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md
 - Use the feature and entity names from the docs exactly: Landing page, Visualizer, Playback Controls, Pseudocode Panel, Input Studio, Metrics Panel, Race Mode, Algorithm Library; `AlgorithmEntry`, `Snapshot`, `PlaybackState`, `RaceSession`, `Preset`.
 
 ## Rules for AI-assisted work
+- Never push to main. Work on a branch, push the branch, and open a pull request.
 - Work on one task from `docs/TASKS.md` at a time; tick it when done.
 - Stay in MVP scope. Do not start "later" items.
 - Do not add a dependency without asking.

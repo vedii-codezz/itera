@@ -55,11 +55,12 @@
 - Binary Search sorts unsorted input first and shows a notice; already-sorted input shows none.
 - Race Mode compares sorting algorithms only, with 2-4 lanes.
 - Speed has five fixed steps: 0.25x, 0.5x, 1x, 2x, 4x.
+- The theme follows the system until the user toggles it; the choice is then saved in `localStorage`.
 
 ## Assumptions (please confirm)
 - Binary Search with duplicates may stop at any matching index.
 - Kadane on all-negative input returns the largest element.
-- Theme choice is saved in `localStorage`; custom input is not saved.
+- Custom input is not saved.
 - Desktop first; usable on mobile widths from 360px.
 
 ## TODO

@@ -22,7 +22,7 @@
 |---|---|---|
 | `bg` | Black | Milky |
 | `text` | Milky | Black |
-| `text-muted` | Silver | Black at reduced opacity (keep 4.5:1) |
+| `text-muted` | Silver | Black at 70% opacity (7.0:1) |
 | `border` | Silver, low opacity | Black, low opacity |
 | `focus` | Flashlight | Black |
 
@@ -37,17 +37,31 @@
 ### Highlight roles
 Each role has a color **and** a non-color cue.
 
-| Role | Color | Cue |
+| Role | Color (fill) | Cue (in the `text` token) |
 |---|---|---|
 | default | Silver | plain bar |
-| compare | Flashlight | marker above |
-| swap / write | Red | arrow marker |
+| compare | Flashlight | triangle above |
+| swap / write | Red | double arrow / down arrow |
 | pivot | Flashlight | "P" label |
-| pointer (low/mid/high) | Flashlight | text label under bar |
+| pointer (low/mid/high) | Flashlight | tick and text label under bar |
 | range (active window) | Silver band | bracket under bars |
 | sorted / found | Mint | check marker |
-| best (Kadane) | Mint | second bracket labelled "best" |
-| target (Binary Search) | `text` token (Milky in dark, Black in light) | dashed outline and a marker labelled "target"; when absent, a dashed caret between bars |
+| best (Kadane) | Mint line | second bracket labelled "best" |
+| target (Binary Search) | none | dashed outline and a label "target"; when absent, a dashed line and caret between bars |
+
+### Visualizer bars
+| Item | Rule |
+|---|---|
+| Outline | Every bar has a 1px `text` outline (covers the light and dark outline rules above) |
+| Fill when roles overlap | swap/write, then found, compare, pivot, pointer, sorted, default |
+| Cues | All stack: compare triangle, swap double arrow, write down arrow, "P", check, dashed target outline |
+| Pointers | Flashlight tick and a text label; `low`, `mid`, `high` each have their own row |
+| Range, best | Band and `text` bracket; best adds a Mint line and "best" |
+| Gap | Dashed `text` line and caret between bars, labelled "target"; also before the first and after the last bar |
+| `aux` | Band above the array on the same scale; used values fade to 30%; the next Merge Sort value is Flashlight with a triangle |
+| Narrow bars | Value labels are hidden when they do not fit |
+| Labels | Always the `text` token, never a role color |
+| Motion | Bar heights ease over 120 ms; instant with reduced motion. Bars do not travel when swapped |
 
 ## Typography
 TODO: brand fonts not specified. Assumed until decided:
