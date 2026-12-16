@@ -54,6 +54,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 - The static CSS gradient shows while it loads, and stays if WebGL is unavailable or the load fails.
 - With reduced motion, the shader loads with `animate="off"`.
 - `pixelDensity={1}`.
+- Known gap: a shader that loads and then fails (compile error, lost WebGL context) is not detected, so its canvas stays over the CSS gradient.
 - `three` is held at 0.186.x: ShaderGradient 2.4 does not compile its shader on 0.187. Check this before upgrading either.
 
 ## Libraries

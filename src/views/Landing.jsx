@@ -3,7 +3,7 @@ import HeroBackground from '../components/HeroBackground.jsx'
 import { algorithms } from '../engine/registry.js'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-milky'
-const button = `inline-flex min-h-11 items-center justify-center rounded-lg px-6 font-semibold ${focusRing}`
+const button = `inline-flex min-h-11 items-center justify-center rounded-lg px-6 ${focusRing}`
 
 export default function Landing() {
   return (
@@ -27,10 +27,10 @@ export default function Landing() {
               Watch algorithms run step by step, synced with pseudocode.
             </p>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link to="/visualizer" className={`${button} bg-mint text-black`}>
+              <Link to="/visualizer" className={`${button} bg-mint font-semibold text-black`}>
                 Open visualizer
               </Link>
-              <Link to="/library" className={`${button} border border-milky`}>
+              <Link to="/library" className={`${button} border border-milky font-semibold`}>
                 Browse algorithms
               </Link>
             </div>
@@ -46,7 +46,7 @@ export default function Landing() {
               {/* TODO: pass the chosen algorithm once the Visualizer exists */}
               <Link
                 to="/visualizer"
-                className={`${button} w-full border border-silver/40 font-normal`}
+                className={`${button} w-full border border-silver/40`}
               >
                 {name}
               </Link>
