@@ -105,7 +105,7 @@ Base step duration at 1x: TODO.
 | `id` | string | |
 | `name` | string | |
 | `values` | number[] | Up to 48 integers |
-| `target` | number? | Used by Binary Search |
+| `target` | number | Used by Binary Search; same range as values |
 
 The 8 presets (fixed values, so runs are repeatable):
 
@@ -118,7 +118,7 @@ The 8 presets (fixed values, so runs are repeatable):
 | Few unique | 5, 20, 12, 5, 20, 12, 5, 12, 20, 5, 12, 20 | 12 |
 | All equal | 15, 15, 15, 15, 15, 15, 15, 15, 15, 15 | 15 |
 | Mixed signs | -2, 11, -4, 13, -5, 2, -8, 6, -1, 9, -7, 4 | 13 |
-| Small | 9, 4, 17, 2, 12, 7, 21, 5, 14, 1 | 8 (not found) |
+| Small | 9, 4, 17, 2, 12 | 8 (not found) |
 
 ## Schema (JSDoc)
 ```js
@@ -136,7 +136,7 @@ The 8 presets (fixed values, so runs are repeatable):
 /** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4}} PlaybackState */
 /** @typedef {{input: number[], lanes: {algorithmId: string, run: Snapshot[]}[],
  *             playback: PlaybackState}} RaceSession */
-/** @typedef {{id: string, name: string, values: number[], target?: number}} Preset */
+/** @typedef {{id: string, name: string, values: number[], target: number}} Preset */
 ```
 
 ## Rules

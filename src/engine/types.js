@@ -14,6 +14,6 @@
 /** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4}} PlaybackState */
 /** @typedef {{input: number[], lanes: {algorithmId: string, run: Snapshot[]}[],
  *             playback: PlaybackState}} RaceSession */
-/** @typedef {{id: string, name: string, values: number[], target?: number}} Preset */
+/** @typedef {{id: string, name: string, values: number[], target: number}} Preset */
 
 export {}

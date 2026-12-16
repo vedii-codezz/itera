@@ -13,7 +13,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Binary Search generator, pseudocode, tests (found, not found, duplicates)
 - [x] Kadane generator, pseudocode, tests (all negative, mixed)
 - [x] Algorithm registry and a test that every entry is valid
-- [ ] Add the 8 presets from DATA_MODEL.md to `presets.js`, with a validity test
+- [x] Add the 8 presets from DATA_MODEL.md to `presets.js`, with a validity test
 
 ## M2: Playback and core UI
 - [ ] Add light/dark theme tokens (Tailwind already installed)
