@@ -19,7 +19,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Add light/dark theme tokens (Tailwind already installed)
 - [ ] React Router with the ARCHITECTURE.md routes; `/`, `/visualizer` and `/library` already exist (last two are placeholders); app shell and top bar
 - [x] `usePlayback`: play, pause, step, restart, speed, with tests
-- [ ] SVG bars with highlight roles, negative values and `aux` values
+- [x] SVG bars with highlight roles, negative values and `aux` values
 - [ ] Playback Controls with keyboard shortcuts
 - [ ] Pseudocode Panel synced to `line`
 - [ ] Metrics Panel and explanation text

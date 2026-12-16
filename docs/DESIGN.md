@@ -49,6 +49,20 @@ Each role has a color **and** a non-color cue.
 | best (Kadane) | Mint | second bracket labelled "best" |
 | target (Binary Search) | `text` token (Milky in dark, Black in light) | dashed outline and a marker labelled "target"; when absent, a dashed caret between bars |
 
+### Visualizer bars
+| Item | Rule |
+|---|---|
+| Outline | Every bar has a 1px `text` outline (covers the light and dark outline rules above) |
+| Fill when roles overlap | swap/write, then found, compare, pivot, pointer, sorted, default |
+| Cues | All stack: compare triangle, swap double arrow, write down arrow, "P", check, dashed target outline |
+| Pointers | Flashlight tick and a text label; `low`, `mid`, `high` each have their own row |
+| Range, best | Band and `text` bracket; best adds a Mint line and "best" |
+| Gap | Dashed `text` line and caret between bars, labelled "target"; also before the first and after the last bar |
+| `aux` | Band above the array on the same scale; used values fade to 30%; the next Merge Sort value is Flashlight with a triangle |
+| Narrow bars | Value labels are hidden when they do not fit |
+| Labels | Always the `text` token, never a role color |
+| Motion | Bar heights ease over 120 ms; instant with reduced motion. Bars do not travel when swapped |
+
 ## Typography
 TODO: brand fonts not specified. Assumed until decided:
 | Use | Font | Size |
