@@ -17,7 +17,7 @@ Each task fits one sitting. Do milestones in order.
 
 ## M2: Playback and core UI
 - [ ] Add light/dark theme tokens (Tailwind already installed)
-- [ ] React Router with the ARCHITECTURE.md routes; `/` redirects to `/visualizer` for now; app shell and top bar
+- [ ] React Router with the ARCHITECTURE.md routes; `/`, `/visualizer` and `/library` already exist (last two are placeholders); app shell and top bar
 - [ ] `usePlayback`: play, pause, step, restart, speed, with tests
 - [ ] SVG bars with highlight roles and negative values
 - [ ] Playback Controls with keyboard shortcuts
@@ -29,7 +29,7 @@ Each task fits one sitting. Do milestones in order.
 - [ ] Add Motion transitions and reduced-motion handling
 
 ## Landing page (after M2, before M3)
-- [ ] Route setup: replace the `/` redirect with the Landing page; logo links to `/`
+- [x] Route setup: `/` shows the Landing page, with placeholders for `/visualizer` and `/library`
 - [ ] Hero layout: pitch, both buttons and footer ("Browse algorithms" shows a placeholder until the Algorithm Library exists)
 - [ ] Shader gradient with CSS fallback, scrim, pause button and reduced motion (ask before installing the dependencies)
 - [ ] Algorithm row, with names from the registry
