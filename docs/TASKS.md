@@ -20,7 +20,7 @@ Each task fits one sitting. Do milestones in order.
 - [ ] React Router with the ARCHITECTURE.md routes; `/`, `/visualizer` (minimal screen) and `/library` (placeholder) already exist; app shell and top bar
 - [x] `usePlayback`: play, pause, step, restart, speed, with tests
 - [x] SVG bars with highlight roles, negative values and `aux` values
-- [ ] Playback Controls with keyboard shortcuts
+- [x] Playback Controls with keyboard shortcuts
 - [ ] Pseudocode Panel synced to `line`
 - [ ] Metrics Panel and explanation text
 - [ ] Assemble the Visualizer screen

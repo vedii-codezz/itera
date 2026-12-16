@@ -47,15 +47,15 @@ test('offers all six algorithms and the presets, and draws one bar per value', (
 })
 
 test('steps forward, back and restarts', () => {
-  expect(container.textContent).toContain('step 1 /')
+  expect(container.textContent).toContain('Step 1 /')
   expect(button('Step back').disabled).toBe(true)
   click('Step forward')
   click('Step forward')
-  expect(container.textContent).toContain('step 3 /')
+  expect(container.textContent).toContain('Step 3 /')
   click('Step back')
-  expect(container.textContent).toContain('step 2 /')
+  expect(container.textContent).toContain('Step 2 /')
   click('Restart')
-  expect(container.textContent).toContain('step 1 /')
+  expect(container.textContent).toContain('Step 1 /')
 })
 
 test('switches between play and pause, and resets on a new algorithm', () => {
@@ -64,11 +64,18 @@ test('switches between play and pause, and resets on a new algorithm', () => {
   click('Step forward')
   expect(button('Play')).not.toBeNull()
   choose(0, 'merge')
-  expect(container.textContent).toContain('step 1 /')
+  expect(container.textContent).toContain('Step 1 /')
 })
 
 test('passes the preset target to Binary Search and marks the gap', () => {
   choose(1, 'small')
   choose(0, 'binary-search')
   expect(container.querySelector('[data-cue="gap"]')).not.toBeNull()
+})
+
+test('keeps the chosen speed for the next run', () => {
+  const speed = () => container.querySelector('input[type="radio"]:checked').value
+  act(() => container.querySelector('input[type="radio"][value="4"]').click())
+  choose(0, 'merge')
+  expect(speed()).toBe('4')
 })

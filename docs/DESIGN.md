@@ -94,7 +94,9 @@ TODO: brand fonts not specified. Assumed until decided:
 | Icon buttons | Lucide icons, 40px minimum hit area, `aria-label` |
 | Cards | 1px border, 12px radius, no shadow |
 | Inputs | 1px border, visible focus ring, error text below with an icon |
-| Speed control | Segmented: 0.25x, 0.5x, 1x, 2x, 4x |
+| Speed control | Segmented: 0.25x, 0.5x, 1x, 2x, 4x; the chosen one is filled and bold |
+| Seek | Slider next to a "Step 12 / 48" counter |
+| Shortcuts | Space = play/pause, Left/Right = step. Ignored with a modifier key, while typing and on a select. Space is also left to a focused button or link, arrows to a speed radio |
 | Bars | SVG rects; value labels when space allows; negative values go below a zero baseline |
 | Code line | Active line: background tint plus left bar |
 
@@ -202,7 +204,7 @@ The `focus` token is overridden to Milky inside the hero.
 |                                            |  Comparisons     12 |
 |  "Compare 9 with pivot 8"                  |  Writes           8 |
 +--------------------------------------------+---------------------+
-| [|<] [<] [ > / || ] [>]   step 23/61 ======o-------  [1x]        |
+| [|<] [<] [ > / || ] [>]   Step 23 / 61 ======o-----  [.. 1x ..]  |
 +------------------------------------------------------------------+
 ```
 
