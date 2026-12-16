@@ -24,7 +24,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Pseudocode Panel synced to `line`
 - [x] Metrics Panel and explanation text
 - [x] Assemble the Visualizer screen (top-bar nav and "Edit input" are in the app-shell and Input Studio tasks)
-- [ ] Input Studio: parsing, validation, tests
+- [x] Input Studio: parsing, validation, tests
 - [ ] Input Studio: presets, target, preview, hand-off to Visualizer; the Visualizer's "Edit input" button replaces its temporary preset select; the studio passes the Binary Search target to the engine and the Visualizer highlights it
 - [ ] Add Motion transitions and reduced-motion handling (bar heights done; bars do not yet travel on a swap, which needs element identity from the engine)
 
