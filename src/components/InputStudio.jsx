@@ -12,7 +12,7 @@ const field = `rounded-lg border border-border bg-bg p-2 font-mono text-sm text-
 // Always in the page, so that screen readers notice the text appearing.
 function FieldError({ id, message }) {
   return (
-    <p id={id} role="alert" className="flex items-center gap-1 text-sm font-semibold empty:hidden">
+    <p id={id} role="alert" className="flex items-center gap-1 text-sm font-semibold">
       {message && (
         <>
           <CircleAlert size={16} aria-hidden="true" className="shrink-0" />

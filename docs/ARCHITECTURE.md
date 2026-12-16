@@ -41,7 +41,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 |---|---|
 | `/` | Landing page |
 | `/visualizer` | Visualizer |
-| `/input` | Input Studio |
+| `/input` | Input Studio (not built: for now it is a panel on `/visualizer`, opened by "Edit input") |
 | `/race` | Race Mode |
 | `/library` | Algorithm Library |
 

@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Pencil } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Bars from '../components/Bars.jsx'
+import InputStudio from '../components/InputStudio.jsx'
 import MetricsPanel from '../components/MetricsPanel.jsx'
 import PlaybackControls from '../components/PlaybackControls.jsx'
 import PseudocodePanel from '../components/PseudocodePanel.jsx'
@@ -31,17 +33,20 @@ function Select({ label, value, onChange, options }) {
   )
 }
 
-// Input Studio is a later task; until then the input is a preset.
 export default function Visualizer() {
   const [algorithmId, setAlgorithmId] = useState(algorithms[0].id)
-  const [presetId, setPresetId] = useState(presets[0].id)
+  // The applied input. Input Studio replaces the object, which builds a new run.
+  const [input, setInput] = useState(presets[0])
+  const [editing, setEditing] = useState(false)
+  const editButton = useRef(null)
+  const studioId = useId()
 
   const entry = algorithms.find((a) => a.id === algorithmId)
   // The same array between renders: a new one would reset playback.
-  const snapshots = useMemo(() => {
-    const preset = presets.find((p) => p.id === presetId)
-    return buildRun(entry.run(preset.values, entry.needsTarget ? preset.target : undefined)).snapshots
-  }, [entry, presetId])
+  const snapshots = useMemo(
+    () => buildRun(entry.run(input.values, entry.needsTarget ? input.target : undefined)).snapshots,
+    [entry, input],
+  )
   const hasAux = useMemo(() => snapshots.some((s) => s.aux), [snapshots])
 
   const playback = usePlayback(snapshots)
@@ -61,9 +66,33 @@ export default function Visualizer() {
 
       <main className="flex flex-col gap-4">
         <h1 className="sr-only">Visualizer</h1>
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <Select label="Algorithm" value={algorithmId} onChange={setAlgorithmId} options={algorithms} />
-          <Select label="Input" value={presetId} onChange={setPresetId} options={presets} />
+          <p className="text-sm">Input: {input.name}</p>
+          <button
+            type="button"
+            ref={editButton}
+            aria-expanded={editing}
+            aria-controls={studioId}
+            onClick={() => setEditing(!editing)}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm ${focusRing}`}
+          >
+            <Pencil size={16} aria-hidden="true" />
+            Edit input
+          </button>
+        </div>
+        <div id={studioId} hidden={!editing}>
+          {editing && (
+            <InputStudio
+              applied={input}
+              entry={entry}
+              onApply={(next) => {
+                setInput(next)
+                setEditing(false)
+                editButton.current.focus()
+              }}
+            />
+          )}
         </div>
 
         {/* DOM order is the mobile order in docs/DESIGN.md; wide screens place the panels on the right. */}
