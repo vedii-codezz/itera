@@ -33,7 +33,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Hero layout: pitch, both buttons and footer ("Browse algorithms" shows a placeholder until the Algorithm Library exists)
 - [x] Shader gradient with CSS fallback, scrim, pause button and reduced motion
 - [x] Algorithm row, with names from the registry
-- [ ] Responsive check at 360px and desktop, including touch scrolling over the hero
+- [x] Responsive check at 360px and desktop, including touch scrolling over the hero
 
 ## M3: Race Mode, library, polish
 - [ ] RaceSession and shared tick, with tests
