@@ -1,0 +1,40 @@
+# Itera
+
+A browser-only DSA visualizer: watch algorithms run step by step, synced with pseudocode. No backend, no accounts.
+
+Status: **documentation only**. No application code yet.
+
+## Target users
+- CS students learning data structures and algorithms
+- Recruiters and interviewers viewing the portfolio
+
+## Problem
+- Static code and textbook diagrams hide how an algorithm's state changes over time.
+- It is hard to connect a line of pseudocode to what happens to the data.
+- It is hard to see why one algorithm does more work than another on the same input.
+
+## Features (MVP)
+- Algorithms: Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane
+- **Visualizer** (SVG), **Playback Controls**, **Pseudocode Panel**, **Metrics Panel**
+- **Input Studio**: up to 48 integers, 8 presets
+- **Race Mode**: compare sorting algorithms side by side
+- **Algorithm Library**
+
+## Tech stack
+React, JavaScript, Vite, Tailwind CSS, Motion, SVG, Lucide, Vitest, Playwright, Vercel
+
+## Setup
+TODO: fill in after the project is scaffolded (Node version, install, run, test).
+
+## Docs
+| File | Content |
+|---|---|
+| [docs/SPEC.md](docs/SPEC.md) | Scope and user stories |
+| [docs/DESIGN.md](docs/DESIGN.md) | UI direction and wireframes |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design and folders |
+| [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | Client-side entities |
+| [docs/TASKS.md](docs/TASKS.md) | Milestones |
+| [AGENTS.md](AGENTS.md) | Rules for AI-assisted work |
+
+## License / author
+TODO

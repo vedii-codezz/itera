@@ -1,0 +1,65 @@
+# Itera: Specification
+
+## MVP
+| Feature | Includes |
+|---|---|
+| Algorithms | Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane |
+| Visualizer | SVG bars with highlights and a one-line explanation per step |
+| Playback Controls | Play/pause, step back, step forward, restart, speed 0.25x-4x |
+| Pseudocode Panel | Current line highlighted, in sync with the step |
+| Input Studio | Up to 48 integers, 8 presets, target value for Binary Search |
+| Metrics Panel | Live counts, only those the algorithm declares |
+| Race Mode | Sorting algorithms side by side on identical input |
+| Algorithm Library | One card per algorithm with summary and complexity; opens the Visualizer |
+| Themes | Light and dark |
+
+## Later (not MVP)
+- Graphs
+- Trees
+- AI tutor
+- Quizzes
+- Code editor
+- Recursion view
+- Predict-next-step
+
+## Out of scope
+- Backend, API, database, server-side rendering
+- Accounts, login, cloud sync
+- Running user-written code (the code editor is "later")
+- Non-integer input, or more than 48 values
+- Racing Binary Search or Kadane
+
+## User stories
+| ID | As a | I want to | So that | Done when |
+|---|---|---|---|---|
+| S1 | student | pick an algorithm from the Algorithm Library | I can start quickly | A card opens it in the Visualizer with a default preset |
+| S2 | student | play and pause a run | I can follow it at my pace | Speed changes apply mid-run |
+| S3 | student | step back and forward | I can re-check a confusing step | Back shows the exact earlier state |
+| S4 | student | see the active pseudocode line | I connect code to behavior | Line and bars change together |
+| S5 | student | enter my own numbers or pick a preset | I can test edge cases | Invalid input shows a clear message and does not run |
+| S6 | student | set a search target | I can see found and not-found cases | Both end with a clear explanation |
+| S7 | student | watch live metrics | I can reason about cost | Counts match the current step, also after stepping back |
+| S8 | student | race sorting algorithms | I can compare their work | Same input, one set of controls, final counts visible |
+| S9 | recruiter | understand the app within a minute | I can judge the project | The first screen shows a runnable visualization with no setup |
+| S10 | any user | switch light/dark | it is comfortable to read | Both themes meet the contrast rules in DESIGN.md |
+
+## Non-functional
+- Accessibility: keyboard operable, visible focus, highlights never color-only, respects `prefers-reduced-motion`.
+- Performance: smooth playback at 48 values and 4x. TODO: target frame rate and bundle budget.
+- Browsers: TODO (assumed: current Chrome, Firefox, Safari, Edge).
+
+## Decisions
+- Input length is 1-48; values are integers from -999 to 999.
+- Binary Search sorts the input first and shows a notice.
+- Race Mode compares sorting algorithms only, with 2-4 lanes.
+- Speed has five fixed steps: 0.25x, 0.5x, 1x, 2x, 4x.
+
+## Assumptions (please confirm)
+- Binary Search with duplicates may stop at any matching index.
+- Kadane on all-negative input returns the largest element.
+- Theme choice is saved in `localStorage`; custom input is not saved.
+- Desktop first; usable on mobile widths from 360px.
+
+## TODO
+- Project deadline and evaluation criteria for the minor project
+- Whether input should be shareable by URL (not currently in scope)

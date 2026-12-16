@@ -1,0 +1,119 @@
+# Itera: Data Model
+
+Client-side only. All data is in memory; only the theme is stored (`localStorage`, assumption).
+
+## Relationships
+```
+Preset --fills--> input --+
+                          +--> buildRun --> run: Snapshot[] <--indexes-- PlaybackState
+AlgorithmEntry -----------+
+
+RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, 1 PlaybackState
+```
+
+## AlgorithmEntry (static, in the registry)
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane` |
+| `name` | string | Display name |
+| `category` | `'sorting' \| 'searching' \| 'array'` | Race Mode accepts `sorting` only |
+| `summary` | string | For the Algorithm Library |
+| `complexity` | `{ best, average, worst, space }` | Strings |
+| `pseudocode` | string[] | `Snapshot.line` indexes into this |
+| `metrics` | string[] | Keys this algorithm reports |
+| `needsTarget` | boolean | True for Binary Search |
+| `requiresSorted` | boolean | True for Binary Search |
+| `run` | `function*(values, target?)` | Yields Snapshot; works on a copy of `values` |
+
+## Snapshot (immutable, one per step)
+| Field | Type | Notes |
+|---|---|---|
+| `array` | number[] | State at this step |
+| `highlights` | Highlight[] | See below |
+| `line` | number | 0-based pseudocode line |
+| `explanation` | string | One plain sentence |
+| `metrics` | object | Running totals, keys from `AlgorithmEntry.metrics` |
+
+**Highlight**: `{ role, indices?: number[], range?: [start, end] }` (range is inclusive)
+Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found`, `best`. `pointer` also has `label` (`low`, `mid`, `high`).
+
+| Algorithm | Metric keys |
+|---|---|
+| Bubble Sort, Insertion Sort, Merge Sort, Quick Sort | `comparisons`, `writes` |
+| Binary Search | `comparisons` |
+| Kadane | `comparisons`, `currentSum`, `bestSum` |
+
+### Algorithm variants
+- Quick Sort: Lomuto partition, last element as pivot.
+- Merge Sort: top-down.
+- Insertion Sort: shifts, not swaps.
+
+### Counting convention
+- `comparisons` and `writes` are counted separately and both are shown.
+- A write is one assignment into `array`; one swap = 2 writes.
+- Assumed edge cases:
+  - A swap of an index with itself is skipped (0 writes).
+  - Insertion Sort: each shift is 1 write; placing the key is 1 write, or 0 if it did not move.
+  - Merge Sort: only writes back into `array` count, not copies into temporary buffers.
+  - Binary Search: the initial sort is not counted.
+  - Comparisons count element values only, not index or loop checks.
+  - Kadane: each "extend or restart" and "new best" check is 1 comparison.
+
+## PlaybackState
+| Field | Type | Notes |
+|---|---|---|
+| `index` | number | `0 .. length-1` |
+| `length` | number | Snapshots in the run (longest lane in Race Mode) |
+| `isPlaying` | boolean | False at the end |
+| `speed` | `0.25 \| 0.5 \| 1 \| 2 \| 4` | Multiplier |
+
+Base step duration at 1x: TODO.
+
+## RaceSession
+| Field | Type | Notes |
+|---|---|---|
+| `input` | number[] | Same for all lanes |
+| `lanes` | `{ algorithmId, run: Snapshot[] }[]` | 2-4, sorting only |
+| `playback` | PlaybackState | `index` is the shared tick |
+
+## Preset (static)
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | |
+| `name` | string | |
+| `values` | number[] | Up to 48 integers |
+| `target` | number? | Used by Binary Search |
+
+The 8 presets (fixed values, so runs are repeatable):
+
+| `name` | `values` | `target` |
+|---|---|---|
+| Random | 29, 10, 41, 7, 33, 18, 3, 26, 14, 37, 22, 5 | 26 |
+| Sorted | 3, 7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 47 | 31 |
+| Reversed | 47, 43, 39, 35, 31, 27, 23, 19, 15, 11, 7, 3 | 11 |
+| Nearly sorted | 4, 8, 15, 12, 19, 23, 27, 35, 31, 39, 42, 46 | 23 |
+| Few unique | 5, 20, 12, 5, 20, 12, 5, 12, 20, 5, 12, 20 | 12 |
+| All equal | 15, 15, 15, 15, 15, 15, 15, 15, 15, 15 | 15 |
+| Mixed signs | -2, 11, -4, 13, -5, 2, -8, 6, -1, 9, -7, 4 | 13 |
+| Small | 9, 4, 17, 2, 12, 7, 21, 5, 14, 1 | 8 (not found) |
+
+## Schema (JSDoc)
+```js
+/** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'} Role */
+/** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string}} Highlight */
+/** @typedef {{array: readonly number[], highlights: readonly Highlight[], line: number,
+ *             explanation: string, metrics: Readonly<Record<string, number>>}} Snapshot */
+/** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array', summary: string,
+ *             complexity: {best: string, average: string, worst: string, space: string},
+ *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,
+ *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */
+/** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4}} PlaybackState */
+/** @typedef {{input: number[], lanes: {algorithmId: string, run: Snapshot[]}[],
+ *             playback: PlaybackState}} RaceSession */
+/** @typedef {{id: string, name: string, values: number[], target?: number}} Preset */
+```
+
+## Rules
+- A Snapshot is never changed after it is yielded (copy the array, then freeze).
+- Cap: ~20,000 Snapshots per run.
+- Input validation (integers, count, range) happens in Input Studio, before `buildRun`.
