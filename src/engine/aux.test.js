@@ -4,17 +4,9 @@ import { algorithms } from './registry.js'
 
 const usesAux = ['insertion', 'merge']
 const input = [2, 3, 1, 2]
-const run = (id) => {
-  const entry = algorithms.find((a) => a.id === id)
-  return buildRun(entry.run(input, entry.needsTarget ? input[0] : undefined)).snapshots
-}
+const run = (id) => buildRun(algorithms.find((a) => a.id === id).run(input)).snapshots
 
 describe('Snapshot aux', () => {
-  // Covers algorithms added later, too.
-  test.each(algorithms.filter((a) => !usesAux.includes(a.id)))('$name never sets it', ({ id }) => {
-    expect(run(id).filter((s) => 'aux' in s)).toEqual([])
-  })
-
   test.each(usesAux)('is deep-frozen for %s', (id) => {
     const withAux = run(id).filter((s) => s.aux)
     expect(withAux.length).toBeGreaterThan(0)

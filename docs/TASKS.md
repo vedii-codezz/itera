@@ -12,7 +12,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Quick Sort generator, pseudocode, tests
 - [x] Binary Search generator, pseudocode, tests (found, not found, duplicates)
 - [x] Kadane generator, pseudocode, tests (all negative, mixed)
-- [ ] Algorithm registry and a test that every entry is valid
+- [x] Algorithm registry and a test that every entry is valid
 - [ ] Add the 8 presets from DATA_MODEL.md to `presets.js`, with a validity test
 
 ## M2: Playback and core UI

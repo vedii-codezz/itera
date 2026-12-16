@@ -1,0 +1,49 @@
+import { describe, expect, test } from 'vitest'
+import { buildRun } from './buildRun.js'
+import { algorithms } from './registry.js'
+
+// The only algorithms documented to set Snapshot.aux (docs/DATA_MODEL.md).
+const usesAux = ['insertion', 'merge']
+const inputs = [[29, 10, 41, 7, 33, 18, 3, 26], [3, 7, 11], [5, 5, 5], [-4, 0, -9], [4], []]
+const defaultTarget = (entry, values) => (entry.needsTarget ? (values[0] ?? 0) : undefined)
+
+test('lists the six algorithms in SPEC order', () => {
+  expect(algorithms.map((a) => a.id)).toEqual(['bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane'])
+})
+
+describe.each(algorithms)('registry entry $id', (entry) => {
+  test('has a name, category, summary, complexity, pseudocode, metrics and input rules', () => {
+    expect(entry.name).toEqual(expect.any(String))
+    expect(['sorting', 'searching', 'array']).toContain(entry.category)
+    expect(entry.summary).not.toBe('')
+    expect(Object.keys(entry.complexity)).toEqual(['best', 'average', 'worst', 'space'])
+    for (const value of Object.values(entry.complexity)) expect(value).toMatch(/^O\(.+\)$/)
+    expect(entry.pseudocode.length).toBeGreaterThan(0)
+    expect(entry.metrics).toContain('comparisons')
+    expect(entry.needsTarget).toEqual(expect.any(Boolean))
+    expect(entry.requiresSorted).toEqual(expect.any(Boolean))
+  })
+
+  test('runs through buildRun, ends done and stays inside the array', () => {
+    for (const values of inputs) {
+      const { snapshots, truncated } = buildRun(entry.run(values, defaultTarget(entry, values)))
+      expect(truncated).toBe(false)
+      expect(snapshots.at(-1).done).toBe(true)
+      for (const s of snapshots) {
+        expect(Object.keys(s.metrics)).toEqual(entry.metrics)
+        expect(entry.pseudocode[s.line]).toBeDefined()
+        for (const index of s.highlights.flatMap((h) => [...(h.indices ?? []), ...(h.range ?? [])])) {
+          expect(index).toBeGreaterThanOrEqual(0)
+          expect(index).toBeLessThan(values.length)
+        }
+        if (!usesAux.includes(entry.id)) expect(s).not.toHaveProperty('aux')
+      }
+    }
+  })
+
+  test('needs a target exactly when it says so', () => {
+    const start = () => buildRun(entry.run([2, 1]))
+    if (entry.needsTarget) expect(start).toThrow(/needs a numeric target/)
+    else expect(start).not.toThrow()
+  })
+})

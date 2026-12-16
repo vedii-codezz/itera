@@ -44,6 +44,12 @@ async function renderLanding({ reducedMotion }) {
 const shader = () => container.querySelector('[data-testid="shader"]')
 const pauseButton = () => container.querySelector('button[aria-label*="background animation"]')
 
+test('the algorithm row shows all six', async () => {
+  await renderLanding({ reducedMotion: true })
+  const names = [...container.querySelectorAll('ul[aria-label="Algorithms"] li')].map((li) => li.textContent)
+  expect(names).toEqual(['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Binary Search', 'Kadane'])
+})
+
 test('the landing route renders its heading, both buttons and the shader', async () => {
   await renderLanding({ reducedMotion: false })
   expect(container.querySelector('h1').textContent).toBe('Itera')
