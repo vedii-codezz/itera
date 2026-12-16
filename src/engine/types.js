@@ -1,7 +1,7 @@
 // Shared shapes. Source of truth: docs/DATA_MODEL.md
 
-/** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'} Role */
-/** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string}} Highlight */
+/** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'|'target'} Role */
+/** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string, gap?: number}} Highlight */
 /** @typedef {{label: 'key'|'left'|'right', values: number[], start: number, next: number}} AuxBuffer */
 /** @typedef {{array: readonly number[], highlights: readonly Highlight[], line: number,
  *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean,

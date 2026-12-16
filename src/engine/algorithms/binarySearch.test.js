@@ -72,6 +72,28 @@ describe('Binary Search', () => {
     expect(snapshots).toHaveLength(length)
   })
 
+  test.each(Object.entries(inputs))('marks the target on every snapshot of %s input', (_, values) => {
+    const sorted = [...values].sort((a, b) => a - b)
+    for (const target of targetsFor(values)) {
+      const snapshots = run(values, target)
+      const expected = sorted.includes(target)
+        ? { role: 'target', indices: sorted.flatMap((v, i) => (v === target ? [i] : [])) }
+        : { role: 'target', gap: sorted.filter((v) => v < target).length }
+      for (const s of snapshots) {
+        expect(s.highlights.filter((h) => h.role === 'target')).toEqual([expected])
+      }
+      if (expected.indices) expect(expected.indices).toContain(foundAt(snapshots.at(-1)))
+    }
+  })
+
+  test('puts the gap before the first, between, or after the last value', () => {
+    const gapFor = (values, target) => run(values, target).at(-1).highlights.at(-1).gap
+    expect(gapFor([3, 7, 11], 1)).toBe(0)
+    expect(gapFor([3, 7, 11], 8)).toBe(2)
+    expect(gapFor([3, 7, 11], 99)).toBe(3)
+    expect(gapFor([], 5)).toBe(0)
+  })
+
   test('marks low, mid and high on every check', () => {
     for (const s of run(inputs.random, 26).filter((s) => [3, 4, 5, 6].includes(s.line))) {
       expect(s.highlights.filter((h) => h.role === 'pointer').map((h) => h.label)).toEqual(['low', 'mid', 'high'])

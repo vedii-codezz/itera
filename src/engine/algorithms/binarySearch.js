@@ -25,9 +25,16 @@ export function* binarySearch(values, target) {
   const array = [...values].sort((a, b) => a - b)
   let comparisons = 0
 
+  // Where the target is, or where it would go. For display only, so not counted.
+  const matches = array.flatMap((value, i) => (value === target ? [i] : []))
+  const targetMark =
+    matches.length > 0
+      ? { role: 'target', indices: matches }
+      : { role: 'target', gap: array.filter((value) => value < target).length }
+
   const snapshot = (line, explanation, highlights = [], done = false) => ({
     array: [...array],
-    highlights,
+    highlights: [...highlights, targetMark],
     line,
     explanation,
     metrics: { comparisons },

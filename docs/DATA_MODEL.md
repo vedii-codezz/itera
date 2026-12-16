@@ -46,8 +46,9 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, 1 PlaybackState
 - Merge Sort sets it from "copy both halves" through the last write of that merge.
 - No other algorithm sets it.
 
-**Highlight**: `{ role, indices?: number[], range?: [start, end] }` (range is inclusive)
-Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found`, `best`. `pointer` also has `label` (`low`, `mid`, `high`).
+**Highlight**: `{ role, indices?: number[], range?: [start, end], gap?: number }` (range is inclusive)
+Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found`, `best`, `target`. `pointer` also has `label` (`low`, `mid`, `high`).
+`target` has either `indices` or `gap`; `gap: i` means "before position `i`", from 0 to `array.length` (after the last value).
 
 | Algorithm | Metric keys |
 |---|---|
@@ -66,6 +67,7 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 - Unsorted input is sorted by the generator, on a copy; the first Snapshot then reads "Input sorted for Binary Search". Sorted input (duplicates allowed) has no notice.
 - `mid = floor((low + high) / 2)`; one comparison per mid check.
 - The last Snapshot says found (with a `found` highlight) or not found. With duplicates, any matching position is valid.
+- Every Snapshot has one `target` highlight: all matching positions, or the `gap` where the target would be inserted. Working it out is not counted.
 
 ### Counting convention
 - `comparisons` and `writes` are counted separately and both are shown.
@@ -122,8 +124,8 @@ The 8 presets (fixed values, so runs are repeatable):
 
 ## Schema (JSDoc)
 ```js
-/** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'} Role */
-/** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string}} Highlight */
+/** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'|'target'} Role */
+/** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string, gap?: number}} Highlight */
 /** @typedef {{label: 'key'|'left'|'right', values: number[], start: number, next: number}} AuxBuffer */
 /** @typedef {{array: readonly number[], highlights: readonly Highlight[], line: number,
  *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean,
