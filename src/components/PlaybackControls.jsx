@@ -82,7 +82,7 @@ export default function PlaybackControls({ playback, speed, onSpeedChange }) {
         {SPEEDS.map((value) => (
           <label
             key={value}
-            className="grid h-10 min-w-11 cursor-pointer place-items-center rounded-lg px-1 font-mono text-sm has-checked:bg-text has-checked:font-bold has-checked:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
+            className="grid h-10 min-w-11 cursor-pointer place-items-center rounded-lg px-2 font-mono text-sm has-checked:bg-text has-checked:font-bold has-checked:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
           >
             <input
               type="radio"
