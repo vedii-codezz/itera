@@ -8,7 +8,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] JSDoc types, `buildRun` with freezing and cap, tests
 - [x] Bubble Sort generator, pseudocode, tests
 - [x] Insertion Sort generator, pseudocode, tests
-- [ ] Merge Sort generator, pseudocode, tests
+- [x] Merge Sort generator, pseudocode, tests
 - [ ] Quick Sort generator, pseudocode, tests
 - [ ] Binary Search generator, pseudocode, tests (found, not found, duplicates)
 - [ ] Kadane generator, pseudocode, tests (all negative, mixed)

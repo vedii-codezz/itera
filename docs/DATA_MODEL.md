@@ -59,6 +59,7 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
   - Insertion Sort: each shift is 1 write; placing the key is 1 write, or 0 if it did not move.
   - Insertion Sort: a value equal to the key is not shifted (stable).
   - Merge Sort: only writes back into `array` count, not copies into temporary buffers.
+  - Merge Sort: every element of a merged segment is written back, including leftovers; ties take from the left half (stable).
   - Binary Search: the initial sort is not counted.
   - Comparisons count element values only, not index or loop checks.
   - Kadane: each "extend or restart" and "new best" check is 1 comparison.

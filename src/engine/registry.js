@@ -1,5 +1,6 @@
 import { bubbleSort, bubbleSortPseudocode } from './algorithms/bubbleSort.js'
 import { insertionSort, insertionSortPseudocode } from './algorithms/insertionSort.js'
+import { mergeSort, mergeSortPseudocode } from './algorithms/mergeSort.js'
 
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
@@ -26,5 +27,17 @@ export const algorithms = [
     needsTarget: false,
     requiresSorted: false,
     run: insertionSort,
+  },
+  {
+    id: 'merge',
+    name: 'Merge Sort',
+    category: 'sorting',
+    summary: 'Splits the array in half, sorts each half, then merges the two sorted halves.',
+    complexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)' },
+    pseudocode: mergeSortPseudocode,
+    metrics: ['comparisons', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    run: mergeSort,
   },
 ]
