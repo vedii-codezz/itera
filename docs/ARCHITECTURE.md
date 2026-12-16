@@ -55,7 +55,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 - With reduced motion, the shader loads with `animate="off"`.
 - `pixelDensity={1}`.
 - Known gap: a shader that loads and then fails (compile error, lost WebGL context) is not detected, so its canvas stays over the CSS gradient.
-- `three` is held at 0.186.x: ShaderGradient 2.4 does not compile its shader on 0.187. Check this before upgrading either.
+- `three` is pinned to 0.186.1 because ShaderGradient 2.4 does not compile its shader on 0.187; also, `@react-three/fiber` does not support React 19.4 or later.
 
 ## Libraries
 | Library | Reason |
