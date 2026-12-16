@@ -5,7 +5,8 @@ export const AUX_HEIGHT = 92
 const MARKERS = 48 // room above the tallest bar
 export const PLOT = 180
 const UNDER = 92 // value labels, pointer rows and brackets
-const AUX_PLOT = 48
+const AUX_PLOT = 44
+const AUX_TOP = 28 // leaves room for the labels and the "next" marker
 
 // When a bar has several roles, the first one here gives the fill.
 const FILL_ORDER = ['swap', 'write', 'found', 'compare', 'pivot', 'pointer', 'sorted']
@@ -42,7 +43,7 @@ export function layoutBars({ array, highlights, aux = [] }, width, { hasAux = fa
   // Array and aux values share one domain, so the scale does not jump while a key is lifted out.
   const domain = [...array, ...aux.flatMap((buffer) => buffer.values)]
   const main = scale(domain, top + MARKERS, PLOT)
-  const small = scale(domain, 16, AUX_PLOT)
+  const small = scale(domain, AUX_TOP, AUX_PLOT)
   // Room for the longest value at about 6.6px a character.
   const showValues = slot >= Math.max(1, ...domain.map((v) => String(v).length)) * 6.6 + 2
 

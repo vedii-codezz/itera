@@ -24,7 +24,7 @@ const SHAPES = {
 const CUE = { compare: 'compare', swap: 'swap', write: 'write', sorted: 'check', found: 'check', pivot: 'pivot' }
 
 const LABEL = 'fill-text font-mono text-[11px]'
-const AUX_VALUES = 78 // baseline of the value labels in the aux band
+const AUX_VALUES = 84 // baseline of the value labels in the aux band
 
 // Real pixels, so text stays readable at every width.
 function useWidth() {
@@ -205,7 +205,7 @@ export default function Bars({ snapshot, hasAux = false }) {
                     height={bar.height}
                     className={`${moving ? 'fill-flashlight' : 'fill-silver'} stroke-text`}
                   />
-                  {moving && <Marker role="compare" x={bar.x + bar.width / 2} y={AUX_VALUES + 2} />}
+                  {moving && <Marker role="compare" x={bar.x + bar.width / 2} y={bar.y - 12} />}
                   {view.showValues && (
                     <text x={bar.x + bar.width / 2} y={AUX_VALUES} textAnchor="middle" className={LABEL}>
                       {bar.value}
