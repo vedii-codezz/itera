@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import App from '../App.jsx'
+import { presets } from '../data/presets.js'
+
+let root
+let container
+
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
+  container = document.createElement('div')
+  root = createRoot(container)
+  act(() =>
+    root.render(
+      <MemoryRouter initialEntries={['/visualizer']}>
+        <App />
+      </MemoryRouter>,
+    ),
+  )
+})
+afterEach(() => {
+  act(() => root.unmount())
+  vi.unstubAllGlobals()
+})
+
+const button = (name) => container.querySelector(`button[aria-label="${name}"]`)
+const click = (name) => act(() => button(name).click())
+const barCount = () => container.querySelectorAll('[data-bar]').length
+const choose = (nth, value) =>
+  act(() => {
+    const select = container.querySelectorAll('select')[nth]
+    select.value = value
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+
+test('offers all six algorithms and the presets, and draws one bar per value', () => {
+  const [algorithm, input] = container.querySelectorAll('select')
+  expect(algorithm.options).toHaveLength(6)
+  expect(input.options).toHaveLength(8)
+  expect(barCount()).toBe(presets[0].values.length)
+  choose(1, 'small')
+  expect(barCount()).toBe(5)
+})
+
+test('steps forward, back and restarts', () => {
+  expect(container.textContent).toContain('step 1 /')
+  expect(button('Step back').disabled).toBe(true)
+  click('Step forward')
+  click('Step forward')
+  expect(container.textContent).toContain('step 3 /')
+  click('Step back')
+  expect(container.textContent).toContain('step 2 /')
+  click('Restart')
+  expect(container.textContent).toContain('step 1 /')
+})
+
+test('switches between play and pause, and resets on a new algorithm', () => {
+  click('Play')
+  expect(button('Pause')).not.toBeNull()
+  click('Step forward')
+  expect(button('Play')).not.toBeNull()
+  choose(0, 'merge')
+  expect(container.textContent).toContain('step 1 /')
+})
+
+test('passes the preset target to Binary Search and marks the gap', () => {
+  choose(1, 'small')
+  choose(0, 'binary-search')
+  expect(container.querySelector('[data-cue="gap"]')).not.toBeNull()
+})

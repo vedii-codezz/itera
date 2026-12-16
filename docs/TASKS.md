@@ -17,7 +17,7 @@ Each task fits one sitting. Do milestones in order.
 
 ## M2: Playback and core UI
 - [x] Add light/dark theme tokens (Tailwind already installed)
-- [ ] React Router with the ARCHITECTURE.md routes; `/`, `/visualizer` and `/library` already exist (last two are placeholders); app shell and top bar
+- [ ] React Router with the ARCHITECTURE.md routes; `/`, `/visualizer` (minimal screen) and `/library` (placeholder) already exist; app shell and top bar
 - [x] `usePlayback`: play, pause, step, restart, speed, with tests
 - [x] SVG bars with highlight roles, negative values and `aux` values
 - [ ] Playback Controls with keyboard shortcuts
