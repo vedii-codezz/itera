@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 import { presets } from '../data/presets.js'
+import { STEP_MS } from '../playback/playbackController.js'
 
 let root
 let container
@@ -92,4 +93,24 @@ test('keeps the chosen speed for the next run', () => {
   act(() => container.querySelector('input[type="radio"][value="4"]').click())
   choose(0, 'merge')
   expect(speed()).toBe('4')
+})
+
+test('plays at the chosen speed, mid-run and on the next run', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    const quarterStep = () => act(() => void vi.advanceTimersByTime(STEP_MS / 4))
+    click('Play')
+    quarterStep()
+    expect(container.textContent).toContain('Step 1 /')
+    act(() => container.querySelector('input[type="radio"][value="4"]').click())
+    quarterStep()
+    expect(container.textContent).toContain('Step 2 /')
+
+    choose(0, 'merge')
+    click('Play')
+    quarterStep()
+    expect(container.textContent).toContain('Step 2 /')
+  } finally {
+    vi.useRealTimers()
+  }
 })

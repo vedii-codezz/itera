@@ -98,7 +98,7 @@ TODO: brand fonts not specified. Assumed until decided:
 | Seek | Slider next to a "Step 12 / 48" counter |
 | Shortcuts | Space = play/pause, Left/Right = step. Ignored with a modifier key, while typing and on a select. Space is also left to a focused button or link, arrows to a speed radio |
 | Bars | SVG rects; value labels when space allows; negative values go below a zero baseline |
-| Code line | Active line: background tint, `text` left bar, ">" marker and bold. A step without a valid line keeps the previous one |
+| Code line | Active line: background tint, `text` left bar, ">" marker and bold. Long lines wrap. A step without a valid line keeps the previous one |
 
 ## Metrics Panel
 - One row per key in the algorithm's `metrics`, then the step count, then best, average, worst and space complexity.
