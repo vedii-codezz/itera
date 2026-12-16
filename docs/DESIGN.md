@@ -37,17 +37,17 @@
 ### Highlight roles
 Each role has a color **and** a non-color cue.
 
-| Role | Color | Cue |
+| Role | Color (fill) | Cue (in the `text` token) |
 |---|---|---|
 | default | Silver | plain bar |
-| compare | Flashlight | marker above |
-| swap / write | Red | arrow marker |
+| compare | Flashlight | triangle above |
+| swap / write | Red | double arrow / down arrow |
 | pivot | Flashlight | "P" label |
-| pointer (low/mid/high) | Flashlight | text label under bar |
+| pointer (low/mid/high) | Flashlight | tick and text label under bar |
 | range (active window) | Silver band | bracket under bars |
 | sorted / found | Mint | check marker |
-| best (Kadane) | Mint | second bracket labelled "best" |
-| target (Binary Search) | `text` token (Milky in dark, Black in light) | dashed outline and a marker labelled "target"; when absent, a dashed caret between bars |
+| best (Kadane) | Mint line | second bracket labelled "best" |
+| target (Binary Search) | none | dashed outline and a label "target"; when absent, a dashed line and caret between bars |
 
 ### Visualizer bars
 | Item | Rule |

@@ -135,7 +135,7 @@ export default function Bars({ snapshot, hasAux = false }) {
                 const row = under + 24 + ['low', 'mid', 'high'].indexOf(name) * 13
                 return (
                   <g key={name} data-cue={`pointer-${name}`}>
-                    <rect x={bar.x} y={row - 4} width={bar.width} height={3} className="fill-flashlight" />
+                    <rect x={bar.x} y={row - 4} width={bar.width} height={3} className="fill-flashlight stroke-text" />
                     <text x={clamp(centre)} y={row + 8} textAnchor="middle" className={LABEL}>
                       {name}
                     </text>
