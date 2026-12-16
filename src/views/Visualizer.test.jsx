@@ -80,6 +80,13 @@ test('highlights the pseudocode line of the current step', () => {
   expect(current()).toBe('swap a[i] and a[i + 1]')
 })
 
+test('lays the parts out in the mobile order', () => {
+  const parts = [...container.querySelectorAll('[data-bar="0"], [aria-label="Playback controls"], h2')]
+  expect(parts.map((p) => p.getAttribute('aria-label') ?? (p.textContent && p.tagName === 'H2' ? p.textContent : 'bars'))).toEqual(
+    ['bars', 'Playback controls', 'Metrics', 'Pseudocode'],
+  )
+})
+
 test('keeps the chosen speed for the next run', () => {
   const speed = () => container.querySelector('input[type="radio"]:checked').value
   act(() => container.querySelector('input[type="radio"][value="4"]').click())

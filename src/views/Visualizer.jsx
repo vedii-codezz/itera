@@ -51,7 +51,7 @@ export default function Visualizer() {
   useEffect(() => setSpeed(speed), [setSpeed, speed])
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-4 px-4 py-4">
+    <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-4 px-4 py-4">
       <header className="flex items-center justify-between">
         <Link to="/" className={`font-semibold tracking-widest ${focusRing}`}>
           ITERA
@@ -66,16 +66,25 @@ export default function Visualizer() {
           <Select label="Input" value={presetId} onChange={setPresetId} options={presets} />
         </div>
 
-        <Bars snapshot={snapshot} hasAux={hasAux} />
-
-        {/* Announced when stepping, not on every tick of playback. */}
-        <p aria-live={playback.isPlaying ? 'off' : 'polite'} className="min-h-12 font-mono text-sm">
-          {snapshot.explanation}
-        </p>
-
-        <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} />
-        <MetricsPanel entry={entry} snapshot={snapshot} index={playback.index} length={playback.length} />
-        <PseudocodePanel lines={entry.pseudocode} snapshots={snapshots} index={playback.index} />
+        {/* DOM order is the mobile order in docs/DESIGN.md; wide screens place the panels on the right. */}
+        <div className="grid gap-4 min-[900px]:grid-cols-[2fr_1fr] min-[900px]:grid-rows-[auto_1fr_auto]">
+          <div className="min-w-0 min-[900px]:row-span-2">
+            <Bars snapshot={snapshot} hasAux={hasAux} />
+            {/* Announced when stepping, not on every tick of playback. */}
+            <p aria-live={playback.isPlaying ? 'off' : 'polite'} className="mt-2 min-h-12 font-mono text-sm">
+              {snapshot.explanation}
+            </p>
+          </div>
+          <div className="min-w-0 min-[900px]:col-span-2 min-[900px]:row-start-3">
+            <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} />
+          </div>
+          <div className="min-w-0 min-[900px]:col-start-2 min-[900px]:row-start-2">
+            <MetricsPanel entry={entry} snapshot={snapshot} index={playback.index} length={playback.length} />
+          </div>
+          <div className="min-w-0 min-[900px]:col-start-2 min-[900px]:row-start-1">
+            <PseudocodePanel lines={entry.pseudocode} snapshots={snapshots} index={playback.index} />
+          </div>
+        </div>
       </main>
     </div>
   )
