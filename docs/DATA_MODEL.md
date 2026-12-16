@@ -57,7 +57,7 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 
 ### Algorithm variants
 - Bubble Sort: early exit after a pass with no swaps; the inner loop shrinks each pass.
-- Quick Sort: Lomuto partition, last element as pivot.
+- Quick Sort: Lomuto partition, last element as pivot; `a[j] <= pivot` goes to the small side. Not stable.
 - Merge Sort: top-down; `mid = floor((lo + hi) / 2)`, so the left half takes the extra element.
 - Insertion Sort: shifts, not swaps.
 
@@ -65,7 +65,7 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 - `comparisons` and `writes` are counted separately and both are shown.
 - A write is one assignment into `array`; one swap = 2 writes.
 - Assumed edge cases:
-  - A swap of an index with itself is skipped (0 writes).
+  - A swap of an index with itself is skipped (0 writes); Quick Sort still yields a snapshot for that step.
   - Insertion Sort: each shift is 1 write; placing the key is 1 write, or 0 if it did not move.
   - Insertion Sort: a value equal to the key is not shifted (stable).
   - Merge Sort: only writes back into `array` count, not copies into temporary buffers.

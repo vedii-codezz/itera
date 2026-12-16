@@ -1,6 +1,7 @@
 import { bubbleSort, bubbleSortPseudocode } from './algorithms/bubbleSort.js'
 import { insertionSort, insertionSortPseudocode } from './algorithms/insertionSort.js'
 import { mergeSort, mergeSortPseudocode } from './algorithms/mergeSort.js'
+import { quickSort, quickSortPseudocode } from './algorithms/quickSort.js'
 
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
@@ -39,5 +40,17 @@ export const algorithms = [
     needsTarget: false,
     requiresSorted: false,
     run: mergeSort,
+  },
+  {
+    id: 'quick',
+    name: 'Quick Sort',
+    category: 'sorting',
+    summary: 'Puts a pivot in its final place, with smaller values before it, then sorts each side.',
+    complexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n^2)', space: 'O(log n)' },
+    pseudocode: quickSortPseudocode,
+    metrics: ['comparisons', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    run: quickSort,
   },
 ]
