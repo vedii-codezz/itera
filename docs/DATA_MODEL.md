@@ -90,9 +90,16 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 | `index` | number | `0 .. length-1` |
 | `length` | number | Snapshots in the run (longest lane in Race Mode) |
 | `isPlaying` | boolean | False at the end |
+| `done` | boolean | True when `index` is the last one |
 | `speed` | `0.25 \| 0.5 \| 1 \| 2 \| 4` | Multiplier |
 
-Base step duration at 1x: TODO.
+Step duration at 1x: `STEP_MS` = 600 ms, in `src/playback/playbackController.js`. A step takes `STEP_MS / speed`. TODO: tune.
+
+Behavior (assumed, please confirm):
+- Reaching the last Snapshot pauses. `play` then does nothing; use `restart` first.
+- `stepForward`, `stepBack` and `restart` pause.
+- `seek` clamps to the run and keeps playing, unless it lands on the end.
+- A speed change while playing restarts the current step at the new duration.
 
 ## RaceSession
 | Field | Type | Notes |
@@ -135,7 +142,7 @@ The 8 presets (fixed values, so runs are repeatable):
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,
  *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */
 /** @typedef {{snapshots: readonly Snapshot[], truncated: boolean}} RunResult */
-/** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4}} PlaybackState */
+/** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4, done: boolean}} PlaybackState */
 /** @typedef {{input: number[], lanes: {algorithmId: string, run: Snapshot[]}[],
  *             playback: PlaybackState}} RaceSession */
 /** @typedef {{id: string, name: string, values: number[], target: number}} Preset */

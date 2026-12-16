@@ -89,7 +89,7 @@ itera/
       types.js         JSDoc shapes
       registry.js
       buildRun.js      drains a generator into the run cache
-    playback/          usePlayback.js
+    playback/          playbackController.js (no React), usePlayback.js
     components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars, HeroBackground, ShaderBackground
     views/             Landing, Visualizer, InputStudio, RaceMode, AlgorithmLibrary
     data/              presets.js
