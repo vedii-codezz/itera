@@ -25,7 +25,7 @@ Each task fits one sitting. Do milestones in order.
 - [ ] Metrics Panel and explanation text
 - [ ] Assemble the Visualizer screen
 - [ ] Input Studio: parsing, validation, tests
-- [ ] Input Studio: presets, target, preview, hand-off to Visualizer
+- [ ] Input Studio: presets, target, preview, hand-off to Visualizer; the studio passes the Binary Search target to the engine and the Visualizer highlights it
 - [ ] Add Motion transitions and reduced-motion handling
 
 ## Landing page (after M2, before M3)
