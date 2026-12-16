@@ -244,7 +244,7 @@ The `focus` token is overridden to Milky inside the hero.
 | O(n log n)*/O(log n)| O(log n) / O(1)     | O(n) / O(1)          |
 | [Visualize]         | [Visualize]         | [Visualize]          |
 +---------------------+---------------------+----------------------+
-  * average; worst case O(n^2) time, O(n) space
+  * average; worst case O(n^2) time. Space: O(log n) average, O(n) worst case
 ```
 
 ## TODO

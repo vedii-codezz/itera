@@ -48,7 +48,7 @@ export const algorithms = [
     name: 'Quick Sort',
     category: 'sorting',
     summary: 'Puts a pivot in its final place, with smaller values before it, then sorts each side.',
-    complexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n^2)', space: 'O(log n)' },
+    complexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n^2)', space: 'O(log n) average, O(n) worst case' },
     pseudocode: quickSortPseudocode,
     metrics: ['comparisons', 'writes'],
     needsTarget: false,
