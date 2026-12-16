@@ -73,6 +73,13 @@ test('passes the preset target to Binary Search and marks the gap', () => {
   expect(container.querySelector('[data-cue="gap"]')).not.toBeNull()
 })
 
+test('highlights the pseudocode line of the current step', () => {
+  const current = () => container.querySelector('li[aria-current="step"] code').textContent.trim()
+  expect(current()).toBe('if a[i] > a[i + 1]')
+  click('Step forward')
+  expect(current()).toBe('swap a[i] and a[i + 1]')
+})
+
 test('keeps the chosen speed for the next run', () => {
   const speed = () => container.querySelector('input[type="radio"]:checked').value
   act(() => container.querySelector('input[type="radio"][value="4"]').click())

@@ -21,7 +21,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] `usePlayback`: play, pause, step, restart, speed, with tests
 - [x] SVG bars with highlight roles, negative values and `aux` values
 - [x] Playback Controls with keyboard shortcuts
-- [ ] Pseudocode Panel synced to `line`
+- [x] Pseudocode Panel synced to `line`
 - [ ] Metrics Panel and explanation text
 - [ ] Assemble the Visualizer screen
 - [ ] Input Studio: parsing, validation, tests

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import Bars from '../components/Bars.jsx'
 import PlaybackControls from '../components/PlaybackControls.jsx'
+import PseudocodePanel from '../components/PseudocodePanel.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import { presets } from '../data/presets.js'
 import { buildRun } from '../engine/buildRun.js'
@@ -34,12 +35,12 @@ export default function Visualizer() {
   const [algorithmId, setAlgorithmId] = useState(algorithms[0].id)
   const [presetId, setPresetId] = useState(presets[0].id)
 
+  const entry = algorithms.find((a) => a.id === algorithmId)
   // The same array between renders: a new one would reset playback.
   const snapshots = useMemo(() => {
-    const entry = algorithms.find((a) => a.id === algorithmId)
     const preset = presets.find((p) => p.id === presetId)
     return buildRun(entry.run(preset.values, entry.needsTarget ? preset.target : undefined)).snapshots
-  }, [algorithmId, presetId])
+  }, [entry, presetId])
   const hasAux = useMemo(() => snapshots.some((s) => s.aux), [snapshots])
 
   const playback = usePlayback(snapshots)
@@ -69,6 +70,7 @@ export default function Visualizer() {
         <p className="min-h-12 font-mono text-sm">{snapshot.explanation}</p>
 
         <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} />
+        <PseudocodePanel lines={entry.pseudocode} snapshots={snapshots} index={playback.index} />
       </main>
     </div>
   )
