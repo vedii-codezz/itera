@@ -3,7 +3,7 @@
 Each task fits one sitting. Do milestones in order.
 
 ## M1: Engine and tests
-- [ ] Scaffold Vite + React (JavaScript) with Vitest; fill in README setup
+- [x] Scaffold Vite + React (JavaScript) with Vitest; fill in README setup
 - [x] Decide the metric counting convention and algorithm variants (DATA_MODEL.md)
 - [ ] JSDoc types, `buildRun` with freezing and cap, tests
 - [ ] Bubble Sort generator, pseudocode, tests
@@ -16,7 +16,7 @@ Each task fits one sitting. Do milestones in order.
 - [ ] Add the 8 presets from DATA_MODEL.md to `presets.js`, with a validity test
 
 ## M2: Playback and core UI
-- [ ] Add Tailwind and light/dark theme tokens
+- [ ] Add light/dark theme tokens (Tailwind already installed)
 - [ ] Choose routing; app shell and top bar
 - [ ] `usePlayback`: play, pause, step, restart, speed, with tests
 - [ ] SVG bars with highlight roles and negative values

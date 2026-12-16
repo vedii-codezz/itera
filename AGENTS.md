@@ -5,13 +5,14 @@ Itera is a browser-only DSA visualizer (minor project and portfolio piece). No b
 
 Read before working: `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`. For UI work also `docs/DESIGN.md`.
 
-## Commands (planned; no `package.json` yet)
+## Commands
 | Command | Purpose |
 |---|---|
 | `npm install` | Install |
 | `npm run dev` | Dev server |
 | `npm test` | Vitest |
-| `npm run e2e` | Playwright |
+| `npm run lint` | oxlint |
+| `npm run e2e` | Playwright (not yet: added in M4) |
 | `npm run build` | Production build |
 
 ## Conventions

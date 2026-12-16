@@ -2,7 +2,7 @@
 
 A browser-only DSA visualizer: watch algorithms run step by step, synced with pseudocode. No backend, no accounts.
 
-Status: **documentation only**. No application code yet.
+Status: **scaffolded**. No algorithms or UI yet.
 
 ## Target users
 - CS students learning data structures and algorithms
@@ -24,7 +24,15 @@ Status: **documentation only**. No application code yet.
 React, JavaScript, Vite, Tailwind CSS, Motion, SVG, Lucide, Vitest, Playwright, Vercel
 
 ## Setup
-TODO: fill in after the project is scaffolded (Node version, install, run, test).
+Tested with Node 26.14 and npm 11.
+
+```sh
+npm install     # install
+npm run dev     # dev server
+npm run build   # production build
+npm test        # unit tests (Vitest)
+npm run lint    # lint (oxlint)
+```
 
 ## Docs
 | File | Content |
