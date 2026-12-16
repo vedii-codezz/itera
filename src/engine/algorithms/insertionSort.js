@@ -22,7 +22,10 @@ export function* insertionSort(values) {
   let comparisons = 0
   let writes = 0
 
+  let held = null // the key, while it is out of the array
+
   const snapshot = (line, explanation, highlights = [], done = false) => ({
+    ...(held && { aux: [held] }),
     array: [...array],
     highlights,
     line,
@@ -34,6 +37,7 @@ export function* insertionSort(values) {
   for (let i = 1; i < n; i++) {
     const key = array[i]
     const prefix = { role: 'range', range: [0, i] }
+    held = { label: 'key', values: [key], start: i, next: 0 }
     yield snapshot(1, `Take ${key} as the key.`, [prefix])
 
     let j = i - 1
@@ -53,6 +57,7 @@ export function* insertionSort(values) {
       j--
     }
 
+    held = null
     const moved = j + 1 !== i
     if (moved) {
       array[j + 1] = key

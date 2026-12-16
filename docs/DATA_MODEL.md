@@ -35,6 +35,16 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, 1 PlaybackState
 | `explanation` | string | One plain sentence |
 | `metrics` | object | Running totals, keys from `AlgorithmEntry.metrics` |
 | `done` | boolean | True only on the last Snapshot of a finished run |
+| `aux` | AuxBuffer[]? | Values held outside `array`; omitted when there are none |
+
+**AuxBuffer**: `{ label, values, start, next }`
+- `label`: `key`, `left` or `right`.
+- `values`: the lifted key, or one temporary half.
+- `start`: array position the values were taken from.
+- `next`: index in `values` of the first one not yet placed (the one being compared or placed next); `values.length` when all are placed.
+- Insertion Sort sets it from "take the key" through the last compare or shift; not on the snapshot that places the key.
+- Merge Sort sets it from "copy both halves" through the last write of that merge.
+- No other algorithm sets it.
 
 **Highlight**: `{ role, indices?: number[], range?: [start, end] }` (range is inclusive)
 Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found`, `best`. `pointer` also has `label` (`low`, `mid`, `high`).
@@ -106,8 +116,10 @@ The 8 presets (fixed values, so runs are repeatable):
 ```js
 /** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'} Role */
 /** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string}} Highlight */
+/** @typedef {{label: 'key'|'left'|'right', values: number[], start: number, next: number}} AuxBuffer */
 /** @typedef {{array: readonly number[], highlights: readonly Highlight[], line: number,
- *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean}} Snapshot */
+ *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean,
+ *             aux?: readonly AuxBuffer[]}} Snapshot */
 /** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array', summary: string,
  *             complexity: {best: string, average: string, worst: string, space: string},
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,

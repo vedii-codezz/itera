@@ -2,8 +2,10 @@
 
 /** @typedef {'compare'|'swap'|'write'|'pivot'|'pointer'|'range'|'sorted'|'found'|'best'} Role */
 /** @typedef {{role: Role, indices?: number[], range?: [number, number], label?: string}} Highlight */
+/** @typedef {{label: 'key'|'left'|'right', values: number[], start: number, next: number}} AuxBuffer */
 /** @typedef {{array: readonly number[], highlights: readonly Highlight[], line: number,
- *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean}} Snapshot */
+ *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean,
+ *             aux?: readonly AuxBuffer[]}} Snapshot */
 /** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array', summary: string,
  *             complexity: {best: string, average: string, worst: string, space: string},
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,

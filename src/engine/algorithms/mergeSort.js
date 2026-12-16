@@ -27,7 +27,10 @@ export function* mergeSort(values) {
   let comparisons = 0
   let writes = 0
 
+  let buffers = null // the two temporary halves, during a merge
+
   const snapshot = (line, explanation, highlights = [], done = false) => ({
+    ...(buffers && { aux: buffers() }),
     array: [...array],
     highlights,
     line,
@@ -46,11 +49,15 @@ export function* mergeSort(values) {
 
     const left = array.slice(lo, mid + 1)
     const right = array.slice(mid + 1, hi + 1)
-    yield snapshot(5, `Copy both halves of positions ${lo} to ${hi}.`, [segment])
-
     let l = 0
     let r = 0
     let k = lo
+    buffers = () => [
+      { label: 'left', values: left, start: lo, next: l },
+      { label: 'right', values: right, start: mid + 1, next: r },
+    ]
+    yield snapshot(5, `Copy both halves of positions ${lo} to ${hi}.`, [segment])
+
     const place = (line, value) => {
       array[k] = value
       writes++
@@ -68,6 +75,7 @@ export function* mergeSort(values) {
     }
     while (l < left.length) yield place(10, left[l++])
     while (r < right.length) yield place(10, right[r++])
+    buffers = null
   }
 
   yield* sort(0, n - 1)
