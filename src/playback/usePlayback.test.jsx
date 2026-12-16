@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, StrictMode } from 'react'
+import { act, StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { fakeScheduler } from './fakeScheduler.js'
@@ -13,7 +13,10 @@ let root
 let api
 
 function Probe({ snapshots }) {
-  api = usePlayback(snapshots, { scheduler: clock })
+  const playback = usePlayback(snapshots, { scheduler: clock })
+  useEffect(() => {
+    api = playback
+  })
   return null
 }
 
