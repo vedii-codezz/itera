@@ -20,13 +20,15 @@ function Shape({ item, solid }) {
       ? 'stroke-muted'
       : 'stroke-transparent'
   const fill = solid ? 'fill-surface' : 'fill-transparent'
+  // Cells being read are dashed, to tell them from the cell being written.
+  const dash = item.role === 'compare' ? '5 3' : undefined
   if (item.type === 'line') {
     const [x1, y1] = item.from
     const [x2, y2] = item.to
-    return <line {...{ x1, y1, x2, y2 }} className={stroke} />
+    return <line {...{ x1, y1, x2, y2 }} strokeDasharray={dash} className={stroke} />
   }
-  if (item.type === 'node') return <circle cx={item.x} cy={item.y} r={item.r} className={`${fill} ${stroke}`} />
-  return <rect x={item.x - item.w / 2} y={item.y - item.h / 2} width={item.w} height={item.h} rx={3} className={`${fill} ${stroke}`} />
+  if (item.type === 'node') return <circle cx={item.x} cy={item.y} r={item.r} strokeDasharray={dash} className={`${fill} ${stroke}`} />
+  return <rect x={item.x - item.w / 2} y={item.y - item.h / 2} width={item.w} height={item.h} rx={3} strokeDasharray={dash} className={`${fill} ${stroke}`} />
 }
 
 // Text on its own patch of background, so that particles never run through it.

@@ -68,7 +68,95 @@ function parseTwoSum({ values, target }) {
   return { ok: true, value: { values: list.values, target: wanted.target } }
 }
 
+/** A whole number from low to high, or null. */
+function between(text, low, high) {
+  const value = wholeNumber(String(text ?? '').trim())
+  return value !== null && value >= low && value <= high ? value : null
+}
+
+const MAX_TERM = 15
+const MAX_BAG = 8
+const MAX_WEIGHT = 12
+const MAX_WORTH = 30
+export const MAX_LETTERS = 12
+
+function parseTerm(fields) {
+  const n = between(fields.n, 0, MAX_TERM)
+  return n === null ? fail('n', `n must be a whole number from 0 to ${MAX_TERM}.`) : { ok: true, value: { n } }
+}
+
+/** "2:3, 3:4" as weight:value pairs, and a capacity. */
+function parseKnapsack(fields) {
+  const tokens = String(fields.items ?? '').split(/[\s,]+/).filter(Boolean)
+  const errors = {}
+  const items = []
+  if (tokens.length === 0) errors.items = 'Enter at least one item as weight:value.'
+  else if (tokens.length > MAX_BAG) errors.items = `Too many items: ${tokens.length}. The most is ${MAX_BAG}.`
+  else {
+    for (const [i, token] of tokens.entries()) {
+      const [w, v, ...rest] = token.split(':')
+      const weight = between(w, 1, MAX_WEIGHT)
+      const value = between(v, 1, MAX_WORTH)
+      if (weight === null || value === null || rest.length > 0) {
+        errors.items = `Item ${i + 1} ("${short(token)}") must be weight:value, weight 1 to ${MAX_WEIGHT}, value 1 to ${MAX_WORTH}.`
+        break
+      }
+      items.push({ weight, value })
+    }
+  }
+  const capacity = between(fields.capacity, 1, MAX_WEIGHT)
+  if (capacity === null) errors.capacity = `The capacity must be a whole number from 1 to ${MAX_WEIGHT}.`
+  return errors.items || errors.capacity ? { ok: false, errors } : { ok: true, value: { items, capacity } }
+}
+
+function parseWords(fields) {
+  const errors = {}
+  const value = {}
+  for (const name of ['first', 'second']) {
+    const word = String(fields[name] ?? '').trim()
+    if (!/^[a-z0-9]+$/i.test(word)) errors[name] = 'Use letters and digits only, at least one.'
+    else if (word.length > MAX_LETTERS) errors[name] = `Too long: ${word.length} characters. The most is ${MAX_LETTERS}.`
+    value[name] = word
+  }
+  return errors.first || errors.second ? { ok: false, errors } : { ok: true, value }
+}
+
+const presetList = (list) => list.map(([id, name, fields]) => ({ id, name, fields }))
+
 export const structureInputs = {
+  fibonacci: {
+    fields: [{ name: 'n', label: `n, from 0 to ${MAX_TERM}` }],
+    presets: presetList([
+      ['basic', 'n = 8', { n: '8' }],
+      ['small', 'n = 2', { n: '2' }],
+      ['largest', 'Largest', { n: String(MAX_TERM) }],
+    ]),
+    parse: parseTerm,
+  },
+  knapsack: {
+    fields: [
+      { name: 'items', label: `Items as weight:value, at most ${MAX_BAG}` },
+      { name: 'capacity', label: `Capacity, from 1 to ${MAX_WEIGHT}` },
+    ],
+    presets: presetList([
+      ['basic', 'Four items', { items: '2:3, 3:4, 4:5, 5:6', capacity: '5' }],
+      ['greedy', 'Greedy fails', { items: '6:30, 3:14, 4:16, 2:9', capacity: '10' }],
+      ['largest', 'Largest', { items: '1:2, 2:3, 3:5, 4:7, 5:9, 6:11, 7:13, 8:15', capacity: String(MAX_WEIGHT) }],
+    ]),
+    parse: parseKnapsack,
+  },
+  lcs: {
+    fields: [
+      { name: 'first', label: `First word, at most ${MAX_LETTERS} characters` },
+      { name: 'second', label: `Second word, at most ${MAX_LETTERS} characters` },
+    ],
+    presets: presetList([
+      ['basic', 'stone, longest', { first: 'stone', second: 'longest' }],
+      ['none', 'Nothing shared', { first: 'abc', second: 'xyz' }],
+      ['largest', 'Largest', { first: 'abcabcabcabc', second: 'cbacbacbacba' }],
+    ]),
+    parse: parseWords,
+  },
   'hash-operations': operations(
     'Operations (insert 10, find 10, remove 10)',
     [

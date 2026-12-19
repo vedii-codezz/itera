@@ -19,7 +19,7 @@ function keyframe({ items }) {
     scaled[id] =
       item.type === 'line'
         ? { type: 'line', from: item.from.map(small), to: item.to.map(small) }
-        : { type: item.type, x: small(item.x), y: small(item.y), w: small(item.w ?? 0), h: small(item.h ?? 0), r: small(item.r ?? 0) }
+        : { type: item.type, dim: item.dim, x: small(item.x), y: small(item.y), w: small(item.w ?? 0), h: small(item.h ?? 0), r: small(item.r ?? 0) }
   }
   return { items: scaled, highlight }
 }

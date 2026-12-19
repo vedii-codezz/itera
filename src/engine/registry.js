@@ -11,6 +11,8 @@ import { countingSort, countingSortPseudocode } from './algorithms/countingSort.
 import { linkedList, linkedListPseudocode, queue, queuePseudocode, stack, stackPseudocode } from './algorithms/linear.js'
 import { hashTable, hashTablePseudocode, twoSum, twoSumPseudocode } from './algorithms/hashing.js'
 
+import { fibonacci, fibonacciPseudocode, knapsack, knapsackPseudocode, lcs, lcsPseudocode } from './algorithms/dp.js'
+
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
   {
@@ -241,6 +243,54 @@ export const algorithms = [
     requiresSorted: false,
     input: 'two-sum',
     run: twoSum,
+  },
+  {
+    id: 'fibonacci',
+    name: 'Fibonacci',
+    category: 'dp',
+    summary: 'Fills a row in which each term is the sum of the two before it.',
+    about: 'Each term is the sum of the two before it. Keeping the terms in a table means each one is worked out once, not again and again as plain recursion would.',
+    useWhen: 'You are meeting dynamic programming for the first time: it is the smallest example of reusing answers.',
+    avoidWhen: 'You only need one term and memory matters: two variables are enough.',
+    complexity: { best: 'O(n)', average: 'O(n)', worst: 'O(n)', space: 'O(n)' },
+    pseudocode: fibonacciPseudocode,
+    metrics: ['additions', 'cells'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'fibonacci',
+    run: fibonacci,
+  },
+  {
+    id: 'knapsack-01',
+    name: '0/1 Knapsack',
+    category: 'dp',
+    summary: 'Finds the most valuable set of items that fits, taking each item at most once.',
+    about: 'The table holds, for the first i items and each capacity, the best value possible. Each cell chooses between leaving the item and taking it. Walking back shows which items were taken.',
+    useWhen: 'Items cannot be split and the capacity is a modest whole number.',
+    avoidWhen: 'Items can be split (take the best value per weight first) or the capacity is huge.',
+    complexity: { best: 'O(nW)', average: 'O(nW)', worst: 'O(nW)', space: 'O(nW)' },
+    pseudocode: knapsackPseudocode,
+    metrics: ['comparisons', 'cells'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'knapsack',
+    run: knapsack,
+  },
+  {
+    id: 'lcs',
+    name: 'Longest common subsequence',
+    category: 'dp',
+    summary: 'Finds the longest run of letters that two words share in the same order.',
+    about: 'The table holds the answer for every pair of prefixes. Matching letters extend the diagonal answer; otherwise the better of dropping one letter or the other is kept. Walking back spells out the subsequence.',
+    useWhen: 'You compare two sequences, such as versions of a file or two strands of DNA.',
+    avoidWhen: 'The letters must be next to each other: that is the longest common substring.',
+    complexity: { best: 'O(nm)', average: 'O(nm)', worst: 'O(nm)', space: 'O(nm)' },
+    pseudocode: lcsPseudocode,
+    metrics: ['comparisons', 'cells'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'lcs',
+    run: lcs,
   },
 ]
 

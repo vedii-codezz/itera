@@ -128,4 +128,19 @@ export const algorithmSketches = {
     ['a3', 'seen', 'link'],
     'A row of values above a table of values seen; one value finds its partner in the table.',
   ),
+  fibonacci: sketch(
+    Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`f${i}`, box(15 + i * 14, 30, 11, 14)])),
+    ['f3', 'f4', 'f5'],
+    'A row of cells; the newest one is built from the two just before it.',
+  ),
+  'knapsack-01': sketch(
+    Object.fromEntries([0, 1, 2].flatMap((r) => [0, 1, 2, 3, 4].map((c) => [`c${r}${c}`, box(22 + c * 14, 14 + r * 16, 11, 11)]))),
+    ['c23', 'c13', 'c11'],
+    'A table of items against capacities; one cell chooses between two cells in the row above.',
+  ),
+  lcs: sketch(
+    Object.fromEntries([0, 1, 2].flatMap((r) => [0, 1, 2, 3, 4].map((c) => [`c${r}${c}`, box(22 + c * 14, 14 + r * 16, 11, 11)]))),
+    ['c00', 'c11', 'c22', 'c23', 'c24'],
+    'A table of two words; the walk back runs from the far corner through the matching letters.',
+  ),
 }

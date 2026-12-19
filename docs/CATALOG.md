@@ -213,14 +213,14 @@ operation named in the idea. An entry that belongs to two categories is listed o
 | Name | Status | Level | Idea | Time | Space | Prerequisites | Practice |
 |---|---|---|---|---|---|---|---|
 | Memoization and tabulation | planned | beginner | Cache answers top down, or fill a table bottom up. | O(states) / O(states) / O(states) | O(states) |  | Fibonacci Number; Min Cost Climbing Stairs |
-| Fibonacci | planned | beginner | Each term adds the two before it. | O(n) / O(n) / O(n) | O(1) | memoization-tabulation | Fibonacci Number; N-th Tribonacci Number |
+| Fibonacci | visualized | beginner | Each term adds the two before it. | O(n) / O(n) / O(n) | O(n) | memoization-tabulation | Fibonacci Number; N-th Tribonacci Number |
 | Climbing stairs | sketch | beginner | Ways to a step are the ways to the two below. | O(n) / O(n) / O(n) | O(1) | fibonacci | Climbing Stairs; Min Cost Climbing Stairs |
 | House robber | sketch | intermediate | At each house, skip it or take it plus the best two back. | O(n) / O(n) / O(n) | O(1) | climbing-stairs | House Robber; House Robber II; Delete and Earn |
 | 2D grid paths | planned | intermediate | A cell is built from the cell above and the one to the left. | O(rows × cols) / O(rows × cols) / O(rows × cols) | O(cols) | climbing-stairs, matrix | Unique Paths; Minimum Path Sum; Unique Paths II |
-| 0/1 knapsack | planned | intermediate | Each item is taken or left, for every capacity W. | O(nW) / O(nW) / O(nW) | O(W) | house-robber | Partition Equal Subset Sum; Target Sum; Ones and Zeroes |
+| 0/1 knapsack | visualized | intermediate | Each item is taken or left, for every capacity W. | O(nW) / O(nW) / O(nW) | O(nW) | house-robber | Partition Equal Subset Sum; Target Sum; Ones and Zeroes |
 | Unbounded knapsack | planned | intermediate | Items may repeat, so capacities are filled upward. | O(nW) / O(nW) / O(nW) | O(W) | knapsack-01 | Coin Change II; Combination Sum IV |
 | Subset sum | planned | intermediate | Which totals can be made from the items; S is the target. | O(nS) / O(nS) / O(nS) | O(S) | knapsack-01 | Partition Equal Subset Sum; Last Stone Weight II |
-| Longest common subsequence | planned | intermediate | A table over both strings, matching or skipping. | O(nm) / O(nm) / O(nm) | O(nm) | grid-paths | Longest Common Subsequence; Uncrossed Lines |
+| Longest common subsequence | visualized | intermediate | A table over both strings, matching or skipping. | O(nm) / O(nm) / O(nm) | O(nm) | grid-paths | Longest Common Subsequence; Uncrossed Lines |
 | Longest increasing subsequence | planned | intermediate | Keep the smallest tail for each length and binary search it. | O(n log n) / O(n log n) / O(n log n) | O(n) | binary-search | Longest Increasing Subsequence; Russian Doll Envelopes |
 | Coin change | planned | intermediate | Fewest coins for every amount up to the target. | O(amount × coins) / O(amount × coins) / O(amount × coins) | O(amount) | knapsack-unbounded | Coin Change; Perfect Squares |
 | Matrix chain multiplication | planned | advanced | Try every split of a range to find the cheapest order. | O(n^3) / O(n^3) / O(n^3) | O(n^2) | grid-paths | Burst Balloons; Minimum Score Triangulation of Polygon |
