@@ -15,9 +15,9 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, played by 1 PlaybackSt
 ## AlgorithmEntry (static, in the registry)
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane`, `selection`, `heap-sort`, `counting-sort`, `stack`, `queue`, `singly-linked-list`, `hash-chaining`, `two-sum`, `fibonacci`, `knapsack-01`, `lcs`, `tree-traversals`, `bst-insert` |
+| `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane`, `selection`, `heap-sort`, `counting-sort`, `stack`, `queue`, `singly-linked-list`, `hash-chaining`, `two-sum`, `fibonacci`, `knapsack-01`, `lcs`, `tree-traversals`, `bst-insert`, `bfs`, `dfs`, `dijkstra` |
 | `name` | string | Display name |
-| `category` | `'sorting' \| 'searching' \| 'array' \| 'structure' \| 'dp' \| 'tree'` | Race Mode accepts `sorting` only |
+| `category` | `'sorting' \| 'searching' \| 'array' \| 'structure' \| 'dp' \| 'tree' \| 'graph'` | Race Mode accepts `sorting` only |
 | `input` | string, optional | A kind in `data/structureInputs.js`. Absent means a plain array; present, `run` takes the parsed value of that kind |
 | `summary` | string | One-line idea, for the Algorithm Library |
 | `about` | string | Plain-language explanation, for the detail page |
@@ -55,8 +55,9 @@ Same `line`, `explanation`, `metrics` and `done` as a Snapshot; `kind` and `data
 | `hash` | `{ buckets: {id, value}[][], size, row? }` (`row`: the array of Two Sum) |
 | `table` | `{ rows, cols, cells }`: names, and numbers or null. Cell ids are `c{row}-{col}` |
 | `tree` | `{ root, nodes: {value, left, right}[], order, depth, out }`: values are unique and name their node; `order` and `depth` fix the drawing |
+| `graph` | `{ vertices, edges: {a, b, weight?}[], order }` plus `queue`, `stack` or `dist` (null is infinity). Undirected |
 
-Roles: `compare`, `swap`, `sorted`, `pivot`, `found`, plus `visit`, `enqueue`, `push`, `pop`, `collision`, `fill`, `path`.
+Roles: `compare`, `swap`, `sorted`, `pivot`, `found`, plus `visit`, `enqueue`, `push`, `pop`, `collision`, `fill`, `path`, `relax`.
 
 ## Snapshot (immutable, one per step)
 | Field | Type | Notes |

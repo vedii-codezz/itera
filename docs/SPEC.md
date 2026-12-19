@@ -4,9 +4,9 @@
 | Feature | Includes |
 |---|---|
 | Splash page | Route `/`: "Itera" as particle dust that gathers on load and makes way for the pointer; "Enter" or a click anywhere opens the Landing page, and the name's particles travel into its first shape |
-| Landing page | Route `/home`. "See algorithms think." with a live field that bubble sorts over and over (click to reshuffle), shader background that morphs on scroll, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", links to the six algorithms, a tree section linking to the traversals, a "Coming soon" teaser for graphs, footer; particles make way for the pointer and a click on the hero sends a ripple |
+| Landing page | Route `/home`. "See algorithms think." with a live field that bubble sorts over and over (click to reshuffle), shader background that morphs on scroll, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", links to the six algorithms, graph and tree sections linking to their Library pages, footer; particles make way for the pointer and a click on the hero sends a ripple |
 | Algorithms | Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane |
-| More visualizers | Added after the MVP, in batches: Selection Sort, Heap Sort, Counting Sort (all in Race Mode); Stack, Queue and Linked list, each running a list of up to 16 operations (at most 12 values held); a hash table with chaining (7 buckets) and Two Sum (at most 12 values); Fibonacci (n up to 15), 0/1 Knapsack (8 items, capacity 12) and longest common subsequence (12 characters each); tree traversals and BST insert (15 values from -99 to 99). The Landing page keeps the first six |
+| More visualizers | Added after the MVP, in batches: Selection Sort, Heap Sort, Counting Sort (all in Race Mode); Stack, Queue and Linked list, each running a list of up to 16 operations (at most 12 values held); a hash table with chaining (7 buckets) and Two Sum (at most 12 values); Fibonacci (n up to 15), 0/1 Knapsack (8 items, capacity 12) and longest common subsequence (12 characters each); tree traversals and BST insert (15 values from -99 to 99); breadth-first search, depth-first search and Dijkstra on an undirected graph (12 vertices, 30 edges, weights 0 to 99). The Landing page keeps the first six |
 | Visualizer | Particle bars (solid SVG as fallback) with highlights and a one-line explanation per step |
 | Playback Controls | Play/pause, step back, step forward, restart, speed 0.25x-4x |
 | Pseudocode Panel | Current line highlighted, in sync with the step |
@@ -17,13 +17,15 @@
 | Theme | One dark theme |
 | Not found | An unknown address shows "Page not found" with links to the Splash and Landing pages |
 
+## Snapshot kinds
+A run is a list of snapshots, one per step. A snapshot of an array has `array`; every other one has a `kind` (`stack`, `queue`, `list`, `hash`, `table`, `tree` or `graph`) and `data`. Highlight roles: `compare`, `swap`, `sorted`, `pivot`, `found`, and for the other kinds `visit`, `enqueue`, `push`, `pop`, `relax`, `collision`, `fill`, `path`. The shape of each kind is in [DATA_MODEL.md](DATA_MODEL.md).
+
 ## Added after the MVP
 | Feature | Includes |
 |---|---|
 | Approach Sketch, version 1 | Paste a problem (kept in memory only), pick one of eight patterns (with a local keyword hint) and step through a particle sketch of the approach, never code. See [APPROACH_SKETCH.md](APPROACH_SKETCH.md) |
 
 ## Later (not MVP)
-- Graphs
 - AI tutor
 - Quizzes
 - Code editor
@@ -34,9 +36,9 @@
 - Backend, API, database, server-side rendering
 - Accounts, login, cloud sync
 - Running user-written code (the code editor is "later")
-- Non-integer input, or more than 48 values
-- Racing Binary Search or Kadane
-- Mentioning "later" features on the Landing page, except the graph and tree teasers
+- Non-integer array input, or more than 48 values (words and vertex names are input only where an algorithm needs them)
+- Racing anything but the sorts
+- Mentioning "later" features on the Landing page
 
 ## User stories
 | ID | As a | I want to | So that | Done when |

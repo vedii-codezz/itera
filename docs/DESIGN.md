@@ -156,7 +156,7 @@ One fixed layer behind the whole page: a slow ShaderGradient water plane in `bg`
 | Sorting | Four bars behind the four sort links |
 | Searching | Sorted cells with a window on one half |
 | Array | Running-sum curve; the best stretch is `accent` and thicker |
-| Graphs, Trees | Nodes and edges; graphs are marked "Coming soon", trees link to the traversals |
+| Graphs, Trees | Nodes and edges, linking to breadth-first search and the traversals |
 
 | Item | Direction |
 |---|---|
@@ -183,8 +183,8 @@ The hero's text sits on `bg` beside or above the field; particles cross it only 
 | Ripple | A click or tap on the hero (the field also reshuffles), outside links and buttons: an `accent` front moves out, and particles swing and settle |
 
 ### Page content
-- Hero, sorting, searching, array, a "Coming soon" graph teaser, a tree section, a closing "Open visualizer" button, then the footer.
-- All six algorithm names from the registry are links in the hero, to their Library pages. The sections below link to the Visualizer with the algorithm chosen.
+- Hero, sorting, searching, array, graph and tree sections, a closing "Open visualizer" button, then the footer.
+- The first six algorithm names from the registry are links in the hero, to their Library pages. The sorting, searching and array sections below link to the Visualizer (without choosing the algorithm yet: TODO); the graph and tree sections link to Library pages.
 - Footer: GitHub link. Author and license: TODO.
 - The Landing page has the same top bar as every screen. The Splash page has none.
 

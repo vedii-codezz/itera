@@ -10,7 +10,7 @@ for (const [path, ready] of [
   ['/race', 'Edit input'],
   ['/library', 'Bubble Sort'],
   ['/library/bubble', 'Open in Visualizer'],
-  ['/library/dijkstra', 'Back to the Algorithm Library'],
+  ['/library/prim', 'Back to the Algorithm Library'],
   ['/library/nope', 'Back to the Algorithm Library'],
   ['/nope', 'Back to the start'],
   ['/sketch', 'Next'],

@@ -251,14 +251,14 @@ operation named in the idea. An entry that belongs to two categories is listed o
 
 | Name | Status | Level | Idea | Time | Space | Prerequisites | Practice |
 |---|---|---|---|---|---|---|---|
-| Breadth-first search | sketch | beginner | Explore in rings from the start with a queue. | O(V + E) / O(V + E) / O(V + E) | O(V) | adjacency-list, queue | Binary Tree Level Order Traversal; Word Ladder; Open the Lock |
-| Depth-first search | sketch | beginner | Go as far as possible, then back up. | O(V + E) / O(V + E) / O(V + E) | O(V) | adjacency-list, stack | Keys and Rooms; All Paths From Source to Target |
+| Breadth-first search | visualized | beginner | Explore in rings from the start with a queue. | O(V + E) / O(V + E) / O(V + E) | O(V) | adjacency-list, queue | Binary Tree Level Order Traversal; Word Ladder; Open the Lock |
+| Depth-first search | visualized | beginner | Go as far as possible, then back up. | O(V + E) / O(V + E) / O(V + E) | O(V) | adjacency-list, stack | Keys and Rooms; All Paths From Source to Target |
 | Topological sort (Kahn) | planned | intermediate | Repeatedly take a vertex with no incoming edges. | O(V + E) / O(V + E) / O(V + E) | O(V) | dag, bfs | Course Schedule II; Alien Dictionary |
 | Topological sort (DFS) | planned | intermediate | Reverse the order in which vertices finish. | O(V + E) / O(V + E) / O(V + E) | O(V) | dag, dfs | Course Schedule; Sequence Reconstruction |
 | Cycle detection | planned | intermediate | An edge back to a vertex still being explored closes a cycle. | O(V + E) / O(V + E) / O(V + E) | O(V) | dfs | Course Schedule; Redundant Connection; Find Eventual Safe States |
 | Connected components | planned | beginner | Search from every unvisited vertex. | O(V + E) / O(V + E) / O(V + E) | O(V) | dfs | Number of Provinces; Number of Connected Components in an Undirected Graph |
 | Bipartite check | planned | intermediate | Colour neighbours oppositely and watch for a clash. | O(V + E) / O(V + E) / O(V + E) | O(V) | bfs | Is Graph Bipartite?; Possible Bipartition |
-| Dijkstra | planned | intermediate | Settle the nearest vertex, then relax its edges; no negative weights. | O((V + E) log V) / O((V + E) log V) / O((V + E) log V) | O(V) | weighted-graph, priority-queue, bfs | Network Delay Time; Path With Minimum Effort; Cheapest Flights Within K Stops |
+| Dijkstra | visualized | intermediate | Settle the nearest vertex, then relax its edges; no negative weights. | O((V + E) log V) / O((V + E) log V) / O((V + E) log V) | O(V) | weighted-graph, priority-queue, bfs | Network Delay Time; Path With Minimum Effort; Cheapest Flights Within K Stops |
 | Bellman-Ford | planned | intermediate | Relax every edge V - 1 times; finds negative cycles. | O(E) / O(VE) / O(VE) | O(V) | weighted-graph | Cheapest Flights Within K Stops; Network Delay Time |
 | Floyd-Warshall | planned | intermediate | Let each vertex in turn serve as a stopover. | O(V^3) / O(V^3) / O(V^3) | O(V^2) | adjacency-matrix | Find the City With the Smallest Number of Neighbors at a Threshold Distance; Evaluate Division |
 | A* search | planned | advanced | Dijkstra steered by a guess of the distance left. | O(E) / O((V + E) log V) / O((V + E) log V) | O(V) | dijkstra | Shortest Path in Binary Matrix; Sliding Puzzle |
