@@ -25,13 +25,13 @@ export function suggest(text) {
 }
 
 /**
- * The example of a pattern that best matches the text. `generic` means none did, so it is the first one.
+ * The example of a pattern with the most keywords in the text. `generic` means none did, so it is the first one.
  *
  * @param {import('./patterns.js').Pattern} pattern
  * @param {string} text
  */
 export function pickExample({ examples }, text) {
-  const scores = examples.map((e) => score(e.keywords, text))
+  const scores = examples.map((e) => matches(e.keywords, text).length)
   const best = Math.max(...scores)
   return { example: examples[scores.indexOf(best)], generic: best === 0 }
 }

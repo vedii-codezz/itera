@@ -19,7 +19,7 @@ test.each(patterns)('$id has a name, a use, keywords and an example', (p) => {
 })
 
 test.each(examples)('$id: $name has keyframes that fit the stage', (p) => {
-  expect(p.keywords.length).toBeGreaterThan(0)
+  expect(p.name).toBeTruthy()
   expect(p.keyframes.length).toBeGreaterThan(1)
   const slots = shares(p.keyframes, 7000)
   expect(slots.length).toBeLessThanOrEqual(16)
@@ -53,4 +53,13 @@ test.each(examples)('$id: $name keeps each slot on the same particles, under the
       }
     }
   }
+})
+
+test.each(patterns)('$id has a named problem example of 4 to 6 highlighted keyframes', (p) => {
+  const named = p.examples.filter((e) => e.keywords.length > 0)
+  expect(named.length).toBeGreaterThan(0)
+  const added = p.examples.at(-1)
+  expect(added.keyframes.length).toBeGreaterThanOrEqual(4)
+  expect(added.keyframes.length).toBeLessThanOrEqual(6)
+  expect(added.keyframes.filter((k) => k.highlight).length).toBeGreaterThanOrEqual(4)
 })
