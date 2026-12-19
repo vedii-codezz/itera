@@ -5,6 +5,7 @@ import { pickExample, suggest } from '../data/patternHint.js'
 import { patterns } from '../data/patterns.js'
 import { usePlayback } from '../playback/usePlayback.js'
 import { useShortcuts } from '../playback/useShortcuts.js'
+import MetallicButton from '../components/MetallicButton.jsx'
 
 const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const button = `inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 disabled:opacity-40 ${ring}`
@@ -102,10 +103,10 @@ export default function Sketch() {
               <ChevronLeft size={18} aria-hidden="true" />
               Previous
             </button>
-            <button type="button" onClick={stepForward} disabled={done} className={`${button} border-accent bg-accent font-semibold text-bg`}>
+            <MetallicButton onClick={stepForward} disabled={done}>
               Next
               <ChevronRight size={18} aria-hidden="true" />
-            </button>
+            </MetallicButton>
             <button type="button" onClick={isPlaying ? pause : play} disabled={done} className={`${button} border-line`}>
               <PlayIcon size={18} aria-hidden="true" />
               {isPlaying ? 'Pause' : 'Auto-play'}

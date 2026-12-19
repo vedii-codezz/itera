@@ -77,6 +77,9 @@ Each task fits one sitting. Do milestones in order.
 ## Top bar
 - [x] GooeyNav links: router wiring, palette, fallbacks, tests
 
+## Primary button
+- [x] Metallic Button for the primary actions
+
 ## Body font
 - [x] Harmattan for body text, self-hosted and preloaded; sizes checked at 360px and 1280px
 

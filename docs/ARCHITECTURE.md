@@ -87,8 +87,8 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Tailwind CSS | Theme tokens and consistent spacing without custom CSS files |
 | Motion (`motion` package) | Eases bar heights in the SVG fallback |
 | React Router (`react-router`) | Clean, shareable URLs for each screen |
-| ShaderGradient (`@shadergradient/react`) | Unused since the Landing page has its own shader; can be removed |
-| `three`, `@react-three/fiber`, `three-stdlib`, `camera-controls` | Only needed by ShaderGradient; can be removed with it |
+| ShaderGradient (`@shadergradient/react`) | The slow gradient behind the Landing page, loaded lazily |
+| `three`, `@react-three/fiber`, `three-stdlib`, `camera-controls` | Needed by ShaderGradient |
 | Oswald (`@fontsource-variable/oswald`, OFL-1.1) | Self-hosted wordmark font |
 | Harmattan (`@fontsource/harmattan`) | Self-hosted body font |
 | SVG | Crisp, inspectable, accessible drawing at this data size |
@@ -98,6 +98,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Playwright | End-to-end tests in `e2e/`: Chromium at 1280x800 and 360x740 |
 | `@axe-core/playwright` | Accessibility smoke checks in `e2e/` |
 | Vercel | Free static hosting with preview deploys |
+| `clsx`, `tailwind-merge` | Class names for `MetallicButton`, so that a caller's class replaces the default |
 
 ## Folder structure (planned)
 ```
@@ -115,7 +116,7 @@ itera/
       buildRun.js      drains a generator into the run cache
       raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js, useShortcuts.js
-    components/        shared UI: AppShell, GooeyNav (+ GooeyNav.css), PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, GradientBackground, ShaderBackground (+ morphTargets.js, heroField.js, handoff.js), HeroSort, BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), SplashWord (+ splashParticles.js), InputStudio
+    components/        shared UI: AppShell, MetallicButton (+ MetallicButton.css, cn.js), GooeyNav (+ GooeyNav.css), PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, GradientBackground, ShaderBackground (+ morphTargets.js, heroField.js, handoff.js), HeroSort, BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), SplashWord (+ splashParticles.js), InputStudio
     views/             Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary (list and detail), NotFound
     data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js, algorithmSketches.js, filterAlgorithms.js
     styles/            index.css (palette and theme tokens)

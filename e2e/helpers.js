@@ -46,3 +46,13 @@ export async function expectMoving(page) {
   const before = await draws(page)
   await expect.poll(() => draws(page)).toBeGreaterThan(before + 5)
 }
+
+/** Makes the software renderer of the tests pass for a graphics card. */
+export const pretendGpu = (page) =>
+  page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype
+    const get = gl.getParameter
+    gl.getParameter = function (name) {
+      return name === 0x9246 ? 'A graphics card' : get.call(this, name) // UNMASKED_RENDERER_WEBGL
+    }
+  })
