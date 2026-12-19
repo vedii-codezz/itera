@@ -2,6 +2,7 @@ import { useCallback, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import LandingBackground from '../components/LandingBackground.jsx'
 import HeroSort from '../components/HeroSort.jsx'
+import MetallicButton from '../components/MetallicButton.jsx'
 import { heldParticles } from '../components/handoff.js'
 import { hasWebGL } from '../components/particleRenderer.js'
 import { algorithms } from '../engine/registry.js'
@@ -60,9 +61,9 @@ export default function Landing() {
             {/* TODO: final pitch copy (docs/SPEC.md) */}
             <p className="md:text-2xl">Watch algorithms run step by step, synced with pseudocode.</p>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:gap-3">
-              <Link to="/visualizer" className={`${button} ${ring} border border-accent bg-accent font-semibold text-bg`}>
+              <MetallicButton to="/visualizer" size="lg">
                 Open visualizer
-              </Link>
+              </MetallicButton>
               <Link to="/library" className={`${button} ${ring} border border-muted font-semibold text-text`}>
                 Browse algorithms
               </Link>
@@ -118,9 +119,9 @@ export default function Landing() {
       })}
 
       <section aria-label="Start" className="flex justify-center px-6 py-8">
-        <Link to="/visualizer" className={`${button} ${ring} border border-accent bg-accent font-semibold text-bg`}>
+        <MetallicButton to="/visualizer" size="lg">
           Open visualizer
-        </Link>
+        </MetallicButton>
       </section>
 
       <footer className="flex flex-col gap-2 border-t border-line bg-surface px-6 py-4 pr-20 text-sm text-text sm:flex-row sm:justify-between">

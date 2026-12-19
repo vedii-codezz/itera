@@ -1,0 +1,96 @@
+/* Palette variables only; no blur and no glow. The label sits on the opaque face. */
+.metallic {
+  color: var(--color-text);
+}
+
+.metallic__rim,
+.metallic__reflection,
+.metallic__face {
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.metallic__rim {
+  inset: 0 -36% 0 -18%;
+  z-index: -3;
+  background: linear-gradient(
+    105deg,
+    var(--color-muted) 0%,
+    var(--color-text) 26%,
+    var(--color-muted) 44%,
+    var(--color-muted) 58%,
+    var(--color-text) 75%,
+    var(--color-muted) 100%
+  );
+  /* CSS, not JavaScript: it must not take the main thread from playback. */
+  animation: metallic-drift 8s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+
+.metallic__reflection {
+  inset: 0 auto 0 -58%;
+  width: 52%;
+  z-index: -2;
+  background: linear-gradient(90deg, transparent, var(--color-text) 48%, transparent);
+  opacity: 0.5;
+  transform: skewX(-12deg);
+}
+
+/* One sweep on hover; leaving resets it off screen. */
+.metallic:hover:not(:disabled) .metallic__reflection {
+  transform: translateX(310%) skewX(-12deg);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.metallic__face {
+  inset: 2px;
+  z-index: -1;
+  background: var(--color-surface);
+}
+
+.metallic:hover:not(:disabled) .metallic__face {
+  background: color-mix(in srgb, var(--color-line) 30%, var(--color-surface));
+}
+
+.metallic__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.metallic[data-paused='true'] .metallic__rim {
+  animation-play-state: paused;
+}
+
+/* Even a paused animation gets its own layer, so without a GPU there is none. */
+.metallic[data-flat] .metallic__rim {
+  animation-name: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metallic .metallic__reflection {
+    display: none;
+  }
+}
+
+/* Disabled: a dim, flat rim and a muted label, not a see-through button (that would fail contrast). */
+.metallic:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  color: var(--color-muted);
+}
+
+.metallic:disabled .metallic__rim {
+  background: var(--color-line);
+}
+
+.metallic:disabled .metallic__reflection {
+  display: none;
+}
+
+@keyframes metallic-drift {
+  50% {
+    transform: translateX(8%);
+  }
+}

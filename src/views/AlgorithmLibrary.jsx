@@ -6,6 +6,7 @@ import { algorithmSketches } from '../data/algorithmSketches.js'
 import { filterAlgorithms } from '../data/filterAlgorithms.js'
 import { algorithms } from '../engine/registry.js'
 import NotFound from './NotFound.jsx'
+import MetallicButton from '../components/MetallicButton.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const page = 'mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4'
@@ -130,20 +131,19 @@ export function AlgorithmDetail({ onVisualize, onRace }) {
     )
   }
 
-  const button = `min-h-11 rounded-lg border px-6 font-semibold ${focusRing}`
   return (
     <div className={page}>
       {back}
       <h1 className="text-2xl font-semibold text-text">{entry.name}</h1>
       <p className="max-w-3xl">{entry.about}</p>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={() => onVisualize(entry.id)} className={`${button} border-accent bg-accent text-bg`}>
+        <MetallicButton onClick={() => onVisualize(entry.id)} size="lg">
           Open in Visualizer
-        </button>
+        </MetallicButton>
         {entry.category === 'sorting' && (
-          <button type="button" onClick={() => onRace(entry.id)} className={`${button} border-line text-text`}>
+          <MetallicButton onClick={() => onRace(entry.id)} size="lg">
             Add to Race
-          </button>
+          </MetallicButton>
         )}
       </div>
       <div className="grid gap-6 min-[900px]:grid-cols-2">

@@ -3,6 +3,7 @@ import { useId, useRef, useState } from 'react'
 import { MAX_VALUES, parseTarget, parseValues, splitValues } from '../data/parseInput.js'
 import { presets } from '../data/presets.js'
 import { randomValues } from '../data/randomValues.js'
+import MetallicButton from './MetallicButton.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const button = `inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm ${focusRing}`
@@ -164,9 +165,7 @@ export default function InputStudio({ applied, entry, onApply }) {
         <button type="button" onClick={() => load(toDraft(applied))} className={secondary}>
           Reset
         </button>
-        <button type="submit" className={`${button} border border-accent bg-accent font-semibold text-bg`}>
-          Visualize
-        </button>
+        <MetallicButton type="submit">Visualize</MetallicButton>
       </div>
     </form>
   )

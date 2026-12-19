@@ -5,7 +5,7 @@
 - Color carries algorithm state, not decoration.
 - Flat surfaces, thin borders, little or no shadow.
 - Motion explains change (swap, move). It never delays a step.
-- One look everywhere: hard-edged particles on `bg`. No glow or bloom. No gradients, except the dark ShaderGradient behind the Landing page. No blur, with one deliberate exception: the frame of the top bar's links (`.gooey-nav--framed`, `blur(20px) saturate(1.6)`, `surface` at 86%, solid `surface` where `backdrop-filter` is unsupported).
+- One look everywhere: hard-edged particles on `bg`. No glow or bloom. No gradients, except the dark ShaderGradient behind the Landing page and the chrome rim of the primary button. No blur, with one deliberate exception: the frame of the top bar's links (`.gooey-nav--framed`, `blur(20px) saturate(1.6)`, `surface` at 86%, solid `surface` where `backdrop-filter` is unsupported).
 - Exception: the Landing page's particles are decoration. The color and motion rules above apply to all other screens.
 
 ## Palette
@@ -95,7 +95,9 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 ## Component styles
 | Component | Style |
 |---|---|
-| Buttons | 8px radius; primary = `accent` fill, `bg` text; secondary = `line` outline (`muted` on `surface`). Hover: `accent` border (primary: `text` fill). Disabled: 40% opacity. Focus: 2px `accent` ring |
+| Buttons | Primary = `MetallicButton`: `surface` face, `text` label, a 2px rim from `muted` to `text` with a slow reflection, pill shape, at least 44px tall. Secondary = 8px radius, `line` outline (`muted` on `surface`); hover `accent` border; disabled 40% opacity. Focus: 2px `accent` ring. A disabled primary has a flat `line` rim and a `muted` label |
+| Primary actions | "Open visualizer", "Enter", Play, "Visualize", "Open in Visualizer", "Add to Race", "Next" on Approach Sketch |
+| Reflection | Still with reduced motion, off screen, in a hidden tab, when disabled, and without hardware WebGL |
 | Icon buttons | Lucide icons, 40px minimum hit area, `aria-label` |
 | Cards | `surface`, 1px `line` border, 12px radius, 16px padding, no shadow. Spacing steps: 4, 8, 12, 16, 24, 32px |
 | Inputs | 1px border, visible focus ring, error text below with an icon |

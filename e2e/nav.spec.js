@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { frames, goTo } from './helpers.js'
+import { frames, goTo, pretendGpu } from './helpers.js'
 
 /** Counts the nav's draws: it alone draws a four-corner strip. */
 const countNavDraws = (page) =>
@@ -67,16 +67,6 @@ test('the links are at least 44px tall and nothing overflows', async ({ page }) 
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
-
-/** Makes the software renderer of the tests pass for a graphics card. */
-const pretendGpu = (page) =>
-  page.addInitScript(() => {
-    const gl = WebGL2RenderingContext.prototype
-    const get = gl.getParameter
-    gl.getParameter = function (name) {
-      return name === 0x9246 ? 'A graphics card' : get.call(this, name) // UNMASKED_RENDERER_WEBGL
-    }
-  })
 
 for (const [gpu, reducedMotion, travels] of [
   [true, 'no-preference', true],

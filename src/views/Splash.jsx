@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
+import MetallicButton from '../components/MetallicButton.jsx'
 import SplashWord from '../components/SplashWord.jsx'
 import { holdParticles } from '../components/handoff.js'
 import { hasWebGL } from '../components/particleRenderer.js'
@@ -29,12 +30,9 @@ export default function Splash() {
     >
       {!failed && <SplashWord {...{ reducedMotion, onError, positions }} />}
       <h1 className={failed ? 'font-display text-[24vw] font-semibold text-muted' : 'sr-only'}>Itera</h1>
-      <Link
-        to="/home"
-        className="absolute bottom-8 rounded-lg px-4 py-2 text-muted underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
+      <MetallicButton to="/home" className="absolute bottom-8">
         Enter
-      </Link>
+      </MetallicButton>
     </main>
   )
 }

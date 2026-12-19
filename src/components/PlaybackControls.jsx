@@ -2,6 +2,7 @@ import { Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
 import { useId } from 'react'
 import { SPEEDS } from '../playback/playbackController.js'
 import { useShortcuts } from '../playback/useShortcuts.js'
+import MetallicButton from './MetallicButton.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const iconButton = `grid size-10 place-items-center rounded-lg border border-line disabled:opacity-40 ${focusRing}`
@@ -28,15 +29,14 @@ export default function PlaybackControls({ playback, speed, onSpeedChange }) {
         <button type="button" aria-label="Step back" onClick={stepBack} disabled={atStart} className={iconButton}>
           <StepBack size={18} aria-hidden="true" />
         </button>
-        <button
-          type="button"
+        <MetallicButton
+          size="icon"
           aria-label={isPlaying ? 'Pause' : 'Play'}
           onClick={isPlaying ? pause : play}
           disabled={done}
-          className={iconButton}
         >
           <PlayIcon size={18} aria-hidden="true" />
-        </button>
+        </MetallicButton>
         <button type="button" aria-label="Step forward" onClick={stepForward} disabled={done} className={iconButton}>
           <StepForward size={18} aria-hidden="true" />
         </button>
