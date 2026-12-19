@@ -46,43 +46,6 @@ test('with reduced motion, Enter is a plain cut', async ({ page }) => {
   expect(await page.evaluate(() => window.__entering)).toBe(false)
 })
 
-const demo = (page) => {
-  const bars = page.getByRole('img', { name: /^Array values/ })
-  return {
-    values: async () => (await bars.getAttribute('aria-label')).replace('Array values: ', '').split(', ').map(Number),
-    press: (name) => page.getByRole('button', { name, exact: true }).click(),
-    status: page.locator('[data-demo-status]'),
-  }
-}
-const sorted = (list) => [...list].sort((a, b) => a - b)
-
-test('the playground buttons shuffle, sort and search', async ({ page }) => {
-  await page.goto('/home')
-  const { values, press, status } = demo(page)
-  const first = await values()
-  await press('Shuffle')
-  await expect.poll(values).not.toEqual(first)
-
-  // Plays step by step: the bars change while it runs.
-  const shuffled = await values()
-  await press('Sort')
-  await expect.poll(values, { timeout: 15_000 }).not.toEqual(shuffled)
-
-  await press('Search')
-  await expect(status).toContainText(/found at position/, { timeout: 15_000 })
-  const after = await values()
-  expect(after).toEqual(sorted(after))
-})
-
-test('with reduced motion the playground shows the result at once', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/home')
-  const { values, press, status } = demo(page)
-  await press('Sort')
-  await expect(status).toHaveText('The array is sorted.')
-  expect(await values()).toEqual(sorted(await values()))
-})
-
 /** Notes whether the shader was ever told of a pointer push, or of a ripple. */
 const watchEffects = (page) =>
   page.addInitScript(() => {

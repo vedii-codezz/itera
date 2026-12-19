@@ -99,24 +99,6 @@ test('a shader that fails leaves the plain page and bordered links', async () =>
   expect(container.querySelector('[data-values]').parentElement.className).toContain('hidden')
 })
 
-const press = (name) =>
-  act(() => [...container.querySelectorAll('button')].find((b) => b.textContent === name).click())
-const bars = () => container.querySelector('svg[role="img"]').getAttribute('aria-label')
-const values = () => bars().replace('Array values: ', '').split(', ').map(Number)
-
-test('the playground sorts, searches and shuffles; with reduced motion the result is immediate', async () => {
-  await renderLanding({ reducedMotion: true })
-  const status = () => container.querySelector('[data-demo-status]').textContent
-  await press('Sort')
-  expect(values()).toEqual([...values()].sort((a, b) => a - b))
-  await press('Search')
-  expect(status()).toMatch(/found at position/)
-  const before = bars()
-  vi.spyOn(Math, 'random').mockReturnValue(0.5)
-  await press('Shuffle')
-  expect(bars()).not.toBe(before)
-})
-
 const field = () => container.querySelector('[data-values]')
 const caption = () => container.querySelector('[data-caption]').textContent
 

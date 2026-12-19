@@ -60,7 +60,7 @@ Each role has a color **and** a non-color cue.
 | Narrow bars | Value labels are hidden when they do not fit |
 | Labels | Always the `text` token, never a role color |
 | Travel | On a swap or write, particles move from the old place to the new one in 0.6 of a step; at 4x, and on a seek or restart, they jump |
-| Particle cap | 16000 on the Visualizer; 24000 shared by the Race Mode lanes; 6000 in the Landing playground; half below 640px |
+| Particle cap | 16000 on the Visualizer; 24000 shared by the Race Mode lanes; half below 640px |
 | Fallback | Solid SVG bars with `text` outlines: reduced motion, no WebGL2, or a lost context. Heights ease over 120 ms, instant with reduced motion |
 
 ## Typography
@@ -137,14 +137,13 @@ One fixed canvas behind the whole page.
 |---|---|
 | Hero | The live sort field (see Hero) |
 | Sorting | Four bars behind the four sort links |
-| Try it (playground) | A loose field of particle clusters, behind the panel |
 | Searching | Sorted cells with a window on one half |
 | Array | Running-sum curve; the best stretch is `accent` and thicker |
 | Graphs, Trees | Nodes and edges, marked "Coming soon" |
 
 | Item | Direction |
 |---|---|
-| Particles | Every shape is a cloud of `muted` dots on its outline and fill; 7000, or 2800 below 640px (the playground adds its own canvas, see Particle cap) |
+| Particles | Every shape is a cloud of `muted` dots on its outline and fill; 7000, or 2800 below 640px |
 | Edges | Hard-edged dots at device resolution (up to 2x). No glow, blur or additive blending |
 | Emphasis | `line` particles for the discarded half and outside the best stretch; the best stretch is `accent` and thicker |
 | Morph | Follows scroll: each particle travels from its place in one shape to its place in the next |
@@ -165,10 +164,9 @@ The hero's text sits on `bg` beside or above the field; particles cross it only 
 | Enter | The Splash particles travel into the hero bars in 900 ms while the hero text fades in |
 | Pointer and touch | Particles within 90px (55px below 640px) move away and turn `accent`; they spring back |
 | Ripple | A click or tap on the hero (the field also reshuffles), outside links and buttons: an `accent` front moves out, and particles swing and settle |
-| Playground | 10 bars with "Shuffle", "Sort" (Bubble Sort), "Search" (Binary Search) and "Open visualizer", at 2x. It waits while off screen or the tab is hidden. With reduced motion the result shows at once |
 
 ### Page content
-- Hero, sorting, the playground ("Try it"), searching, array, two "Coming soon" teasers, a closing "Open visualizer" button, then the footer.
+- Hero, sorting, searching, array, two "Coming soon" teasers, a closing "Open visualizer" button, then the footer.
 - All six algorithm names from the registry are links in the hero, to their Library pages. The sections below link to the Visualizer with the algorithm chosen.
 - Footer: GitHub link. Author and license: TODO.
 - The Landing page has the same top bar as every screen. The Splash page has none.
@@ -186,8 +184,6 @@ The hero's text sits on `bg` beside or above the field; particles cross it only 
 +--------------------------------------------+
 |                 Sorting                    |
 |   [Bubble] [Insertion] [Merge] [Quick]     |  bars (rows on phones)
-+--------------------------------------------+
-|   Try it: bars, Shuffle / Sort / Search    |
 +--------------------------------------------+
 |      Searching, Array: text, shape, link   |
 |      Graphs, Trees: text, shape            |

@@ -2,7 +2,6 @@ import { useCallback, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import LandingBackground from '../components/LandingBackground.jsx'
 import HeroSort from '../components/HeroSort.jsx'
-import Playground from '../components/Playground.jsx'
 import { heldParticles } from '../components/handoff.js'
 import { hasWebGL } from '../components/particleRenderer.js'
 import { algorithms } from '../engine/registry.js'
@@ -93,10 +92,6 @@ export default function Landing() {
               </li>
             ))}
         </ul>
-      </section>
-
-      <section data-morph="field" aria-labelledby="playground-title" className={`${section} items-center`}>
-        <Playground reducedMotion={reducedMotion} />
       </section>
 
       {STAGES.map(({ morph, title, id }) => {

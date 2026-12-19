@@ -71,7 +71,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Tests for sampling and forces; browser check and fps at 360px and 1280px
 
 ## Interactive Landing page
-- [x] Splash to Landing morph, pointer push and ripple, playground, tests
+- [x] Splash to Landing morph, pointer push and ripple, playground (since removed), tests
 - [x] Full-width hero with a live sort field, step caption and algorithm names
 
 ## Body font
