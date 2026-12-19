@@ -9,11 +9,10 @@ import { usePlayback } from '../playback/usePlayback.js'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 
-function Lane({ lane, tick, won }) {
+function Lane({ lane, tick, won, hasAux }) {
   const titleId = useId()
   const entry = racers.find((a) => a.id === lane.algorithmId)
   const { index, snapshot, finished } = laneAt(lane, tick)
-  const hasAux = useMemo(() => lane.run.some((s) => s.aux), [lane])
   const rows = [
     ...entry.metrics.map((key) => [LABELS[key] ?? key, snapshot.metrics[key]]),
     ['Step', `${index + 1} / ${lane.run.length}`],
@@ -67,6 +66,8 @@ export default function RaceMode({ input, setInput }) {
 
   // The same session between renders: a new one would reset playback.
   const session = useMemo(() => createRaceSession(input.values, ids), [input, ids])
+  // One value for every lane, so that their baselines line up.
+  const hasAux = useMemo(() => session.lanes.some(({ run }) => run.some((s) => s.aux)), [session])
   const playback = usePlayback(session.timeline)
   const { setSpeed } = playback
   // Kept here, so that it survives a new session (which starts at 1x).
@@ -132,7 +133,7 @@ export default function RaceMode({ input, setInput }) {
 
       <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(17rem,100%),1fr))]">
         {session.lanes.map((lane) => (
-          <Lane key={lane.algorithmId} lane={lane} tick={playback.index} won={won.includes(lane.algorithmId)} />
+          <Lane key={lane.algorithmId} lane={lane} tick={playback.index} won={won.includes(lane.algorithmId)} hasAux={hasAux} />
         ))}
       </div>
 
