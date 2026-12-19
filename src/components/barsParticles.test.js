@@ -45,3 +45,10 @@ test('a step can travel; a seek or a new input jumps', () => {
   expect(isJump(shot([3, 1, 2]), shot([1, 2, 3]))).toBe(true)
   expect(isJump(shot([1]), shot([1, 2]))).toBe(true)
 })
+
+test('buffers do not push the particles over the budget', () => {
+  const snapshot = shot([3, 4, 1], { aux: [{ label: 'key', values: [3], start: 0, next: 0 }] })
+  const frame = { snapshot, view: layoutBars(snapshot, 200, { hasAux: true }) }
+  const { to } = barFrame(null, frame, { budget: 3000, hasAux: true, color: () => [1, 1, 1] })
+  expect(to.length / 5).toBeLessThanOrEqual(3000)
+})

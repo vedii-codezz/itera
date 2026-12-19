@@ -105,10 +105,11 @@ export function barFrame(previous, next, { budget, hasAux, color }) {
   const motion = stepMotion(previous?.snapshot, next.snapshot)
   const size = next.snapshot.array.length
   const each = (share) => Math.max(Math.floor((budget * share) / size), 1)
+  // The shares, five extras included, add up to 1: the budget is a real cap.
   const slots = [
-    ...Array.from({ length: size }, (_, i) => [`bar${i}`, each(0.7), motion.get(i)?.join('')]),
-    ...Array.from({ length: size }, (_, i) => [`cap${i}`, each(0.12), motion.get(i)?.join('').replace('bar', 'cap')]),
-    ...(hasAux ? Array.from({ length: size }, (_, i) => [`aux${i}`, each(0.1)]) : []),
+    ...Array.from({ length: size }, (_, i) => [`bar${i}`, each(0.65), motion.get(i)?.join('')]),
+    ...Array.from({ length: size }, (_, i) => [`cap${i}`, each(0.11), motion.get(i)?.join('').replace('bar', 'cap')]),
+    ...(hasAux ? Array.from({ length: size }, (_, i) => [`aux${i}`, each(0.09)]) : []),
     ...EXTRAS.map((key) => [key, Math.floor(budget * 0.03)]),
   ]
   const total = slots.reduce((sum, [, count]) => sum + count, 0)

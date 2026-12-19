@@ -68,7 +68,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 | JavaScript | Chosen language; JSDoc documents the shapes |
 | Vite | Fast dev server and static build |
 | Tailwind CSS | Theme tokens and consistent spacing without custom CSS files |
-| Motion (`motion` package) | Animates bar moves and swaps |
+| Motion (`motion` package) | Eases bar heights in the SVG fallback |
 | React Router (`react-router`) | Clean, shareable URLs for each screen |
 | ShaderGradient (`@shadergradient/react`) | Unused since the Landing page has its own shader; can be removed |
 | `three`, `@react-three/fiber`, `three-stdlib`, `camera-controls` | Only needed by ShaderGradient; can be removed with it |

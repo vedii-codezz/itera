@@ -277,4 +277,3 @@ The wireframe shows the `/input` screen. The same content is also a panel on `/v
 ## TODO
 - Logo and favicon
 - Fonts
-- Motion durations per speed
