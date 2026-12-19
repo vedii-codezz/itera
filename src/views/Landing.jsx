@@ -16,11 +16,11 @@ const section = 'flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-6 px
 // The sorts stand as bars: the heights (wide screens) and widths (phones) of their blocks.
 const BARS = ['w-3/5 md:h-44', 'w-5/6 md:h-72', 'w-2/3 md:h-56', 'w-full md:h-80']
 
-// One section after the sorts for each shape the shader forms. One without an `id` is not built yet.
+// One section after the sorts for each shape the shader forms.
 const STAGES = [
   { morph: 'search', title: 'Searching', id: 'binary-search' },
   { morph: 'sum', title: 'Array', id: 'kadane' },
-  { morph: 'graph', title: 'Graphs' },
+  { morph: 'graph', title: 'Graphs', id: 'bfs' },
   { morph: 'tree', title: 'Trees', id: 'tree-traversals' },
 ]
 
@@ -105,17 +105,13 @@ export default function Landing() {
               <h2 id={`${morph}-title`} className="text-3xl font-semibold text-text">
                 {title}
               </h2>
-              <p className="mt-2">{entry?.summary ?? 'Coming soon.'}</p>
+              <p className="mt-2">{entry.summary}</p>
             </div>
             {/* The shader draws in the empty `data-block` space; for an algorithm, the shape is its link. */}
-            {entry ? (
-              <Link to={href} className={`flex w-full max-w-3xl flex-col items-center gap-3 rounded-lg p-1 ${ring} ${edge}`}>
-                <span data-block aria-hidden="true" className={stage} />
-                <span className="rounded-md bg-surface px-3 py-2 underline underline-offset-4">{entry.name}</span>
-              </Link>
-            ) : (
-              <div data-block aria-hidden="true" className={stage} />
-            )}
+            <Link to={href} className={`flex w-full max-w-3xl flex-col items-center gap-3 rounded-lg p-1 ${ring} ${edge}`}>
+              <span data-block aria-hidden="true" className={stage} />
+              <span className="rounded-md bg-surface px-3 py-2 underline underline-offset-4">{entry.name}</span>
+            </Link>
           </section>
         )
       })}

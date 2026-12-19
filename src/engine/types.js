@@ -11,11 +11,12 @@
  *  `hash`: {buckets: {id, value}[][], size, row?: {id, value}[]}.
  *  `table`: {rows: string[], cols: string[], cells: (number|null)[][]}.
  *  `tree`: {root, nodes: {value, left, right}[], order: number[], depth, out: number[]}.
- *  @typedef {{kind: 'stack'|'queue'|'list'|'hash'|'table'|'tree', data: object,
+ *  `graph`: {vertices: string[], edges: {a, b, weight?}[], order: string[], queue? | stack? | dist?}.
+ *  @typedef {{kind: 'stack'|'queue'|'list'|'hash'|'table'|'tree'|'graph', data: object,
  *             highlights: readonly {role: string, ids: string[], label?: string}[], line: number,
  *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean}} StructureSnapshot */
 /** `input` names a kind in data/structureInputs.js; without it the algorithm takes an array. */
-/** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array'|'structure'|'dp'|'tree', input?: string, summary: string,
+/** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array'|'structure'|'dp'|'tree'|'graph', input?: string, summary: string,
  *             about: string, useWhen: string, avoidWhen: string, stable?: boolean, inPlace?: boolean,
  *             complexity: {best: string, average: string, worst: string, space: string},
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,

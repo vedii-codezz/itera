@@ -43,7 +43,9 @@ function Label({ x, y, size = 12, children }) {
     </g>
   )
 }
-const middle = ({ type, x, y, from, to }) => (type === 'line' ? [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2] : [x, y])
+// Where an item's label goes: on the item, or part of the way along a line.
+const middle = ({ type, x, y, from, to, labelAt = 0.5 }) =>
+  type === 'line' ? [from[0] + (to[0] - from[0]) * labelAt, from[1] + (to[1] - from[1]) * labelAt] : [x, y]
 
 /**
  * Draws one snapshot of a structure (not an array). Particles when WebGL2 and motion allow; the SVG

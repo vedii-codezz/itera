@@ -25,6 +25,7 @@ const VISUALIZED = [
   'hash-chaining', 'two-sum',
   'fibonacci', 'knapsack-01', 'lcs',
   'tree-traversals', 'bst-insert',
+  'bfs', 'dfs', 'dijkstra',
 ]
 /** Covered by an Approach Sketch pattern (data/patterns.js). */
 const SKETCH = [

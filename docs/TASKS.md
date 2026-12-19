@@ -92,9 +92,9 @@ Each task fits one sitting. Do milestones in order.
 - [x] Batch c: Hash table with chaining, and Two Sum
 - [x] Batch d: Fibonacci, 0/1 Knapsack and LCS
 - [x] Batch e: tree traversals and BST insert
+- [x] Batch f: breadth-first search, depth-first search and Dijkstra
 
 ## Later (not MVP)
-- [ ] Graphs
 - [ ] AI tutor
 - [ ] Quizzes
 - [ ] Code editor

@@ -113,7 +113,7 @@ test('an unknown algorithm links back to the Library', async () => {
 })
 
 test('a planned entry has its page, and marks the Library link', async () => {
-  await render('/library/dijkstra')
+  await render('/library/prim')
   expect(current()).toEqual(['Library'])
   expect(container.querySelector('main').textContent).toContain('Not built yet.')
   expect(byText('main button', 'Open in Visualizer')).toBeUndefined()

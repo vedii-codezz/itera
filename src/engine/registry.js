@@ -15,6 +15,8 @@ import { fibonacci, fibonacciPseudocode, knapsack, knapsackPseudocode, lcs, lcsP
 
 import { bstInsert, bstInsertPseudocode, traversalPseudocode, treeTraversals } from './algorithms/trees.js'
 
+import { bfs, bfsPseudocode, dfs, dfsPseudocode, dijkstra, dijkstraPseudocode } from './algorithms/graphs.js'
+
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
   {
@@ -325,6 +327,54 @@ export const algorithms = [
     requiresSorted: false,
     input: 'tree-values',
     run: bstInsert,
+  },
+  {
+    id: 'bfs',
+    name: 'Breadth-first search',
+    category: 'graph',
+    summary: 'Explores a graph in rings around the start, using a queue.',
+    about: 'It visits the start, then every neighbour, then their new neighbours, and so on. A queue keeps the vertices waiting, so nearer ones are always visited first.',
+    useWhen: 'You need the fewest edges from one vertex to another, or a level by level view.',
+    avoidWhen: 'Edges have different costs: use Dijkstra.',
+    complexity: { best: 'O(V + E)', average: 'O(V + E)', worst: 'O(V + E)', space: 'O(V)' },
+    pseudocode: bfsPseudocode,
+    metrics: ['visits', 'comparisons'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'graph',
+    run: bfs,
+  },
+  {
+    id: 'dfs',
+    name: 'Depth-first search',
+    category: 'graph',
+    summary: 'Follows one path as far as it goes, then backs up and tries another.',
+    about: 'From each vertex it moves to the first neighbour not seen yet. When there is none, it goes back the way it came. The recursion itself is the stack.',
+    useWhen: 'You are looking for cycles, components or an order of dependencies.',
+    avoidWhen: 'You need the shortest route: the first path found may be long.',
+    complexity: { best: 'O(V + E)', average: 'O(V + E)', worst: 'O(V + E)', space: 'O(V)' },
+    pseudocode: dfsPseudocode,
+    metrics: ['visits', 'comparisons'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'graph',
+    run: dfs,
+  },
+  {
+    id: 'dijkstra',
+    name: 'Dijkstra',
+    category: 'graph',
+    summary: 'Finds the cheapest route from the start to every vertex.',
+    about: 'It settles the nearest unsettled vertex, then checks whether going through it makes a neighbour cheaper. With a priority queue this takes O((V + E) log V); here the nearest is found by looking at every vertex, which is fine for 12.',
+    useWhen: 'Edges have costs that are zero or more.',
+    avoidWhen: 'Some costs are negative: use Bellman-Ford.',
+    complexity: { best: 'O((V + E) log V)', average: 'O((V + E) log V)', worst: 'O((V + E) log V)', space: 'O(V)' },
+    pseudocode: dijkstraPseudocode,
+    metrics: ['visits', 'comparisons', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'weighted-graph',
+    run: dijkstra,
   },
 ]
 

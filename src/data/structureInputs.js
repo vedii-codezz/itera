@@ -136,7 +136,67 @@ function parseTree(fields) {
   return { ok: true, value: { values } }
 }
 
+const MAX_VERTICES = 12
+const MAX_EDGES = 30
+const MAX_COST = 99
+
+/** "A-B, B-C, D" (with ":4" after each edge when weighted) and the vertex to start from. */
+function parseGraph(fields, weighted) {
+  const tokens = String(fields.edges ?? '').split(/[\s,;]+/).filter(Boolean)
+  const form = weighted ? 'A-B:4' : 'A-B'
+  if (tokens.length === 0) return fail('edges', `Enter at least one edge like ${form}, or a vertex name.`)
+  const vertices = []
+  const edges = []
+  const seen = new Set()
+  const note = (name) => vertices.includes(name) || vertices.push(name)
+  for (const [i, token] of tokens.entries()) {
+    const where = `Entry ${i + 1} ("${short(token)}")`
+    const match = token.toUpperCase().match(/^([A-Z0-9]{1,2})(?:-([A-Z0-9]{1,2})(?::(\d+))?)?$/)
+    if (!match) return fail('edges', `${where} must be like ${form}, with names of one or two letters or digits.`)
+    const [, a, b, cost] = match
+    note(a)
+    if (b === undefined) continue
+    note(b)
+    if (a === b) return fail('edges', `${where} joins a vertex to itself.`)
+    const key = [a, b].sort().join('-')
+    if (seen.has(key)) return fail('edges', `${where} repeats an edge.`)
+    seen.add(key)
+    if (weighted) {
+      const weight = between(cost, 0, MAX_COST)
+      if (weight === null) return fail('edges', `${where} needs a weight from 0 to ${MAX_COST}, like ${form}.`)
+      edges.push({ a, b, weight })
+    } else {
+      if (cost !== undefined) return fail('edges', `${where} has a weight; this search does not use weights.`)
+      edges.push({ a, b })
+    }
+  }
+  if (vertices.length > MAX_VERTICES) return fail('edges', `Too many vertices: ${vertices.length}. The most is ${MAX_VERTICES}.`)
+  if (edges.length > MAX_EDGES) return fail('edges', `Too many edges: ${edges.length}. The most is ${MAX_EDGES}.`)
+  const start = String(fields.start ?? '').trim().toUpperCase()
+  if (!vertices.includes(start)) return fail('start', `The start must be one of: ${vertices.join(', ')}.`)
+  return { ok: true, value: { vertices, edges, start } }
+}
+
+const graphInput = (weighted, presets) => ({
+  fields: [
+    { name: 'edges', label: `Edges like ${weighted ? 'A-B:4' : 'A-B'}, at most ${MAX_VERTICES} vertices and ${MAX_EDGES} edges` },
+    { name: 'start', label: 'Start vertex' },
+  ],
+  presets: presetList(presets.map(([id, name, edges]) => [id, name, { edges, start: 'A' }])),
+  parse: (fields) => parseGraph(fields, weighted),
+})
+
 export const structureInputs = {
+  graph: graphInput(false, [
+    ['basic', 'Two branches', 'A-B, A-C, B-D, C-E, D-E, E-F'],
+    ['split', 'Disconnected', 'A-B, B-C, D-E'],
+    ['largest', 'Largest', 'A-B, A-C, A-D, B-E, B-F, C-G, C-H, D-I, E-J, F-J, G-K, H-K, I-L, J-L, K-L'],
+  ]),
+  'weighted-graph': graphInput(true, [
+    ['basic', 'Cheaper detour', 'A-B:4, A-C:1, C-B:2, B-D:5, C-D:8, D-E:3'],
+    ['split', 'Disconnected', 'A-B:2, B-C:2, D-E:1'],
+    ['largest', 'Largest', 'A-B:4, A-C:2, A-D:7, B-E:3, B-F:8, C-G:5, C-H:9, D-I:1, E-J:6, F-J:2, G-K:4, H-K:3, I-L:8, J-L:5, K-L:1'],
+  ]),
   'tree-values': {
     fields: [{ name: 'values', label: `Values, inserted left to right, at most ${MAX_NODES}` }],
     presets: presetList([

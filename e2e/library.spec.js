@@ -40,7 +40,7 @@ test('the category tree filters by category and subcategory, by keyboard', async
 
 test('a planned card opens a page with prerequisites and no dead buttons', async ({ page }) => {
   await page.goto('/library')
-  await page.getByRole('link', { name: 'Dijkstra', exact: true }).click()
+  await page.getByRole('link', { name: 'Prim', exact: true }).click()
   await expect(page.getByText('Not built yet.')).toBeVisible()
   await expect(page.getByRole('main').getByRole('button')).toHaveCount(0)
   await page.getByRole('main').getByRole('link', { name: 'Priority queue' }).click()

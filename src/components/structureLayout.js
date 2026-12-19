@@ -178,7 +178,53 @@ function tree({ root, nodes, order, depth, out }, width, { roles }) {
   return { items, notes: [], height: top + rows * 30 }
 }
 
-const KINDS = { stack, queue, list, hash, table, tree }
+// A graph: the vertices on a circle, in the order they were first named.
+function graph({ vertices, edges, order, queue, stack: path, dist }, width, { roles }) {
+  const r = 17
+  const radius = Math.max(Math.min((width - 2 * PAD) / 2 - r - 8, 150), 60)
+  const centre = [width / 2, radius + r + 22]
+  const where = new Map(
+    vertices.map((name, i) => {
+      const angle = (2 * Math.PI * i) / vertices.length - Math.PI / 2
+      return [name, [centre[0] + radius * Math.cos(angle), centre[1] + radius * Math.sin(angle)]]
+    }),
+  )
+  const items = {}
+  const notes = []
+  edges.forEach(({ a, b, weight }, i) => {
+    const [ax, ay] = where.get(a)
+    const [bx, by] = where.get(b)
+    const length = Math.hypot(bx - ax, by - ay)
+    const [ux, uy] = [(bx - ax) / length, (by - ay) / length]
+    const id = `e${i}`
+    items[id] = {
+      type: 'line',
+      from: [ax + ux * r, ay + uy * r],
+      to: [bx - ux * r, by - uy * r],
+      // Off centre, so that the weights of crossing edges do not sit on each other.
+      ...(weight === undefined ? {} : { label: String(weight), labelAt: 0.38 }),
+      role: roles[id],
+      dim: true,
+    }
+  })
+  for (const name of vertices) {
+    const [x, y] = where.get(name)
+    const id = `v${name}`
+    items[id] = { type: 'node', x, y, r, label: name, role: roles[id] }
+    // The distance sits outside the circle, away from the edges.
+    if (dist) {
+      const [dx, dy] = [(x - centre[0]) / radius, (y - centre[1]) / radius]
+      notes.push({ x: x + dx * (r + 14), y: y + dy * (r + 12) + 4, text: dist[name] === null ? '∞' : String(dist[name]) })
+    }
+  }
+  const floor = centre[1] + radius + r + 34
+  const waiting = queue ? ['Queue', queue] : path ? ['Stack', path] : null
+  if (waiting) notes.push({ x: width / 2, y: floor, text: `${waiting[0]}: ${waiting[1].join(' ') || 'empty'}` })
+  notes.push({ x: width / 2, y: floor + 20, text: `${dist ? 'Settled' : 'Visited'}: ${order.join(' ') || 'none'}` })
+  return { items, notes, height: floor + 30 }
+}
+
+const KINDS = { stack, queue, list, hash, table, tree, graph }
 
 /**
  * @param {{kind: string, data: object, highlights: readonly {role: string, ids: string[], label?: string}[]}} snapshot
