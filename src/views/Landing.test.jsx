@@ -86,11 +86,11 @@ test('with reduced motion, draws still shapes with no pause button', async () =>
   expect(pauseButton()).toBeNull()
 })
 
-test('a shader that fails leaves the CSS gradient and bordered links', async () => {
+test('a shader that fails leaves the plain page and bordered links', async () => {
   shaderWorks = false
   await renderLanding({ reducedMotion: false })
   expect(shader()).toBeNull()
-  expect(container.querySelector('.hero-gradient')).not.toBeNull()
+  expect(container.querySelector('.bg-bg[aria-hidden]')).not.toBeNull()
   expect(pauseButton()).toBeNull()
   expect(container.querySelector('[data-block]').className).toContain('border')
 })

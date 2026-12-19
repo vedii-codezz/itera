@@ -6,7 +6,7 @@ import { patterns } from '../data/patterns.js'
 import { usePlayback } from '../playback/usePlayback.js'
 import { useShortcuts } from '../playback/useShortcuts.js'
 
-const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const button = `inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 disabled:opacity-40 ${ring}`
 // Slow enough to read a caption during auto-play.
 const AUTO_SPEED = 0.25
@@ -48,7 +48,7 @@ export default function Sketch() {
             rows={3}
             value={problem}
             onChange={(event) => setProblem(event.target.value)}
-            className={`rounded-lg border border-border bg-bg p-2 ${ring}`}
+            className={`rounded-lg border border-line bg-bg p-2 ${ring}`}
           />
         </label>
         <div className="flex flex-col gap-2">
@@ -57,7 +57,7 @@ export default function Sketch() {
             <select
               value={patternId}
               onChange={(event) => setPatternId(event.target.value)}
-              className={`min-h-10 rounded-lg border border-border bg-bg px-2 ${ring}`}
+              className={`min-h-10 rounded-lg border border-line bg-bg px-2 ${ring}`}
             >
               {patterns.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -66,7 +66,7 @@ export default function Sketch() {
               ))}
             </select>
           </label>
-          <p className="text-text-muted">When to use it: {when}</p>
+          <p className="text-muted">When to use it: {when}</p>
           <div aria-live="polite" className="flex flex-wrap items-center gap-2">
             {suggested.length > 0 && <span>Suggested:</span>}
             {suggested.map((p) => (
@@ -75,7 +75,7 @@ export default function Sketch() {
                 type="button"
                 aria-pressed={p.id === patternId}
                 onClick={() => setPatternId(p.id)}
-                className={`${button} border-border aria-pressed:font-bold aria-pressed:underline`}
+                className={`${button} border-line aria-pressed:font-bold aria-pressed:underline`}
               >
                 Use {p.name}
               </button>
@@ -88,7 +88,7 @@ export default function Sketch() {
         <div className="flex flex-col gap-3 min-[900px]:col-span-2">
           <p data-example>
             <span className="font-semibold">Example: {example.name}</span>
-            {generic && <span className="text-text-muted"> (Showing a generic example)</span>}
+            {generic && <span className="text-muted"> (Showing a generic example)</span>}
           </p>
           <SketchCanvas
             {...{ keyframes, index, reducedMotion }}
@@ -98,19 +98,19 @@ export default function Sketch() {
             {keyframes[index].caption}
           </p>
           <div role="group" aria-label="Step controls" className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={stepBack} disabled={index === 0} className={`${button} border-border`}>
+            <button type="button" onClick={stepBack} disabled={index === 0} className={`${button} border-line`}>
               <ChevronLeft size={18} aria-hidden="true" />
               Previous
             </button>
-            <button type="button" onClick={stepForward} disabled={done} className={`${button} border-sand bg-wine font-semibold text-snow`}>
+            <button type="button" onClick={stepForward} disabled={done} className={`${button} border-accent bg-accent font-semibold text-bg`}>
               Next
               <ChevronRight size={18} aria-hidden="true" />
             </button>
-            <button type="button" onClick={isPlaying ? pause : play} disabled={done} className={`${button} border-border`}>
+            <button type="button" onClick={isPlaying ? pause : play} disabled={done} className={`${button} border-line`}>
               <PlayIcon size={18} aria-hidden="true" />
               {isPlaying ? 'Pause' : 'Auto-play'}
             </button>
-            <button type="button" onClick={restart} disabled={index === 0} className={`${button} border-border`}>
+            <button type="button" onClick={restart} disabled={index === 0} className={`${button} border-line`}>
               <RotateCcw size={18} aria-hidden="true" />
               Restart
             </button>
@@ -131,7 +131,7 @@ export default function Sketch() {
                   type="button"
                   onClick={() => seek(i)}
                   aria-current={i === index ? 'step' : undefined}
-                  className={`flex min-h-10 w-full gap-2 rounded-lg border border-transparent p-2 text-left aria-[current=step]:border-text aria-[current=step]:font-semibold ${ring}`}
+                  className={`flex min-h-10 w-full gap-2 rounded-lg border border-transparent p-2 text-left hover:bg-surface aria-[current=step]:border-accent aria-[current=step]:font-semibold ${ring}`}
                 >
                   <span className="font-mono text-[14px] leading-[1.8]">{i + 1}.</span>
                   {caption}

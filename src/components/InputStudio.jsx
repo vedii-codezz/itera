@@ -4,10 +4,10 @@ import { MAX_VALUES, parseTarget, parseValues, splitValues } from '../data/parse
 import { presets } from '../data/presets.js'
 import { randomValues } from '../data/randomValues.js'
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const button = `inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm ${focusRing}`
-const secondary = `${button} border border-border`
-const field = `rounded-lg border border-border bg-bg p-2 font-mono text-[14px] text-text aria-invalid:border-2 aria-invalid:border-text ${focusRing}`
+const secondary = `${button} border border-muted`
+const field = `rounded-lg border border-muted bg-bg p-2 font-mono text-[14px] text-text aria-invalid:border-2 aria-invalid:border-text ${focusRing}`
 
 // Always in the page, so that screen readers notice the text appearing.
 function FieldError({ id, message }) {
@@ -37,7 +37,7 @@ function Preview({ values }) {
           y={1 + (max - Math.max(value, 0)) * unit}
           width="4"
           height={Math.max(Math.abs(value) * unit, 1)}
-          className="fill-text-muted"
+          className="fill-muted"
         />
       ))}
     </svg>
@@ -79,7 +79,7 @@ export default function InputStudio({ applied, entry, onApply }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Input Studio" className="flex flex-col gap-3 rounded-xl border border-border p-3">
+    <form onSubmit={submit} noValidate aria-label="Input Studio" className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
       <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-1 text-sm font-semibold">Presets</legend>
         {presets.map((preset) => (
@@ -164,7 +164,7 @@ export default function InputStudio({ applied, entry, onApply }) {
         <button type="button" onClick={() => load(toDraft(applied))} className={secondary}>
           Reset
         </button>
-        <button type="submit" className={`${button} border border-sand bg-wine font-semibold text-snow`}>
+        <button type="submit" className={`${button} border border-accent bg-accent font-semibold text-bg`}>
           Visualize
         </button>
       </div>

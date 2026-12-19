@@ -14,11 +14,12 @@ Version 1 is frontend only. Version 2 would change SPEC.md "Later" (Code editor,
 
 | Part | Variable |
 |---|---|
-| Background | `--color-ink` |
-| Particles | `--color-sand` |
-| Highlights (active cells, pointers, best stretch) | `--color-sand` at full strength and thicker; the rest is mixed toward `--color-ink` |
-| Single strong accent | `--color-wine`, the fill of the main button (Next) only; never particles or text |
-| Captions and labels, headings | `--color-fog`, `--color-snow` |
+| Background | `--color-bg` |
+| Particles at rest | `--color-muted` |
+| Highlights (active cells, pointers, best stretch) | `--color-accent` and thicker |
+| Areas (inactive) | `--color-line` |
+| Main button (Next) | `--color-accent` fill, `--color-bg` text |
+| Captions and labels, headings | `--color-text` |
 
 ## 1. Pattern library
 Patterns are data in `src/data/patterns.js`: a name, a "when to use it" line, keywords and one or more examples (a name, keywords and keyframes). A keyframe is a caption, a set of items (`box`, `node`, `line`, `area`, each with an optional DOM label) on a 100 by 60 stage, and the ids to highlight. An item id is a slot. `components/sketchParticles.js` gives each slot a fixed number of particles (from its largest size in the pattern) and calls `particles()` once per slot, so a cell never turns into a pointer. A pattern has at most 16 slots. Highlighted items are thicker and full strength, and their labels are bold and underlined.
@@ -73,7 +74,7 @@ The fallback is the first example. It has its own keywords for two pointers (sor
 | [Previous] [Next] [Auto-play] [Restart]                    |
 ```
 - Own route with one canvas. A short tween on each step change drives `uMorph` in place of scroll.
-- The step list and captions carry the meaning: `aria-current` on the current step, a polite live line for the caption and another for the suggestions, the canvas box is `role="img"` with the pattern and step as its label. Without WebGL2 or after a lost context, a still CSS gradient stays and this text is the whole sketch.
+- The step list and captions carry the meaning: `aria-current` on the current step, a polite live line for the caption and another for the suggestions, the canvas box is `role="img"` with the pattern and step as its label. Without WebGL2 or after a lost context, a plain panel stays and this text is the whole sketch.
 - Reduced motion: jump between keyframes, no tween.
 - Below 900px: one column (problem, picker, canvas, controls, steps).
 

@@ -41,6 +41,6 @@ test('marks the active line without relying on color', () => {
   const active = items()[3]
   expect(active.textContent.startsWith('>')).toBe(true)
   expect(active.className).toContain('font-bold')
-  expect(active.className).toContain('border-text')
+  expect(active.className).toContain('border-accent')
   expect(container.textContent.match(/>/g)).toHaveLength(1)
 })

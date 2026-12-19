@@ -13,7 +13,7 @@ const anchor = ({ type, x, y, from, to }) =>
 
 /**
  * One keyframe as particles, with DOM labels. Changing `index` moves the particles; without WebGL2 the
- * CSS gradient stays and the text around the canvas tells the story.
+ * plain panel stays and the text around the canvas tells the story.
  */
 export default function SketchCanvas({ keyframes, index, reducedMotion, label }) {
   const canvasRef = useRef(null)
@@ -27,7 +27,7 @@ export default function SketchCanvas({ keyframes, index, reducedMotion, label })
     const canvas = canvasRef.current
     const renderer = createParticleRenderer(canvas, { onLost: () => setFailed(true) })
     if (!renderer) return setFailed(true)
-    const state = { renderer, ink: cssColor('ink'), sand: cssColor('sand'), visible: true, frame: null }
+    const state = { renderer, bg: cssColor('bg'), line: cssColor('line'), muted: cssColor('muted'), accent: cssColor('accent'), visible: true, frame: null }
     state.draw = (morph) => {
       const { size, detail } = window.innerWidth < 640 ? PHONE : DESKTOP
       if (state.visible) renderer.draw({ morph, size, detail })
@@ -63,8 +63,10 @@ export default function SketchCanvas({ keyframes, index, reducedMotion, label })
     const { from, to } = sketchFrame(travels ? keyframes[last.index] : null, next, {
       slots: shares(keyframes, budget),
       scale: canvasRef.current.clientWidth / 100,
-      ink: state.ink,
-      sand: state.sand,
+      bg: state.bg,
+      line: state.line,
+      muted: state.muted,
+      accent: state.accent,
     })
     state.renderer.set(from, to)
     shown.current = { keyframes, index }
@@ -83,7 +85,7 @@ export default function SketchCanvas({ keyframes, index, reducedMotion, label })
   const { items, highlight = [] } = keyframes[index]
 
   return (
-    <div role="img" aria-label={label} className={`relative aspect-[5/3] w-full rounded-xl border border-border ${failed ? 'hero-gradient' : ''}`}>
+    <div role="img" aria-label={label} className={`relative aspect-[5/3] w-full rounded-xl border border-line ${failed ? 'bg-surface' : ''}`}>
       {!failed && (
         <>
           <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full rounded-xl" />
@@ -94,7 +96,7 @@ export default function SketchCanvas({ keyframes, index, reducedMotion, label })
               <span
                 key={id}
                 data-label={id}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded bg-ink px-1 font-mono text-[12px] leading-4 sm:text-[14px] sm:leading-5 ${highlight.includes(id) ? 'font-bold text-snow underline' : 'text-fog'}`}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded bg-bg px-1 font-mono text-[12px] leading-4 sm:text-[14px] sm:leading-5 ${highlight.includes(id) ? 'font-bold text-text underline' : 'text-text'}`}
                 style={{ left: `${x}%`, top: `${(y / 60) * 100}%` }}
               >
                 {item.label}

@@ -35,7 +35,8 @@ export function stepMotion(previous, next) {
   return from
 }
 
-const COLOR = { default: 'sage', compare: 'snow', pivot: 'fog', pointer: 'fog', swap: 'wine', write: 'wine', sorted: 'sand', found: 'sand' }
+// At rest muted; every highlighted role is the accent, and is told apart by its spread and its marker.
+const colorOf = (role) => (role === 'default' ? 'muted' : 'accent')
 // Highlighted bars spread sideways; never up or down, which would change the value read.
 const SPREAD = { compare: 1.5, swap: 3, write: 3, pivot: 2, found: 2, sorted: 0.5 }
 
@@ -49,7 +50,7 @@ const line = (ax, ay, bx, by, half, paint) => ({ shape: [ax, ay, bx, by, half, 0
 function places(view, snapshot, color) {
   const found = new Map()
   view.bars.forEach((bar) => {
-    const paint = color(COLOR[bar.fill])
+    const paint = color(colorOf(bar.fill))
     const spread = SPREAD[bar.fill]
     found.set(`bar${bar.i}`, column(bar, paint, spread))
     // A dense edge at the value's end, so heights stay readable when bars are narrow.
@@ -59,7 +60,7 @@ function places(view, snapshot, color) {
   view.buffers.forEach((buffer, n) => {
     const { start } = snapshot.aux[n]
     buffer.bars.forEach((bar, i) => {
-      const name = bar.used ? 'ash' : bar.next && buffer.label !== 'key' ? 'snow' : 'sage'
+      const name = bar.used ? 'line' : bar.next && buffer.label !== 'key' ? 'accent' : 'muted'
       found.set(`aux${start + i}`, column(bar, color(name)))
     })
   })
@@ -67,13 +68,13 @@ function places(view, snapshot, color) {
   view.spans.forEach(({ role, x, width }) => {
     if (role === 'range') {
       // The search window or active range: a frame, and the bracket under it.
-      const [left, right, top, sage] = [x + 1, x + width - 1, view.plotTop, color('sage')]
-      found.set('window-top', line(left, top, right, top, 1, sage))
-      found.set('window-left', line(left, top, left, under, 1, sage))
-      found.set('window-right', line(right, top, right, under, 1, sage))
-      found.set('range', line(left, under + 68, right, under + 68, 1, color('fog')))
+      const [left, right, top, edge] = [x + 1, x + width - 1, view.plotTop, color('line')]
+      found.set('window-top', line(left, top, right, top, 1, edge))
+      found.set('window-left', line(left, top, left, under, 1, edge))
+      found.set('window-right', line(right, top, right, under, 1, edge))
+      found.set('range', line(left, under + 68, right, under + 68, 1, color('muted')))
     } else {
-      found.set('best', line(x + 1, under + 76, x + width - 1, under + 76, 2, color('sand')))
+      found.set('best', line(x + 1, under + 76, x + width - 1, under + 76, 2, color('accent')))
     }
   })
   return found

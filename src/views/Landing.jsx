@@ -4,12 +4,11 @@ import LandingBackground from '../components/LandingBackground.jsx'
 import { hasWebGL } from '../components/particleRenderer.js'
 import { algorithms } from '../engine/registry.js'
 
-// The page is dark in both themes, so it uses the palette directly.
-const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-snow'
+const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const button = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6'
 // Keeps text readable whatever the shader draws behind it.
-const panel = 'rounded-xl bg-ink/70 p-4'
-const section = 'flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-6 px-6 py-12'
+const panel = 'rounded-xl border border-line bg-surface p-4'
+const section = 'flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-6 px-6 py-8'
 
 // The sorts stand as bars: the heights (wide screens) and widths (phones) of their blocks.
 const BARS = ['w-3/5 md:h-44', 'w-5/6 md:h-72', 'w-2/3 md:h-56', 'w-full md:h-80']
@@ -39,23 +38,23 @@ export default function Landing() {
   const [shader, setShader] = useState(() => (hasWebGL() ? 'loading' : 'failed'))
   const onReady = useCallback(() => setShader('ready'), [])
   const onError = useCallback(() => setShader('failed'), [])
-  const edge = shader === 'ready' ? '' : 'border border-sage'
+  const edge = shader === 'ready' ? '' : 'border border-line'
   const stage = shader === 'failed' ? 'hidden' : 'block h-56 w-full max-w-3xl md:h-72'
 
   return (
-    <div className="flex flex-1 flex-col text-fog">
+    <div className="flex flex-1 flex-col text-text">
       <LandingBackground {...{ reducedMotion, shader, onReady, onError }} />
 
       <section data-morph="field" className={`${section} items-center text-center`}>
         <div className={`${panel} flex w-full max-w-xl flex-col items-center gap-6 sm:w-auto`}>
-          <h1 className="text-4xl font-semibold text-snow md:text-5xl">Itera</h1>
+          <h1 className="text-4xl font-semibold text-text md:text-5xl">Itera</h1>
           {/* TODO: final pitch copy (docs/SPEC.md) */}
           <p className="text-xl md:text-2xl">Watch algorithms run step by step, synced with pseudocode.</p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link to="/visualizer" className={`${button} ${ring} border border-sand bg-wine font-semibold text-snow`}>
+            <Link to="/visualizer" className={`${button} ${ring} border border-accent bg-accent font-semibold text-bg`}>
               Open visualizer
             </Link>
-            <Link to="/library" className={`${button} ${ring} border border-fog font-semibold text-snow`}>
+            <Link to="/library" className={`${button} ${ring} border border-muted font-semibold text-text`}>
               Browse algorithms
             </Link>
           </div>
@@ -63,7 +62,7 @@ export default function Landing() {
       </section>
 
       <section data-morph="bars" aria-labelledby="sorting-title" className={`${section} items-center`}>
-        <h2 id="sorting-title" className={`${panel} text-3xl font-semibold text-snow`}>
+        <h2 id="sorting-title" className={`${panel} text-3xl font-semibold text-text`}>
           Sorting
         </h2>
         <ul aria-label="Sorting algorithms" className="flex w-full max-w-3xl flex-col gap-4 md:flex-row md:items-end">
@@ -78,7 +77,7 @@ export default function Landing() {
                   data-block
                   className={`flex min-h-14 items-center rounded-lg p-2 md:w-full md:items-end md:justify-center ${BARS[i]} ${ring} ${edge}`}
                 >
-                  <span className="rounded-md bg-ink/70 px-3 py-1 text-center">{name}</span>
+                  <span className="rounded-md bg-surface px-3 py-1 text-center">{name}</span>
                 </Link>
               </li>
             ))}
@@ -90,7 +89,7 @@ export default function Landing() {
         return (
           <section key={morph} data-morph={morph} aria-labelledby={`${morph}-title`} className={`${section} items-center text-center`}>
             <div className={`${panel} max-w-xl`}>
-              <h2 id={`${morph}-title`} className="text-3xl font-semibold text-snow">
+              <h2 id={`${morph}-title`} className="text-3xl font-semibold text-text">
                 {title}
               </h2>
               <p className="mt-2">{entry?.summary ?? 'Coming soon.'}</p>
@@ -99,7 +98,7 @@ export default function Landing() {
             {entry ? (
               <Link to="/visualizer" className={`flex w-full max-w-3xl flex-col items-center gap-3 rounded-lg p-1 ${ring} ${edge}`}>
                 <span data-block aria-hidden="true" className={stage} />
-                <span className="rounded-md bg-ink/70 px-3 py-2 underline underline-offset-4">{entry.name}</span>
+                <span className="rounded-md bg-surface px-3 py-2 underline underline-offset-4">{entry.name}</span>
               </Link>
             ) : (
               <div data-block aria-hidden="true" className={stage} />
@@ -108,7 +107,7 @@ export default function Landing() {
         )
       })}
 
-      <footer className="flex flex-col gap-2 bg-ink px-6 py-4 pr-20 text-sm text-fog sm:flex-row sm:justify-between">
+      <footer className="flex flex-col gap-2 border-t border-line bg-surface px-6 py-4 pr-20 text-sm text-text sm:flex-row sm:justify-between">
         <a href="https://github.com/vedii-codezz/itera" className={ring}>
           GitHub
         </a>

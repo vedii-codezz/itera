@@ -77,9 +77,9 @@ test('pasted text only suggests; choosing the pattern restarts at step 1', () =>
   expect(current()).toContain('1.')
 })
 
-test('without WebGL the gradient and the text remain', () => {
+test('without WebGL a plain panel and the text remain', () => {
   const picture = container.querySelector('[role="img"]')
-  expect(picture.className).toContain('hero-gradient')
+  expect(picture.className).toContain('bg-surface')
   expect(picture.querySelector('canvas')).toBeNull()
   expect(picture.getAttribute('aria-label')).toContain('step 1 of')
 })

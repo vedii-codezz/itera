@@ -2,18 +2,12 @@
 
 /* The palette (docs/DESIGN.md). One dark theme. The particle renderer reads these variables too. */
 @theme static {
-  --color-ink: #0b0b0b;
-  --color-coal: #1a1a1a;
-  --color-charcoal: #333333;
-  --color-ash: #6b6b6b;
-  --color-fog: #d9d9d9;
-  --color-snow: #ffffff;
-  --color-plum: #1c1a1e;
-  --color-navy: #1c242a;
-  --color-spruce: #3d4d51;
-  --color-sage: #838378;
-  --color-sand: #c4baa4;
-  --color-wine: #6d0e13;
+  --color-bg: #010101; /* page */
+  --color-surface: #162329; /* Deep Signal: cards, top bar, panels */
+  --color-line: #3d616d; /* Cognitive Slate: borders, dividers, inactive particles. Never text */
+  --color-muted: #8da9ad; /* Neural Mist: secondary text, particles */
+  --color-text: #dbeae5; /* Synapse White: primary text */
+  --color-accent: #c8c793; /* the single highlight: compare, found, active step, focus, primary */
   /* The wordmark. Self-hosted: see main.jsx. */
   --font-display: 'Oswald Variable', system-ui, sans-serif;
 
@@ -27,23 +21,14 @@
   --text-base--line-height: 1.6;
 }
 
-/* Roles. Text is only ever fog, snow or sand; ash, sage and wine are not text colours. */
-@theme inline {
-  --color-bg: var(--color-ink);
-  --color-text: var(--color-fog);
-  --color-text-muted: var(--color-sand);
-  --color-border: var(--color-sage);
-  --color-focus: var(--color-snow);
-}
-
 :root {
   color-scheme: dark;
 }
 
 @layer base {
   body {
-    background: var(--color-ink);
-    color: var(--color-fog);
+    background: var(--color-bg);
+    color: var(--color-text);
     font-family: var(--font-body);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
@@ -57,11 +42,29 @@
   }
 }
 
-/* Shown before the shader loads, and if WebGL fails. */
-.hero-gradient {
-  background:
-    radial-gradient(at 20% 25%, var(--color-spruce), transparent 55%),
-    radial-gradient(at 80% 75%, var(--color-plum), transparent 55%),
-    radial-gradient(at 75% 15%, var(--color-navy), transparent 45%),
-    var(--color-ink);
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Hover and disabled, once for every button and chip. Unlayered, so these win over utilities. */
+button:not(:disabled) {
+  cursor: pointer;
+}
+button:not(:disabled, .border-transparent):hover,
+input[type='radio']:not(:checked) + span:hover {
+  border-color: var(--color-accent);
+}
+button.bg-accent:not(:disabled):hover,
+a.bg-accent:hover {
+  background: var(--color-text);
+}
+label:has(> input[type='radio']):hover {
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }

@@ -24,10 +24,10 @@ export default function Splash() {
       className="relative grid h-svh touch-none cursor-pointer place-items-center overflow-hidden bg-bg select-none"
     >
       {!failed && <SplashWord {...{ reducedMotion, onError }} />}
-      <h1 className={failed ? 'font-display text-[24vw] font-semibold text-sand' : 'sr-only'}>Itera</h1>
+      <h1 className={failed ? 'font-display text-[24vw] font-semibold text-muted' : 'sr-only'}>Itera</h1>
       <Link
         to="/home"
-        className="absolute bottom-8 rounded-lg px-4 py-2 text-sand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-snow"
+        className="absolute bottom-8 rounded-lg px-4 py-2 text-muted underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Enter
       </Link>

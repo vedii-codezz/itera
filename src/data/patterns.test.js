@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { shares, sketchFrame, toShape } from '../components/sketchParticles.js'
 import { patterns } from './patterns.js'
 
-const colors = { ink: [0, 0, 0], sand: [1, 1, 1] }
+const colors = { bg: [0, 0, 0], line: [0, 0, 1], muted: [0, 1, 1], accent: [1, 1, 1] }
 
 test('the eight patterns are there', () => {
   expect(patterns.map((p) => p.id).sort()).toEqual(

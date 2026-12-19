@@ -63,7 +63,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 - Particles are sampled again only when the shapes move. Colors come from the CSS variables.
 - Shapes are placed from the DOM: `[data-morph]` sections and their `[data-block]` elements.
 - Frames are drawn while animating, and otherwise only on scroll or resize; never while the tab is hidden or the canvas is off screen.
-- No WebGL2, a shader that does not link, or a lost context shows the CSS gradient.
+- No WebGL2, a shader that does not link, or a lost context shows the plain page.
 
 ## Approach Sketch
 - `data/patterns.js` holds every pattern as data; `components/sketchParticles.js` (pure) turns a keyframe into particles with a fixed share per slot.
