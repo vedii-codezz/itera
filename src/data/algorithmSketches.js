@@ -77,4 +77,33 @@ export const algorithmSketches = {
     ['b1', 'b4'],
     'One column for each value in the range; a taller column means the value occurs more often.',
   ),
+  stack: sketch(
+    {
+      floor: line([34, 54], [66, 54]),
+      a: box(50, 48, 26, 9),
+      b: box(50, 37, 26, 9),
+      c: box(50, 26, 26, 9),
+      d: box(50, 9, 26, 9),
+    },
+    ['d'],
+    'Three blocks stacked on the floor, with one more above them being pushed on top.',
+  ),
+  queue: sketch(
+    { a: box(20, 30, 12, 16), b: box(36, 30, 12, 16), c: box(52, 30, 12, 16), d: box(68, 30, 12, 16), in: box(90, 30, 12, 16) },
+    ['a', 'in'],
+    'Blocks in a row: the front one is about to leave and a new one is joining at the back.',
+  ),
+  'singly-linked-list': sketch(
+    {
+      a: { type: 'node', x: 14, y: 30, r: 7 },
+      b: { type: 'node', x: 38, y: 30, r: 7 },
+      c: { type: 'node', x: 62, y: 30, r: 7 },
+      d: { type: 'node', x: 86, y: 30, r: 7 },
+      ab: line([22, 30], [30, 30]),
+      bc: line([46, 30], [54, 30]),
+      cd: line([70, 30], [78, 30]),
+    },
+    ['a'],
+    'Four nodes in a chain, each pointing to the next; the first one is the head.',
+  ),
 }

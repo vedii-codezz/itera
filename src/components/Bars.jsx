@@ -1,7 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import BarParticles from './BarParticles.jsx'
 import { layoutBars } from './barsLayout.js'
+import { useWidth } from './useWidth.js'
 
 // Written out in full so Tailwind can find the class names.
 const FILL = {
@@ -26,19 +27,6 @@ const CUE = { compare: 'compare', swap: 'swap', write: 'write', sorted: 'check',
 
 const LABEL = 'fill-text font-mono text-[11px]'
 const AUX_VALUES = 84 // baseline of the value labels in the aux band
-
-// Real pixels, so text stays readable at every width.
-function useWidth() {
-  const ref = useRef(null)
-  const [width, setWidth] = useState(640)
-  useEffect(() => {
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(([entry]) => entry.contentRect.width && setWidth(entry.contentRect.width))
-    observer.observe(ref.current)
-    return () => observer.disconnect()
-  }, [])
-  return [ref, width]
-}
 
 function Marker({ role, x, y }) {
   const cue = CUE[role]

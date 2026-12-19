@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Route, Routes, useNavigate } from 'react-router'
 import AppShell from './components/AppShell.jsx'
 import InputStudio from './components/InputStudio.jsx'
+import StructureInput from './components/StructureInput.jsx'
 import { presets } from './data/presets.js'
+import { defaultInputs } from './data/structureInputs.js'
 import { racers } from './engine/raceSession.js'
 import { algorithms } from './engine/registry.js'
 import AlgorithmLibrary, { AlgorithmDetail } from './views/AlgorithmLibrary.jsx'
@@ -17,22 +19,41 @@ export default function App() {
   // Held here, so that both survive moving between the Visualizer and Input Studio.
   const [algorithmId, setAlgorithmId] = useState(algorithms[0].id)
   const [input, setInput] = useState(presets[0])
+  // One applied input for each kind that is not an array.
+  const [structures, setStructures] = useState(defaultInputs)
+  const setStructure = (kind, next) => setStructures((all) => ({ ...all, [kind]: next }))
   const [raceIds, setRaceIds] = useState(['bubble', 'merge', 'quick'])
   const navigate = useNavigate()
 
+  const entry = algorithms.find((a) => a.id === algorithmId)
+  const applied = () => {
+    navigate('/visualizer')
+    // The submit button is about to go: keep keyboard focus on the page.
+    document.getElementById('main').focus()
+  }
   const studio = (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4">
       <h1 className="text-2xl font-semibold">Input Studio</h1>
-      <InputStudio
-        applied={input}
-        entry={algorithms.find((a) => a.id === algorithmId)}
-        onApply={(next) => {
-          setInput(next)
-          navigate('/visualizer')
-          // The submit button is about to go: keep keyboard focus on the page.
-          document.getElementById('main').focus()
-        }}
-      />
+      {entry.input ? (
+        <StructureInput
+          key={entry.input}
+          kind={entry.input}
+          applied={structures[entry.input]}
+          onApply={(next) => {
+            setStructure(entry.input, next)
+            applied()
+          }}
+        />
+      ) : (
+        <InputStudio
+          applied={input}
+          entry={entry}
+          onApply={(next) => {
+            setInput(next)
+            applied()
+          }}
+        />
+      )}
     </div>
   )
 
@@ -56,7 +77,7 @@ export default function App() {
         <Route path="/home" element={<Landing />} />
         <Route
           path="/visualizer"
-          element={<Visualizer {...{ algorithmId, setAlgorithmId, input, setInput }} />}
+          element={<Visualizer {...{ algorithmId, setAlgorithmId, input, setInput, structures, setStructure }} />}
         />
         <Route path="/input" element={studio} />
         <Route

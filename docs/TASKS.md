@@ -88,6 +88,7 @@ Each task fits one sitting. Do milestones in order.
 
 ## More visualizers
 - [x] Batch a: Selection, Heap and Counting sort
+- [x] Batch b: Stack, Queue and Linked list, with the structure view and its inputs
 
 ## Later (not MVP)
 - [ ] Graphs

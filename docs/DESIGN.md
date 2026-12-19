@@ -116,6 +116,12 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 - Errors appear on submit, under the field, in the `text` token with an alert icon (never `accent` text), and are announced. Editing the field clears its error.
 - "Reset" discards the draft and returns to the applied input.
 
+## Structure view (anything but an array)
+- The same layout as the Visualizer, with the structure in place of the bars: boxes for a stack or queue, joined nodes for a list, as particle clouds in muted, accent when marked.
+- A marked item also has a heavier outline. Every value sits on a patch of page colour, and lines are always drawn, so arrowheads are never lost in the particles.
+- One step travels; a seek or restart appears at once, as does everything at 4x. Without WebGL2 or with reduced motion it is a still drawing.
+- Its Input Studio is a text field with presets and a message naming the bad entry.
+
 ## Metrics Panel
 - One row per key in the algorithm's `metrics`, then the step count, then best, average, worst and space complexity.
 - On the last step: a "Final totals" heading with a check icon, a `text` border and larger bold numbers.
