@@ -65,7 +65,7 @@ test('the sections link to all six algorithms', async () => {
 
 test('the landing route renders its heading, both buttons and the shader', async () => {
   await renderLanding({ reducedMotion: false })
-  expect(container.querySelector('h1').textContent).toBe('Itera')
+  expect(container.querySelector('h1').textContent).toBe('See algorithms think.')
   const links = [...container.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])
   expect(links).toContainEqual(['Open visualizer', '/visualizer'])
   expect(links).toContainEqual(['Browse algorithms', '/library'])
@@ -94,7 +94,9 @@ test('a shader that fails leaves the plain page and bordered links', async () =>
   expect(shader()).toBeNull()
   expect(container.querySelector('.bg-bg[aria-hidden]')).not.toBeNull()
   expect(pauseButton()).toBeNull()
-  expect(container.querySelector('[data-block]').className).toContain('border')
+  expect(container.querySelector('[data-morph="bars"] [data-block]').className).toContain('border')
+  // No field to shuffle without WebGL: the hero is its text.
+  expect(container.querySelector('[data-values]').parentElement.className).toContain('hidden')
 })
 
 const press = (name) =>
@@ -113,4 +115,44 @@ test('the playground sorts, searches and shuffles; with reduced motion the resul
   vi.spyOn(Math, 'random').mockReturnValue(0.5)
   await press('Shuffle')
   expect(bars()).not.toBe(before)
+})
+
+const field = () => container.querySelector('[data-values]')
+const caption = () => container.querySelector('[data-caption]').textContent
+
+test('the hero sorts by itself, and shuffles and starts again when done', async () => {
+  vi.useFakeTimers()
+  await renderLanding({ reducedMotion: false })
+  const first = field().dataset.values
+  expect(first.split(',').map(Number).sort((a, b) => a - b)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1))
+  expect(caption()).toMatch(/^Compare/)
+  const seen = new Set([caption()])
+  for (let i = 0; i < 400 && caption() !== 'The array is sorted.'; i++) {
+    await act(() => vi.advanceTimersByTimeAsync(150))
+    seen.add(caption())
+  }
+  expect(caption()).toBe('The array is sorted.')
+  expect(seen.size).toBeGreaterThan(20)
+  await act(() => vi.advanceTimersByTimeAsync(1600))
+  expect(caption()).toMatch(/^Compare/)
+  vi.useRealTimers()
+})
+
+test('with reduced motion the hero is one still frame', async () => {
+  vi.useFakeTimers()
+  await renderLanding({ reducedMotion: true })
+  const before = [field().dataset.values, caption()]
+  await act(() => vi.advanceTimersByTimeAsync(5000))
+  expect([field().dataset.values, caption()]).toEqual(before)
+  vi.useRealTimers()
+})
+
+test('focusing an algorithm name shows its shape, and leaving brings back the sort', async () => {
+  await renderLanding({ reducedMotion: true })
+  const link = container.querySelector('a[href="/library/kadane"]')
+  await act(() => link.focus())
+  expect(field().dataset.shape).toBe('kadane')
+  expect(caption()).toContain('Kadane:')
+  await act(() => link.blur())
+  expect(field().dataset.shape).toBeUndefined()
 })

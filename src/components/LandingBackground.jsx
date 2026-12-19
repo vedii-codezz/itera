@@ -1,15 +1,13 @@
-import { useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import ShaderBackground from './ShaderBackground.jsx'
 
 /**
  * One fixed layer behind the whole Landing page: the shader, or the plain page without WebGL.
  *
- * @param {{reducedMotion: boolean, shader: 'loading'|'ready'|'failed',
- *          onReady: () => void, onError: () => void}} props
+ * @param {{reducedMotion: boolean, shader: 'loading'|'ready'|'failed', paused: boolean,
+ *          setPaused: (paused: boolean) => void, onReady: () => void, onError: () => void}} props
  */
-export default function LandingBackground({ reducedMotion, shader, onReady, onError }) {
-  const [paused, setPaused] = useState(false)
+export default function LandingBackground({ reducedMotion, shader, paused, setPaused, onReady, onError }) {
   const Icon = paused ? Play : Pause
 
   return (

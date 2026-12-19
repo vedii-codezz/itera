@@ -119,3 +119,54 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     }
   })
 }
+
+test('the hero sorts by itself, a click reshuffles, and a name morphs the field', async ({ page }) => {
+  await page.goto('/home')
+  await expect(page.getByRole('heading', { level: 1, name: 'See algorithms think.' })).toBeVisible()
+  const field = page.getByRole('button', { name: 'Shuffle and restart the sort' })
+  const caption = page.locator('[data-caption]')
+  await expect(caption).toHaveText(/^(Compare|Swap)/)
+  const first = await caption.textContent()
+  await expect(caption).not.toHaveText(first)
+
+  const values = await field.getAttribute('data-values')
+  await field.click()
+  await expect(field).not.toHaveAttribute('data-values', values)
+
+  const kadane = page.getByRole('list', { name: 'Algorithms' }).getByRole('link', { name: 'Kadane' })
+  await kadane.focus()
+  await expect(field).toHaveAttribute('data-shape', 'kadane')
+  await expect(caption).toContainText('Kadane:')
+  await kadane.blur()
+  await expect(field).not.toHaveAttribute('data-shape')
+})
+
+test('the sort waits while paused and while off screen', async ({ page }) => {
+  await page.goto('/home')
+  const caption = page.locator('[data-caption]')
+  const holds = async () => {
+    await frames(page)
+    const before = await caption.textContent()
+    await frames(page, 40) // several steps' worth
+    expect(await caption.textContent()).toBe(before)
+  }
+  await expect(caption).toHaveText(/^(Compare|Swap)/)
+  await page.getByRole('button', { name: 'Pause background animation' }).click()
+  await holds()
+  await page.getByRole('button', { name: 'Play background animation' }).click()
+  const paused = await caption.textContent()
+  await expect(caption).not.toHaveText(paused)
+  await page.locator('footer').scrollIntoViewIfNeeded()
+  await holds()
+})
+
+test('the whole hero fits the screen, with the headline above the field on a narrow one', async ({ page }) => {
+  await page.goto('/home')
+  const title = await page.getByRole('heading', { level: 1 }).boundingBox()
+  const field = await page.locator('[data-values]').boundingBox()
+  if (page.viewportSize().width < 768) expect(field.y).toBeGreaterThan(title.y + title.height)
+  else expect(field.x).toBeGreaterThan(title.x + title.width - 1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  const names = await page.getByRole('list', { name: 'Algorithms', exact: true }).boundingBox()
+  expect(names.y + names.height).toBeLessThanOrEqual(page.viewportSize().height)
+})

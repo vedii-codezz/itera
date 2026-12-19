@@ -72,6 +72,7 @@ Each task fits one sitting. Do milestones in order.
 
 ## Interactive Landing page
 - [x] Splash to Landing morph, pointer push and ripple, playground, tests
+- [x] Full-width hero with a live sort field, step caption and algorithm names
 
 ## Body font
 - [x] Harmattan for body text, self-hosted and preloaded; sizes checked at 360px and 1280px

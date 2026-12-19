@@ -120,21 +120,24 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 
 ## Landing page
 
-### Hero text rules
-- Order: name, one-line pitch, two buttons.
-- Heading "Itera"; pitch is one sentence, about 12 words at most. Final copy: TODO (draft in SPEC.md).
-- Heading and pitch are `text`.
+### Hero
+- Full width, no panel. Left: headline, pitch, two buttons. Right: the live field, its step caption and "Click to shuffle". Below both: the six algorithm names. Below 768px these stack in that order and fit one 360x740 screen.
+- Headline "See algorithms think." in Oswald (`font-display`), 36px on phones and 72px on wide screens. Pitch in Harmattan, one sentence, about 12 words at most. Final copy: TODO (draft in SPEC.md).
+- Headline and pitch are `text`, on `bg`.
 - Buttons: "Open visualizer" (primary), "Browse algorithms" (secondary).
-- Heading size 40-56px on desktop, 32-40px on mobile; pitch 16-20px (assumed until fonts are chosen).
+- Field: 16 columns of particles sorted by Bubble Sort at 4x, `muted` at rest and `accent` on the compared pair. When sorted it waits 1.5 s, reshuffles and starts again.
+- A name that is hovered or focused morphs the field into that algorithm's Library sketch and shows its summary; the sort waits. Each name links to its Library page.
+- The sort also waits while paused, off screen or with the tab hidden. With reduced motion it is one still frame.
+- Without WebGL the field is not shown: the headline, pitch, buttons and names are the fallback.
 
 ### Shader layer
 One fixed canvas behind the whole page.
 
 | Section | Shape the shader forms |
 |---|---|
-| Hero | A loose field of particle clusters |
+| Hero | The live sort field (see Hero) |
 | Sorting | Four bars behind the four sort links |
-| Try it (playground) | The loose field again, behind the panel |
+| Try it (playground) | A loose field of particle clusters, behind the panel |
 | Searching | Sorted cells with a window on one half |
 | Array | Running-sum curve; the best stretch is `accent` and thicker |
 | Graphs, Trees | Nodes and edges, marked "Coming soon" |
@@ -159,14 +162,14 @@ Text over the particles sits on opaque `surface` panels, so the ratios above app
 ### Interaction
 | Item | Direction |
 |---|---|
-| Enter | The Splash particles travel into the hero field in 900 ms while the hero panel fades in |
-| Pointer and touch | Particles within 90px (55px below 640px) move away and turn `accent`; they ease back |
-| Ripple | A click or tap on the hero, outside links and buttons: an `accent` front moves out, and particles swing and settle |
+| Enter | The Splash particles travel into the hero bars in 900 ms while the hero text fades in |
+| Pointer and touch | Particles within 90px (55px below 640px) move away and turn `accent`; they spring back |
+| Ripple | A click or tap on the hero (the field also reshuffles), outside links and buttons: an `accent` front moves out, and particles swing and settle |
 | Playground | 10 bars with "Shuffle", "Sort" (Bubble Sort), "Search" (Binary Search) and "Open visualizer", at 2x. It waits while off screen or the tab is hidden. With reduced motion the result shows at once |
 
 ### Page content
 - Hero, sorting, the playground ("Try it"), searching, array, two "Coming soon" teasers, a closing "Open visualizer" button, then the footer.
-- All six algorithm names from the registry are links. Assumed: each opens the Visualizer with that algorithm.
+- All six algorithm names from the registry are links in the hero, to their Library pages. The sections below link to the Visualizer with the algorithm chosen.
 - Footer: GitHub link. Author and license: TODO.
 - The Landing page has the same top bar as every screen. The Splash page has none.
 
@@ -177,7 +180,9 @@ Text over the particles sits on opaque `surface` panels, so the ratios above app
 +--------------------------------------------+
 | ITERA   Visualizer ...                     |
 +--------------------------------------------+
-|        Itera / pitch / two buttons         |  particle field
+| See algorithms think.  |  live sort field  |  (phones: stacked)
+| pitch / two buttons    |  step caption     |
+|        six algorithm names                 |
 +--------------------------------------------+
 |                 Sorting                    |
 |   [Bubble] [Insertion] [Merge] [Quick]     |  bars (rows on phones)

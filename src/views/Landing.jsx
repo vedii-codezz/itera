@@ -1,6 +1,7 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import LandingBackground from '../components/LandingBackground.jsx'
+import HeroSort from '../components/HeroSort.jsx'
 import Playground from '../components/Playground.jsx'
 import { heldParticles } from '../components/handoff.js'
 import { hasWebGL } from '../components/particleRenderer.js'
@@ -40,30 +41,35 @@ export default function Landing() {
   const [shader, setShader] = useState(() => (hasWebGL() ? 'loading' : 'failed'))
   const onReady = useCallback(() => setShader('ready'), [])
   const onError = useCallback(() => setShader('failed'), [])
-  // Coming from the Splash page, the panel fades in while the name moves out from under it.
+  // Stops everything that moves by itself: the drift and the hero's sort.
+  const [paused, setPaused] = useState(false)
+  // Coming from the Splash page, the text fades in while the name turns into bars.
   const [fromSplash] = useState(() => heldParticles() !== null)
   const edge = shader === 'ready' ? '' : 'border border-line'
   const stage = shader === 'failed' ? 'hidden' : 'block h-56 w-full max-w-3xl md:h-72'
 
   return (
     <div className="flex flex-1 flex-col text-text">
-      <LandingBackground {...{ reducedMotion, shader, onReady, onError }} />
+      <LandingBackground {...{ reducedMotion, shader, paused, setPaused, onReady, onError }} />
 
-      <section data-morph="field" data-ripple className={`${section} items-center text-center`}>
-        <div className={`${panel} flex w-full max-w-xl flex-col items-center gap-6 sm:w-auto ${fromSplash ? 'enter-fade' : ''}`}>
-          <h1 className="text-4xl font-semibold text-text md:text-5xl">Itera</h1>
-          {/* TODO: final pitch copy (docs/SPEC.md) */}
-          <p className="text-xl md:text-2xl">Watch algorithms run step by step, synced with pseudocode.</p>
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link to="/visualizer" className={`${button} ${ring} border border-accent bg-accent font-semibold text-bg`}>
-              Open visualizer
-            </Link>
-            <Link to="/library" className={`${button} ${ring} border border-muted font-semibold text-text`}>
-              Browse algorithms
-            </Link>
+      <section data-morph="live" data-ripple aria-labelledby="hero-title" className={`${section} max-md:gap-3 max-md:py-4`}>
+        <HeroSort running={shader === 'ready' && !reducedMotion && !paused} visible={shader !== 'failed'}>
+          <div className={`flex min-w-0 flex-col items-start gap-3 md:gap-6 ${fromSplash ? 'enter-fade' : ''}`}>
+            <h1 id="hero-title" className="font-display text-4xl leading-tight font-semibold md:text-7xl">
+              See algorithms think.
+            </h1>
+            {/* TODO: final pitch copy (docs/SPEC.md) */}
+            <p className="md:text-2xl">Watch algorithms run step by step, synced with pseudocode.</p>
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:gap-3">
+              <Link to="/visualizer" className={`${button} ${ring} border border-accent bg-accent font-semibold text-bg`}>
+                Open visualizer
+              </Link>
+              <Link to="/library" className={`${button} ${ring} border border-muted font-semibold text-text`}>
+                Browse algorithms
+              </Link>
+            </div>
           </div>
-          {shader === 'ready' && !reducedMotion && <p className="text-muted">Click or tap around to make waves.</p>}
-        </div>
+        </HeroSort>
       </section>
 
       <section data-morph="bars" aria-labelledby="sorting-title" className={`${section} items-center`}>
