@@ -21,20 +21,20 @@ Version 1 is frontend only. Version 2 would change SPEC.md "Later" (Code editor,
 | Captions and labels, headings | `--color-fog`, `--color-snow` |
 
 ## 1. Pattern library
-Patterns are data in `src/data/patterns.js`: a name, a "when to use it" line, keywords and keyframes. A keyframe is a caption, a set of items (`box`, `node`, `line`, each with an optional DOM label) on a 100 by 60 stage, and the ids to highlight. An item id is a slot. `components/sketchParticles.js` gives each slot a fixed number of particles (from its largest size in the pattern) and calls `particles()` once per slot, so a cell never turns into a pointer. A pattern has at most 16 slots. Highlighted items are thicker and full strength, and their labels are bold and underlined.
+Patterns are data in `src/data/patterns.js`: a name, a "when to use it" line, keywords and one or more examples (a name, keywords and keyframes). A keyframe is a caption, a set of items (`box`, `node`, `line`, `area`, each with an optional DOM label) on a 100 by 60 stage, and the ids to highlight. An item id is a slot. `components/sketchParticles.js` gives each slot a fixed number of particles (from its largest size in the pattern) and calls `particles()` once per slot, so a cell never turns into a pointer. A pattern has at most 16 slots. Highlighted items are thicker and full strength, and their labels are bold and underlined.
 
 | Pattern | Built from | Keyword hints | Keyframes, each with its V2 code cue |
 |---|---|---|---|
-| Two pointers | cell row, markers | sorted, pair, palindrome, in place | array; ends marked (two indices); compare (loop `l < r`); move one (`l++`, `r--`); meet (return) |
-| Sliding window | cell row, frame | substring, subarray, longest, window, consecutive | array; first window (start index); grow (loop on right); shrink (inner loop moves left); keep best (max/min update) |
+| Two pointers | cell row, markers | sorted array, pair, palindrome, in place, two lines, container | array; ends marked (two indices); compare (loop `l < r`); move one (`l++`, `r--`); meet (return) |
+| Sliding window | cell row, frame | substring, subarray (of size k), longest, window, consecutive | array; first window (start index); grow (loop on right); shrink (inner loop moves left); keep best (max/min update) |
 | Hash map | cell row, four buckets, marker | frequency, duplicate, anagram, two sum, occurrences | array, empty map (map created); look up (contains); insert (put); hit (return inside lookup) |
 | Binary search | cell row, markers | sorted, rotated, minimum largest, log n | sorted row; bounds (`lo`, `hi`); middle (`mid`); discard half (`lo`/`hi` = mid); found (return) |
 | Stack | cell row, answers, particle stack | next greater, parentheses, bracket, undo | array, empty stack (stack created); push (push); pop while (loop with pop); answer (write result) |
 | Prefix sum | two cell rows | prefix sum, range sum, subarray sum, running sum, cumulative | array; running total (accumulator); fill (loop adds); range (difference of two sums) |
-| DP | row of seven, two links | ways, minimum cost, maximum, can reach, climbing | empty table (array created); base cases (first writes); dependency (read earlier cell); fill (loop); answer (return last) |
+| DP | row of seven, two links | ways to, climb, subsequence (counts double), minimum cost, can reach ("maximum" and "minimum" only break ties) | empty table (array created); base cases (first writes); dependency (read earlier cell); fill (loop); answer (return last) |
 | BFS / DFS | graph, waiting line | grid, island, shortest path, tree, connected, graph, neighbor | structure; start (queue, stack or recursive call); visit (mark seen); neighbors (loop over them); done |
 
-Sketches use a small built-in example, not the problem's input. No row has more than eight cells, so phones and desktops show the same captions.
+Sketches use a small built-in example, not the problem's input. The example whose keywords best match the pasted text is shown with its name; if none match, the first one is shown with a "Showing a generic example" note. Two pointers has two: sorted pair sum, and container with most water (walls as particle columns, the held area as a filled region, the shorter side moving inward). No row has more than eight cells, so phones and desktops show the same captions.
 
 ## 2. Problem to pattern
 **V1:** a manual picker. A pure local function (`data/patternHint.js`) matches the keywords above as whole words, longer phrases counting for more, and offers up to two "Use ..." buttons. It never selects a pattern by itself. Pasted text stays in memory and is lost on leaving the screen.

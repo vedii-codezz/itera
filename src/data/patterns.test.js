@@ -10,8 +10,15 @@ test('the eight patterns are there', () => {
   )
 })
 
-test.each(patterns)('$id has a name, a use, keywords and keyframes that fit the stage', (p) => {
+const examples = patterns.flatMap((p) => p.examples.map((e) => ({ ...e, id: p.id })))
+
+test.each(patterns)('$id has a name, a use, keywords and an example', (p) => {
   expect(p.name && p.when).toBeTruthy()
+  expect(p.keywords.length).toBeGreaterThan(0)
+  expect(p.examples.length).toBeGreaterThan(0)
+})
+
+test.each(examples)('$id: $name has keyframes that fit the stage', (p) => {
   expect(p.keywords.length).toBeGreaterThan(0)
   expect(p.keyframes.length).toBeGreaterThan(1)
   const slots = shares(p.keyframes, 7000)
@@ -29,7 +36,7 @@ test.each(patterns)('$id has a name, a use, keywords and keyframes that fit the 
   }
 })
 
-test.each(patterns)('$id keeps each slot on the same particles, under the cap', (p) => {
+test.each(examples)('$id: $name keeps each slot on the same particles, under the cap', (p) => {
   for (const budget of [7000, 2800]) {
     const slots = shares(p.keyframes, budget)
     const total = slots.reduce((sum, [, count]) => sum + count, 0)

@@ -3,6 +3,7 @@
 import { particles } from './morphTargets.js'
 
 const DIM = 0.55
+const AREA = 0.4
 
 /** One item as a shape for the particle generator, in pixels. `scale` is pixels per stage unit. */
 export function toShape(item, strong, scale) {
@@ -12,12 +13,22 @@ export function toShape(item, strong, scale) {
     const r = px(item.r) + extra
     return [px(item.x) - r, px(item.y), px(item.x) + r, px(item.y), r, r]
   }
-  if (item.type === 'box') {
+  if (item.type === 'box' || item.type === 'area') {
     const half = px(item.w / 2) + extra
     return [px(item.x), px(item.y + item.h / 2), px(item.x), px(item.y - item.h / 2), half, 2]
   }
   const half = Math.max(px(0.3), 1) * (strong ? 2 : 1)
   return [...item.from.map(px), ...item.to.map(px), half, half]
+}
+
+// An area is filled with thin level lines, so the generator's outlines cover its inside.
+function toShapes(item, strong, scale) {
+  if (item.type !== 'area') return [toShape(item, strong, scale)]
+  const rows = Math.max(Math.round(item.h / 1.6), 1)
+  return Array.from({ length: rows + 1 }, (_, i) => {
+    const y = item.y - item.h / 2 + (i * item.h) / rows
+    return toShape({ type: 'line', from: [item.x - item.w / 2, y], to: [item.x + item.w / 2, y] }, false, scale)
+  })
 }
 
 // Longer outlines and bigger areas get more particles.
@@ -41,7 +52,11 @@ export function shares(keyframes, budget) {
     }
   }
   const total = [...largest.values()].reduce((sum, w) => sum + w, 0)
-  return [...largest].map(([id, w]) => [id, Math.floor((budget * w) / total)])
+  // Areas are drawn first, so that they never cover the items on top of them.
+  const isArea = (id) => keyframes.some(({ items }) => items[id]?.type === 'area')
+  return [...largest]
+    .sort(([a], [b]) => isArea(b) - isArea(a))
+    .map(([id, w]) => [id, Math.floor((budget * w) / total)])
 }
 
 /**
@@ -58,8 +73,11 @@ export function sketchFrame(previous, next, { slots, scale, ink, sand }) {
   const to = new Float32Array(total * 5).fill(-100)
   const sample = (keyframe, id, count, seed, alpha) => {
     const strong = keyframe.highlight?.includes(id)
-    const color = ink.map((c, i) => c + (sand[i] - c) * (alpha ?? (strong ? 1 : DIM)))
-    return particles([[...toShape(keyframe.items[id], strong, scale), ...color]], count, false, seed)
+    const item = keyframe.items[id]
+    const rest = item.type === 'area' ? AREA : DIM
+    const color = ink.map((c, i) => c + (sand[i] - c) * (alpha ?? (strong ? 1 : rest)))
+    const shapes = toShapes(item, strong, scale).map((shape) => [...shape, ...color])
+    return particles(shapes, count, false, seed)
   }
   let offset = 0
   slots.forEach(([id, count], slot) => {

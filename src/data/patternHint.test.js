@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { suggest } from './patternHint.js'
+import { pickExample, suggest } from './patternHint.js'
+import { patterns } from './patterns.js'
 
 test.each([
   ['Given a SORTED array, find two values.', 'two-pointers'],
@@ -19,4 +20,36 @@ test('suggests nothing for empty or unrelated text, and matches whole words only
 
 test('suggests at most two patterns', () => {
   expect(suggest('sorted array, substring, subarray, two sum, shortest path, stack').length).toBeLessThanOrEqual(2)
+})
+
+// Our own wording of the problem.
+const container =
+  'Each number is the height of a wall. Pick two lines that form a container with the x-axis. Return the maximum water it can hold.'
+
+test.each([
+  [container, 'two-pointers'],
+  ['Is this word a palindrome?', 'two-pointers'],
+  ['Find the best subarray of size k.', 'sliding-window'],
+  ['Count the ways to reach the top.', 'dp'],
+  ['You can climb one or two stairs.', 'dp'],
+  ['Find the longest common subsequence.', 'dp'],
+])('weighted: %s', (text, first) => {
+  expect(suggest(text)[0]).toBe(first)
+})
+
+test('maximum or minimum alone suggests nothing, but breaks a tie', () => {
+  expect(suggest('Return the maximum value.')).toEqual([])
+  expect(suggest('Return the minimum value.')).toEqual([])
+  // Sliding window and DP score the same on the phrases alone.
+  expect(suggest('substring or climb')[0]).toBe('sliding-window')
+  expect(suggest('maximum substring or climb')[0]).toBe('dp')
+})
+
+test.each([
+  [container, 'Container with most water', false],
+  ['Find a pair in a sorted array.', 'Sorted pair sum', false],
+  ['Check a palindrome.', 'Sorted pair sum', true],
+])('example for: %s', (text, name, generic) => {
+  const picked = pickExample(patterns.find((p) => p.id === 'two-pointers'), text)
+  expect([picked.example.name, picked.generic]).toEqual([name, generic])
 })

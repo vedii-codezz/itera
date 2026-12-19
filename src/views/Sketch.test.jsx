@@ -26,7 +26,7 @@ const button = (name) => [...container.querySelectorAll('button')].find((b) => b
 const click = (name) => act(() => button(name).click())
 const caption = () => container.querySelector('[data-caption]').textContent
 const current = () => container.querySelector('[aria-current="step"]').textContent
-const captions = (id) => patterns.find((p) => p.id === id).keyframes.map((k) => k.caption)
+const captions = (id) => patterns.find((p) => p.id === id).examples[0].keyframes.map((k) => k.caption)
 const set = (element, value, type) =>
   act(() => {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value').set.call(element, value)
@@ -82,4 +82,13 @@ test('without WebGL the gradient and the text remain', () => {
   expect(picture.className).toContain('hero-gradient')
   expect(picture.querySelector('canvas')).toBeNull()
   expect(picture.getAttribute('aria-label')).toContain('step 1 of')
+})
+
+test('the example follows the pasted text and says when it is generic', () => {
+  const example = () => container.querySelector('[data-example]').textContent
+  expect(example()).toBe('Example: Sorted pair sum (Showing a generic example)')
+  click('Next')
+  set(container.querySelector('textarea'), 'Which container holds the most water?', 'input')
+  expect(example()).toBe('Example: Container with most water')
+  expect(current()).toContain('1.')
 })
