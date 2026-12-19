@@ -58,6 +58,10 @@ test.each([
 test.each([
   ['two-pointers', 'Find a pair in a sorted array that reaches a target.', 'Sorted pair sum'],
   ['two-pointers', container, 'Container with most water'],
+  ['dp', 'How many ways can you climb the stairs?', 'Climbing stairs'],
+  ['stack', 'Find the next greater value for each item.', 'Next greater number'],
+  ['bfs-dfs', 'Find the shortest path between two places.', 'Shortest route in a graph'],
+  ['prefix-sum', 'Answer many range sum questions.', 'Totals of a stretch'],
   ['sliding-window', 'Length of the longest substring without repeating characters.', 'Longest Substring Without Repeating Characters'],
   ['hash-map', 'Two sum: return the indices of two numbers that add up to the target.', 'Two Sum'],
   ['binary-search', 'A sorted array was rotated at a pivot. Search it for a target.', 'Search in Rotated Sorted Array'],

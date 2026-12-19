@@ -10,7 +10,7 @@
  * @typedef {{name: string, keywords: string[], keyframes: Keyframe[]}} Example
  * @typedef {{id: string, name: string, when: string, keywords: string[], strong?: string[], weak?: string[],
  *   examples: Example[]}} Pattern  `examples[0]` is shown when no example matches the text
- *   (a generic one has no keywords)
+ *   (a generic one may have no keywords)
  */
 
 const box = (x, y, w, h, label) => ({ type: 'box', x, y, w, h, label })
@@ -292,7 +292,7 @@ export const patterns = [
         keyframes: [
           { caption: 'A sorted row was rotated. We want 8, with a low and a high marker.', items: probe(0, 7), highlight: ['lo', 'hi'] },
           { caption: 'At the middle, 31, the left half runs in order from 14 up to 31.', items: probe(0, 7, 3, 0, 3), highlight: ['mid', 'sorted'] },
-          { caption: '8 is not inside that ordered range, so drop the left half.', items: probe(4, 7, undefined, 4, 7), highlight: ['lo', ...cells(4, 7)] },
+          { caption: '8 is not inside that ordered range, so drop the left half.', items: probe(4, 7), highlight: ['lo', ...cells(4, 7)] },
           { caption: 'New middle, 5. The part from 2 to 5 is in order, and 8 is not in it.', items: probe(4, 7, 5, 4, 5), highlight: ['mid', 'sorted'] },
           { caption: 'Keep only what is right of the middle. The next middle is 8. Found it.', items: probe(6, 7, 6, 6, 7), highlight: ['mid', 'c6'] },
         ],
@@ -307,7 +307,7 @@ export const patterns = [
     examples: [
       {
         name: 'Next greater number',
-        keywords: [],
+        keywords: ['next greater', 'warmer'],
         keyframes: [
           { caption: 'For each number, we want the next bigger number to its right.', items: stacked(undefined, []) },
           { caption: 'Put 4 on the stack. It is waiting for something bigger.', items: stacked(0, [4]), highlight: ['s0', 'c0'] },
@@ -338,7 +338,7 @@ export const patterns = [
     examples: [
       {
         name: 'Totals of a stretch',
-        keywords: [],
+        keywords: ['range sum', 'running sum', 'prefix sum'],
         keyframes: [
           { caption: 'We will be asked for the total of different stretches.', items: values },
           { caption: 'Walk along once, keeping a running total.', items: sums(1), highlight: ['c0', 'p0'] },
@@ -373,7 +373,7 @@ export const patterns = [
     examples: [
       {
         name: 'Climbing stairs',
-        keywords: [],
+        keywords: ['climb', 'stairs'],
         keyframes: [
           { caption: 'Count the ways to climb 6 stairs, taking 1 or 2 at a time.', items: table() },
           { caption: 'The smallest cases are known: one way to stand still, one way up 1.', items: table(1, 1), highlight: ['c0', 'c1'] },
@@ -404,7 +404,7 @@ export const patterns = [
     examples: [
       {
         name: 'Shortest route in a graph',
-        keywords: [],
+        keywords: ['shortest path'],
         keyframes: [
           { caption: 'Places are dots, and links show where you can go from each.', items: graph },
           { caption: 'Start at A and put it in the waiting line.', items: waiting('A'), highlight: ['A', 'q0'] },

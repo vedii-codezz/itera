@@ -47,7 +47,7 @@ Sketches use a small built-in example, not the problem's input. The example with
 | DP | House Robber |
 | BFS / DFS | Number of Islands (a 5 by 3 grid; visited land is ticked) |
 
-Apart from two pointers, each fallback is a general example with no keywords.
+The fallback is the first example. It has its own keywords for two pointers (sorted pair sum), DP (climbing stairs), stack (next greater number), BFS/DFS (shortest route) and prefix sum (totals of a stretch). The fallbacks for hash map, sliding window and binary search have none, because the problem example covers the same ground. A tie goes to the earlier example.
 
 ## 2. Problem to pattern
 **V1:** a manual picker. A pure local function (`data/patternHint.js`) matches the keywords above as whole words, longer phrases counting for more, and offers up to two "Use ..." buttons. It never selects a pattern by itself. Pasted text stays in memory and is lost on leaving the screen.
