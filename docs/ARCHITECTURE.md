@@ -51,7 +51,10 @@ registry (AlgorithmEntry)  +  input (values, target)
 - TODO: how the chosen algorithm is passed to the Visualizer (path or query parameter).
 
 ## Landing page background
-- `ShaderBackground` draws WebGL2 points on one fixed canvas. No library.
+- `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground` and `BarParticles` both use it.
+- `BarParticles` sits behind the SVG of `Bars`, one canvas per view or lane. `barsParticles.js` (pure) takes positions from `barsLayout.js`, gives every bar a fixed share of particles, and compares two snapshots to find where a value came from. The engine and playback are unchanged.
+- Bar canvases draw only while particles travel, and not while off screen or the tab is hidden.
+- `ShaderBackground` draws on one fixed canvas.
 - `morphTargets.js` (pure) describes each target as 16 rounded bars, spreads a fixed number of particles over them, and reads the scroll position. Particle i is the same particle in every target; the vertex shader mixes its two positions by `uMorph`.
 - Particles are sampled again only when the shapes move. Colors come from the CSS variables.
 - Shapes are placed from the DOM: `[data-morph]` sections and their `[data-block]` elements.
@@ -92,10 +95,10 @@ itera/
       buildRun.js      drains a generator into the run cache
       raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js
-    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js), ThemeToggle, InputStudio
+    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js), BarParticles (+ barsParticles.js, particleRenderer.js), InputStudio
     views/             Landing, Visualizer, RaceMode, AlgorithmLibrary
     data/              presets.js, parseInput.js, randomValues.js
-    styles/            index.css (theme tokens), theme.js
+    styles/            index.css (palette and theme tokens)
     App.jsx
     main.jsx
   e2e/                 Playwright specs

@@ -5,63 +5,72 @@
 - Color carries algorithm state, not decoration.
 - Flat surfaces, thin borders, little or no shadow.
 - Motion explains change (swap, move). It never delays a step.
-- Exception: the Landing page has a decorative, moving shader behind it. The color and motion rules above apply to all other screens.
+- One look everywhere: hard-edged particles on `ink`. No glow, bloom or blur.
+- Exception: the Landing page's particles are decoration. The color and motion rules above apply to all other screens.
 
 ## Palette
-| Name | Hex |
-|---|---|
-| Black | `#0B0B0E` |
-| Mint | `#9FD5C8` |
-| Red | `#A01F2D` |
-| Milky | `#F1EDE6` |
-| Flashlight | `#B76CDE` |
-| Silver | `#C8CDD2` |
+One dark theme. Colors are defined once, in `src/styles/index.css`; the particle renderer reads the same variables. There is no light theme or toggle.
+
+| Name | Hex | Use |
+|---|---|---|
+| `ink` | `#0B0B0B` | Page background, text panels |
+| `coal` | `#1A1A1A` | Not used yet |
+| `charcoal` | `#333333` | Active code line, chart range band, decorative lines |
+| `ash` | `#6B6B6B` | Used values in a buffer. Never text |
+| `fog` | `#D9D9D9` | Text |
+| `snow` | `#FFFFFF` | Headings, button text, focus ring, compared bars |
+| `plum`, `navy`, `spruce` | `#1C1A1E`, `#1C242A`, `#3D4D51` | Landing CSS fallback gradient |
+| `sage` | `#838378` | Borders and default bars. Never text |
+| `sand` | `#C4BAA4` | Muted text, sorted bars, Landing particles |
+| `wine` | `#6D0E13` | The single strong accent: main button fill, swap and write bars. Never text or focus (1.6:1 on `ink`) |
 
 ### Theme tokens
-| Token | Dark | Light |
-|---|---|---|
-| `bg` | Black | Milky |
-| `text` | Milky | Black |
-| `text-muted` | Silver | Black at 70% opacity (7.0:1) |
-| `border` | Silver, low opacity | Black, low opacity |
-| `focus` | Flashlight | Black |
+| Token | Color |
+|---|---|
+| `bg` | `ink` |
+| `text` | `fog` |
+| `text-muted` | `sand` |
+| `border` | `sage` |
+| `focus` | `snow` |
 
 ### Contrast rules
-| Color | On Black | On Milky | Use |
-|---|---|---|---|
-| Mint | 12.0:1 | 1.4:1 | Text in dark only; fill in light needs a Black outline |
-| Silver | 12.3:1 | 1.4:1 | Same as Mint |
-| Flashlight | 5.8:1 | 2.9:1 | Text in dark only; fill in light needs a Black outline |
-| Red | 2.6:1 | 6.6:1 | Text in light only; fill in dark needs a Milky outline |
+`contrast.test.js` checks these, and that `ash`, `sage` and `wine` are never a text color.
+
+| Pair | Needs |
+|---|---|
+| `fog` on `ink`, `charcoal`; `snow` on `wine`; `sand` on `ink`, `charcoal`; `ink` on `fog` | 4.5:1 (text) |
+| `ash`, `sage`, `sand`, `fog`, `snow` on `ink` | 3:1 (particles, borders) |
 
 ### Highlight roles
 Each role has a color **and** a non-color cue.
 
-| Role | Color (fill) | Cue (in the `text` token) |
-|---|---|---|
-| default | Silver | plain bar |
-| compare | Flashlight | triangle above |
-| swap / write | Red | double arrow / down arrow |
-| pivot | Flashlight | "P" label |
-| pointer (low/mid/high) | Flashlight | tick and text label under bar |
-| range (active window) | Silver band | bracket under bars |
-| sorted / found | Mint | check marker |
-| best (Kadane) | Mint line | second bracket labelled "best" |
-| target (Binary Search) | none | dashed outline and a label "target"; when absent, a dashed line and caret between bars |
+| Role | Color | Sideways spread | Cue (in the `text` token) |
+|---|---|---|---|
+| default | `sage` | none | plain bar |
+| compare | `snow` | 1.5px | triangle above |
+| swap / write | `wine` | 3px | double arrow / down arrow, and an outline |
+| pivot | `fog` | 2px | "P" label |
+| pointer (low/mid/high) | `fog` | none | tick and text label under bar |
+| range (active window) | `sage` particle frame, `fog` bracket | none | bracket under bars |
+| sorted / found | `sand` | 0.5px / 2px | check marker |
+| best (Kadane) | `sand` | none | second bracket labelled "best" |
+| target (Binary Search) | none | none | dashed outline and a label "target"; when absent, a dashed line and caret between bars |
 
 ### Visualizer bars
 | Item | Rule |
 |---|---|
-| Outline | Every bar has a 1px `text` outline (covers the light and dark outline rules above) |
+| Drawing | Each bar is a column of particles, its height tracking the value, with a dense edge at the value's end. SVG on top carries cues, labels, outlines and `aria-label` |
+| Displacement | Sideways only: a lift would change the value read |
 | Fill when roles overlap | swap/write, then found, compare, pivot, pointer, sorted, default |
 | Cues | All stack: compare triangle, swap double arrow, write down arrow, "P", check, dashed target outline |
-| Pointers | Flashlight tick and a text label; `low`, `mid`, `high` each have their own row |
-| Range, best | Band and `text` bracket; best adds a Mint line and "best" |
+| Pointers | Tick and a text label; `low`, `mid`, `high` each have their own row |
 | Gap | Dashed `text` line and caret between bars, labelled "target"; also before the first and after the last bar |
-| `aux` | Band above the array on the same scale; used values fade to 30%; the next Merge Sort value is Flashlight with a triangle |
+| `aux` | Band above the array on the same scale; used values are `ash`; the next Merge Sort value is `snow` with a triangle |
 | Narrow bars | Value labels are hidden when they do not fit |
 | Labels | Always the `text` token, never a role color |
-| Motion | Bar heights ease over 120 ms; instant with reduced motion. Bars do not travel when swapped |
+| Travel | On a swap or write, particles move from the old place to the new one in 0.6 of a step; at 4x, and on a seek or restart, they jump |
+| Particle cap | 16000 on the Visualizer; 24000 shared by the Race Mode lanes; half below 640px |
+| Fallback | Solid SVG bars with `text` outlines: reduced motion, no WebGL2, or a lost context. Heights ease over 120 ms, instant with reduced motion |
 
 ## Typography
 TODO: brand fonts not specified. Assumed until decided:
@@ -72,7 +81,7 @@ TODO: brand fonts not specified. Assumed until decided:
 | Pseudocode, values, metrics | system monospace, tabular numbers | 13-15px |
 
 ## Layout
-- Top bar: logo, Visualizer, Input Studio, Race Mode, Library, theme toggle.
+- Top bar: logo, Visualizer, Input Studio, Race Mode, Library.
 - The nav label "Library" means the Algorithm Library.
 - The active link is underlined and semibold. Below 640px the links collapse behind a menu button; Escape or choosing a link closes it.
 - Desktop: Visualizer left (about 2/3), Pseudocode Panel and Metrics Panel right.
@@ -91,14 +100,14 @@ TODO: brand fonts not specified. Assumed until decided:
 ## Component styles
 | Component | Style |
 |---|---|
-| Buttons | 8px radius; primary = Mint fill with Black text (add Black outline in light); secondary = outline |
+| Buttons | 8px radius; primary = `wine` fill, `snow` text, `sand` outline; secondary = outline |
 | Icon buttons | Lucide icons, 40px minimum hit area, `aria-label` |
 | Cards | 1px border, 12px radius, no shadow |
 | Inputs | 1px border, visible focus ring, error text below with an icon |
 | Speed control | Segmented: 0.25x, 0.5x, 1x, 2x, 4x; the chosen one is filled and bold |
 | Seek | Slider next to a "Step 12 / 48" counter |
 | Shortcuts | Space = play/pause, Left/Right = step. Ignored with a modifier key, while typing and on a select. Space is also left to a focused button or link, arrows to a speed radio |
-| Bars | SVG rects; value labels when space allows; negative values go below a zero baseline |
+| Bars | Particles under SVG (see Visualizer bars); value labels when space allows; negative values go below a zero baseline |
 | Code line | Active line: background tint, `text` left bar, ">" marker and bold. Long lines wrap. A step without a valid line keeps the previous one |
 
 ## Input Studio
@@ -107,7 +116,7 @@ TODO: brand fonts not specified. Assumed until decided:
 - Values may be separated by commas, spaces or new lines; extra separators are ignored. Enter submits.
 - The target field shows only for algorithms with `needsTarget`.
 - For algorithms with `requiresSorted`, unsorted values show "This input will be sorted".
-- Errors appear on submit, under the field, in the `text` token with an alert icon (no Red text on Black), and are announced. Editing the field clears its error.
+- Errors appear on submit, under the field, in the `text` token with an alert icon (never `wine` text), and are announced. Editing the field clears its error.
 - "Reset" discards the draft and returns to the applied input.
 
 ## Metrics Panel
@@ -115,22 +124,6 @@ TODO: brand fonts not specified. Assumed until decided:
 - On the last step: a "Final totals" heading with a check icon, a `text` border and larger bold numbers.
 
 ## Landing page
-
-### Landing palette
-Used by the Landing page now, and meant for the rest of the app later. Defined once, in `src/styles/index.css`; the shader reads the same variables. Other screens still use the palette above.
-
-| Token | Hex | Use |
-|---|---|---|
-| `ink` | `#0B0B0B` | Page background, text panels |
-| `coal` | `#1A1A1A` | Not used yet |
-| `charcoal` | `#333333` | Top-bar border |
-| `ash` | `#6B6B6B` | Not for text (3.7:1) |
-| `fog` | `#D9D9D9` | Text |
-| `snow` | `#FFFFFF` | Headings, button text, focus ring |
-| `plum`, `navy`, `spruce` | `#1C1A1E`, `#1C242A`, `#3D4D51` | CSS fallback gradient |
-| `sage` | `#838378` | Link borders only (2.7:1 over particles) |
-| `sand` | `#C4BAA4` | Particles, main button outline |
-| `wine` | `#6D0E13` | The single strong accent: the main button fill. Not for text, focus or particles (1.6:1 on `ink`) |
 
 ### Hero text rules
 - Order: name, one-line pitch, two buttons.
@@ -140,7 +133,7 @@ Used by the Landing page now, and meant for the rest of the app later. Defined o
 - Heading size 40-56px on desktop, 32-40px on mobile; pitch 16-20px (assumed until fonts are chosen).
 
 ### Shader layer
-One fixed canvas behind the whole page. The page, top bar included, is dark in both themes.
+One fixed canvas behind the whole page.
 
 | Section | Shape the shader forms |
 |---|---|
@@ -167,7 +160,7 @@ The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test
 | `snow` | 19.7:1 | 10.4:1 |
 | `fog` | 13.9:1 | 7.4:1 |
 
-`snow` on `wine` is 12.2:1. The focus ring is `snow` everywhere on the Landing page. The top bar is dark there in both themes, so the theme toggle shows no change until another screen.
+`snow` on `wine` is 12.2:1. The focus ring is `snow` everywhere.
 
 ### Reduced motion
 - With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
@@ -185,7 +178,7 @@ The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test
 ### Landing page
 ```
 +--------------------------------------------+
-| ITERA   Visualizer ...               (o/*) |
+| ITERA   Visualizer ...                     |
 +--------------------------------------------+
 |        Itera / pitch / two buttons         |  soft gradient
 +--------------------------------------------+
@@ -202,7 +195,7 @@ The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test
 ### Visualizer
 ```
 +------------------------------------------------------------------+
-| ITERA   [Visualizer] Input Studio  Race Mode  Library      (o/*) |
+| ITERA   [Visualizer] Input Studio  Race Mode  Library            |
 +------------------------------------------------------------------+
 | Algorithm: [Quick Sort v]   Input: Random      [Edit input]      |
 +--------------------------------------------+---------------------+
@@ -224,7 +217,7 @@ The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test
 The wireframe shows the `/input` screen. The same content is also a panel on `/visualizer`.
 ```
 +------------------------------------------------------------------+
-| ITERA    Visualizer [Input Studio] Race Mode  Library      (o/*) |
+| ITERA    Visualizer [Input Studio] Race Mode  Library            |
 +------------------------------------------------------------------+
 | Presets                                                          |
 | [Random] [Sorted] [Reversed] [Nearly sorted]                     |
@@ -247,7 +240,7 @@ The wireframe shows the `/input` screen. The same content is also a panel on `/v
 - When all lanes finish, the fewest steps get a `text` border, a trophy and "Fewest steps" (every lane on a tie).
 ```
 +------------------------------------------------------------------+
-| ITERA    Visualizer  Input Studio [Race Mode] Library      (o/*) |
+| ITERA    Visualizer  Input Studio [Race Mode] Library            |
 +------------------------------------------------------------------+
 | Lanes: [x] Bubble [ ] Insertion [x] Merge [x] Quick [Edit input] |
 +--------------------+----------------------+----------------------+
