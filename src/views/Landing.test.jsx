@@ -57,7 +57,9 @@ const pauseButton = () => container.querySelector('button[aria-label*="backgroun
 
 test('the sections link to all six algorithms', async () => {
   await renderLanding({ reducedMotion: true })
-  const names = [...container.querySelectorAll('section a[href="/visualizer"]')].map((a) => a.textContent).slice(1)
+  const names = [...container.querySelectorAll('section a[href="/visualizer"]')]
+    .map((a) => a.textContent)
+    .filter((name) => name !== 'Open visualizer')
   expect(names).toEqual(['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Binary Search', 'Kadane'])
 })
 
@@ -93,4 +95,22 @@ test('a shader that fails leaves the plain page and bordered links', async () =>
   expect(container.querySelector('.bg-bg[aria-hidden]')).not.toBeNull()
   expect(pauseButton()).toBeNull()
   expect(container.querySelector('[data-block]').className).toContain('border')
+})
+
+const press = (name) =>
+  act(() => [...container.querySelectorAll('button')].find((b) => b.textContent === name).click())
+const bars = () => container.querySelector('svg[role="img"]').getAttribute('aria-label')
+const values = () => bars().replace('Array values: ', '').split(', ').map(Number)
+
+test('the playground sorts, searches and shuffles; with reduced motion the result is immediate', async () => {
+  await renderLanding({ reducedMotion: true })
+  const status = () => container.querySelector('[data-demo-status]').textContent
+  await press('Sort')
+  expect(values()).toEqual([...values()].sort((a, b) => a - b))
+  await press('Search')
+  expect(status()).toMatch(/found at position/)
+  const before = bars()
+  vi.spyOn(Math, 'random').mockReturnValue(0.5)
+  await press('Shuffle')
+  expect(bars()).not.toBe(before)
 })

@@ -68,3 +68,13 @@ button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* The Landing page's first panel, on the way in from the Splash page. */
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+.enter-fade {
+  animation: enter-fade 900ms ease-in;
+}

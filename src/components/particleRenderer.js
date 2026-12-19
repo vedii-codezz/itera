@@ -8,6 +8,9 @@ layout(location = 2) in vec2 aTo;
 layout(location = 3) in vec3 aToColor;
 uniform float uMorph, uTime, uDrift, uDetail, uPointSize;
 uniform vec2 uView;
+uniform vec4 uPointer; // x, y, radius, strength from 0 to 1
+uniform vec3 uRipple; // x, y, age in seconds; none below 0
+uniform vec3 uTint;
 out vec3 vColor;
 
 void main() {
@@ -20,9 +23,21 @@ void main() {
   vec2 way = aTo - aFrom;
   p += uDetail * vec2(-way.y, way.x) * sin(t * 3.14159) * (n - 0.5) * 0.3;
   p += uDrift * vec2(sin(uTime * 0.9 + i), cos(uTime * 0.7 + i * 1.7));
+  // Particles make way for the pointer.
+  vec2 off = p - uPointer.xy;
+  float near = uPointer.w * max(0.0, 1.0 - length(off) / max(uPointer.z, 1.0));
+  p += off / max(length(off), 0.001) * near * uPointer.z * 0.6;
+  // A ripple: a front moving outwards, behind which each particle swings and settles back.
+  vec2 out_ = p - uRipple.xy;
+  float since = uRipple.z - length(out_) / 900.0;
+  float front = 0.0;
+  if (uRipple.z >= 0.0 && since > 0.0) {
+    front = step(since, 0.12) * step(length(out_), 500.0);
+    p += out_ / max(length(out_), 0.001) * 70.0 * exp(-length(out_) / 500.0) * exp(-5.0 * since) * sin(14.0 * since);
+  }
   gl_Position = vec4(p.x / uView.x * 2.0 - 1.0, 1.0 - p.y / uView.y * 2.0, 0.0, 1.0);
   gl_PointSize = uPointSize;
-  vColor = mix(aFromColor, aToColor, t);
+  vColor = mix(mix(aFromColor, aToColor, t), uTint, max(step(0.15, near), front));
 }`
 
 // Opaque, hard-edged dots: no blending, so nothing adds up into a glow.
@@ -91,6 +106,7 @@ export function createParticleRenderer(canvas, { onLost }) {
   gl.useProgram(program)
   gl.clearColor(...cssColor('bg'), 1)
   const at = (name) => gl.getUniformLocation(program, name)
+  gl.uniform3f(at('uTint'), ...cssColor('accent'))
 
   const vertices = gl.createVertexArray()
   gl.bindVertexArray(vertices)
@@ -116,7 +132,7 @@ export function createParticleRenderer(canvas, { onLost }) {
       })
     },
     /** `size` is the dot width in CSS pixels. The canvas is drawn at device resolution, up to 2x. */
-    draw({ morph, size, time = 0, drift = 0, detail = 0 }) {
+    draw({ morph, size, time = 0, drift = 0, detail = 0, pointer = [0, 0, 1, 0], ripple = [0, 0, -1] }) {
       const scale = Math.min(window.devicePixelRatio || 1, 2)
       const { clientWidth, clientHeight } = canvas
       const width = Math.round(clientWidth * scale)
@@ -132,6 +148,8 @@ export function createParticleRenderer(canvas, { onLost }) {
       gl.uniform1f(at('uDetail'), detail)
       gl.uniform1f(at('uPointSize'), size * scale)
       gl.uniform2f(at('uView'), clientWidth, clientHeight)
+      gl.uniform4f(at('uPointer'), ...pointer)
+      gl.uniform3f(at('uRipple'), ...ripple)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.POINTS, 0, count)
     },
