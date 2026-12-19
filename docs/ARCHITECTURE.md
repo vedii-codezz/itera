@@ -91,7 +91,8 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Lucide (`lucide-react`) | Consistent icon set |
 | Vitest | Unit tests that share the Vite config |
 | jsdom | Browser-like DOM for component tests |
-| Playwright | End-to-end tests in real browsers |
+| Playwright | End-to-end tests in `e2e/`: Chromium at 1280x800 and 360x740 |
+| `@axe-core/playwright` | Accessibility smoke checks in `e2e/` |
 | Vercel | Free static hosting with preview deploys |
 
 ## Folder structure (planned)
