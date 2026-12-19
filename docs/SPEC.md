@@ -12,7 +12,7 @@
 | Input Studio | Up to 48 integers, 8 presets, target value for Binary Search |
 | Metrics Panel | Live counts, only those the algorithm declares |
 | Race Mode | Sorting algorithms side by side on identical input |
-| Algorithm Library | One card per algorithm with summary and complexity; opens the Visualizer |
+| Algorithm Library | One card per algorithm with summary, complexity and (sorts) stable and in-place, with search and filter. A card opens a detail page, which opens the Visualizer or (sorts) adds to Race Mode |
 | Theme | One dark theme |
 
 ## Added after the MVP
@@ -49,6 +49,8 @@
 | S7 | student | watch live metrics | I can reason about cost | Counts match the current step, also after stepping back |
 | S8 | student | race sorting algorithms | I can compare their work | Same input, one set of controls, final counts visible |
 | S9 | recruiter | understand the app within a minute | I can judge the project | The Landing page states what Itera is, and "Open visualizer" reaches a runnable Visualizer with a default preset in one click |
+
+Note on S1: a card now opens the detail page, and "Open in Visualizer" is the second click; the run uses the applied input (a preset by default). TODO: confirm, or reword S1.
 
 Note on S9: since the Splash page was added, a visitor to `/` needs one more click before "Open visualizer". TODO: confirm this is acceptable or reword S9.
 

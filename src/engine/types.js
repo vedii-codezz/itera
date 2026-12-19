@@ -7,6 +7,7 @@
  *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean,
  *             aux?: readonly AuxBuffer[]}} Snapshot */
 /** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array', summary: string,
+ *             about: string, useWhen: string, avoidWhen: string, stable?: boolean, inPlace?: boolean,
  *             complexity: {best: string, average: string, worst: string, space: string},
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,
  *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */

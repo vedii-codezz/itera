@@ -60,8 +60,8 @@ function Lane({ lane, tick, won, hasAux, speed, budget }) {
   )
 }
 
-export default function RaceMode({ input, setInput }) {
-  const [ids, setIds] = useState(['bubble', 'merge', 'quick'])
+// `ids` is held by App, so that the Algorithm Library can add a lane.
+export default function RaceMode({ input, setInput, ids, setIds }) {
   const [editing, setEditing] = useState(false)
   const editButton = useRef(null)
   const studioId = useId()

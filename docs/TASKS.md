@@ -41,7 +41,7 @@ Each task fits one sitting. Do milestones in order.
 ## M3: Race Mode, library, polish
 - [x] RaceSession and shared tick, with tests
 - [x] Race Mode screen: lane picker and lanes
-- [ ] Algorithm Library screen
+- [x] Algorithm Library screen: cards with search and filter, detail pages, open in the Visualizer or add to Race Mode
 - [ ] Responsive layout down to 360px
 - [ ] Accessibility pass: keyboard, focus, labels, contrast
 - [ ] Empty, error and cap-reached states

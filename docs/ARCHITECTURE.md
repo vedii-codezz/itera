@@ -45,12 +45,13 @@ registry (AlgorithmEntry)  +  input (values, target)
 | `/input` | Input Studio (also a panel on `/visualizer`, opened by "Edit input") |
 | `/race` | Race Mode |
 | `/library` | Algorithm Library |
+| `/library/:id` | One algorithm in the Library, or "Algorithm not found" |
 | `/sketch` | Approach Sketch |
 
 - React Router with normal (non-hash) URLs. `AppShell` is the layout route around every screen but the Splash page: skip link, top bar and `<main>`.
 - `App` holds the chosen algorithm and the applied input, so both survive moving between screens (not a reload).
 - `vercel.json` rewrites all paths to `/index.html`, so that refreshing a route does not return 404. Real files are served first.
-- TODO: how the chosen algorithm is passed to the Visualizer (path or query parameter).
+- The chosen algorithm and the Race Mode lanes are `App` state, not part of the URL: the Library sets them and then navigates.
 
 ## Landing page background
 - `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground`, `BarParticles`, `SketchCanvas` and `SplashWord` all use it.
@@ -110,8 +111,8 @@ itera/
       raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js, useShortcuts.js
     components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js), BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), SplashWord (+ splashParticles.js), InputStudio
-    views/             Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary
-    data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js
+    views/             Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary (list and detail)
+    data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js, algorithmSketches.js, filterAlgorithms.js
     styles/            index.css (palette and theme tokens)
     App.jsx
     main.jsx

@@ -3,7 +3,9 @@ import { Route, Routes, useNavigate } from 'react-router'
 import AppShell from './components/AppShell.jsx'
 import InputStudio from './components/InputStudio.jsx'
 import { presets } from './data/presets.js'
+import { racers } from './engine/raceSession.js'
 import { algorithms } from './engine/registry.js'
+import AlgorithmLibrary, { AlgorithmDetail } from './views/AlgorithmLibrary.jsx'
 import Landing from './views/Landing.jsx'
 import RaceMode from './views/RaceMode.jsx'
 import Sketch from './views/Sketch.jsx'
@@ -14,6 +16,7 @@ export default function App() {
   // Held here, so that both survive moving between the Visualizer and Input Studio.
   const [algorithmId, setAlgorithmId] = useState(algorithms[0].id)
   const [input, setInput] = useState(presets[0])
+  const [raceIds, setRaceIds] = useState(['bubble', 'merge', 'quick'])
   const navigate = useNavigate()
 
   const studio = (
@@ -32,6 +35,18 @@ export default function App() {
     </div>
   )
 
+  const openInVisualizer = (id) => {
+    setAlgorithmId(id)
+    navigate('/visualizer')
+    document.getElementById('main').focus()
+  }
+  // Adds a lane, in registry order, and opens Race Mode.
+  const addToRace = (id) => {
+    setRaceIds((ids) => racers.map((a) => a.id).filter((other) => other === id || ids.includes(other)))
+    navigate('/race')
+    document.getElementById('main').focus()
+  }
+
   return (
     <Routes>
       {/* Outside the shell: nothing but the name is on the first screen. */}
@@ -43,10 +58,16 @@ export default function App() {
           element={<Visualizer {...{ algorithmId, setAlgorithmId, input, setInput }} />}
         />
         <Route path="/input" element={studio} />
-        <Route path="/race" element={<RaceMode input={input} setInput={setInput} />} />
+        <Route
+          path="/race"
+          element={<RaceMode input={input} setInput={setInput} ids={raceIds} setIds={setRaceIds} />}
+        />
         <Route path="/sketch" element={<Sketch />} />
-        {/* Placeholder until the Algorithm Library (M3) exists. */}
-        <Route path="/library" element={<p className="p-6">Algorithm Library: coming soon.</p>} />
+        <Route path="/library" element={<AlgorithmLibrary />} />
+        <Route
+          path="/library/:id"
+          element={<AlgorithmDetail onVisualize={openInVisualizer} onRace={addToRace} />}
+        />
       </Route>
     </Routes>
   )
