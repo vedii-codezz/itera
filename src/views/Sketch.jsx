@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import SketchCanvas from '../components/SketchCanvas.jsx'
-import { suggest } from '../data/patternHint.js'
+import { pickExample, suggest } from '../data/patternHint.js'
 import { patterns } from '../data/patterns.js'
 import { usePlayback } from '../playback/usePlayback.js'
 import { useShortcuts } from '../playback/useShortcuts.js'
@@ -23,7 +23,10 @@ export default function Sketch() {
   const [problem, setProblem] = useState('')
   const [patternId, setPatternId] = useState(patterns[0].id)
   const reducedMotion = useSyncExternalStore(subscribe, prefersReducedMotion)
-  const { name, when, keyframes } = patterns.find((p) => p.id === patternId)
+  const pattern = patterns.find((p) => p.id === patternId)
+  const { name, when } = pattern
+  const { example, generic } = pickExample(pattern, problem)
+  const { keyframes } = example
   const playback = usePlayback(keyframes)
   const { index, length, isPlaying, done, play, pause, stepForward, stepBack, restart, seek, setSpeed } = playback
   useShortcuts(playback)
@@ -83,9 +86,13 @@ export default function Sketch() {
 
       <div className="grid gap-4 min-[900px]:grid-cols-3">
         <div className="flex flex-col gap-3 min-[900px]:col-span-2">
+          <p data-example>
+            <span className="font-semibold">Example: {example.name}</span>
+            {generic && <span className="text-text-muted"> (Showing a generic example)</span>}
+          </p>
           <SketchCanvas
             {...{ keyframes, index, reducedMotion }}
-            label={`Particle sketch of ${name}, step ${index + 1} of ${length}`}
+            label={`Particle sketch of ${name}, ${example.name}, step ${index + 1} of ${length}`}
           />
           <p aria-live="polite" data-caption className="min-h-12">
             {keyframes[index].caption}

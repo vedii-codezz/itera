@@ -1,22 +1,37 @@
 // Pure and local: the pasted text never leaves the browser.
 import { patterns } from './patterns.js'
 
-const pattern = (phrase) => new RegExp(`\\b${phrase.replaceAll(' ', '[\\s-]+')}s?\\b`, 'i')
+const phrase = (words) => new RegExp(`\\b${words.replaceAll(' ', '[\\s-]+')}(s|ing)?\\b`, 'i')
+const matches = (keywords, text) => keywords.filter((k) => phrase(k).test(text))
+// A longer phrase counts for more.
+const score = (keywords, text) => matches(keywords, text).reduce((sum, k) => sum + k.split(' ').length ** 2, 0)
 
 /**
- * Up to two pattern ids whose keywords appear in the text, best first. A longer phrase counts for more.
+ * Up to two pattern ids whose keywords appear in the text, best first.
  *
  * @param {string} text
  * @returns {string[]}
  */
 export function suggest(text) {
   return patterns
-    .map(({ id, keywords }) => ({
-      id,
-      score: keywords.filter((k) => pattern(k).test(text)).reduce((sum, k) => sum + k.split(' ').length ** 2, 0),
-    }))
-    .filter(({ score }) => score > 0)
+    .map(({ id, keywords, strong = [], weak = [] }) => {
+      const total = score(keywords, text) + 2 * score(strong, text)
+      return { id, score: total && total + matches(weak, text).length / 10 }
+    })
+    .filter((p) => p.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 2)
     .map(({ id }) => id)
+}
+
+/**
+ * The example of a pattern that best matches the text. `generic` means none did, so it is the first one.
+ *
+ * @param {import('./patterns.js').Pattern} pattern
+ * @param {string} text
+ */
+export function pickExample({ examples }, text) {
+  const scores = examples.map((e) => score(e.keywords, text))
+  const best = Math.max(...scores)
+  return { example: examples[scores.indexOf(best)], generic: best === 0 }
 }

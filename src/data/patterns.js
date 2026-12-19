@@ -4,9 +4,12 @@
 /**
  * @typedef {{type: 'box', x: number, y: number, w: number, h: number, label?: string}
  *   | {type: 'node', x: number, y: number, r: number, label?: string}
- *   | {type: 'line', from: number[], to: number[], label?: string}} Item  x and y are the centre
+ *   | {type: 'line', from: number[], to: number[], label?: string}
+ *   | {type: 'area', x: number, y: number, w: number, h: number}} Item  x and y are the centre
  * @typedef {{caption: string, items: Object<string, Item>, highlight?: string[]}} Keyframe
- * @typedef {{id: string, name: string, when: string, keywords: string[], keyframes: Keyframe[]}} Pattern
+ * @typedef {{name: string, keywords: string[], keyframes: Keyframe[]}} Example
+ * @typedef {{id: string, name: string, when: string, keywords: string[], strong?: string[], weak?: string[],
+ *   examples: Example[]}} Pattern  `examples[0]` is shown when no example matches the text
  */
 
 const box = (x, y, w, h, label) => ({ type: 'box', x, y, w, h, label })
@@ -87,34 +90,76 @@ const waiting = (...names) => ({
   ...Object.fromEntries(names.map((name, i) => [`q${i}`, box(40 + i * 10, 54, 8, 8, name)])),
 })
 
+// Container with most water: bars standing on a floor, and the water held between bars l and r.
+const walls = [2, 7, 5, 1, 6, 3, 8, 4]
+const columns = Object.fromEntries(walls.map((v, i) => [`c${i}`, box(cellX(i, 8), 46 - v * 2.5, 4.4, v * 5, String(v))]))
+const water = (l, r) => {
+  const [x0, x1, h] = [cellX(l, 8), cellX(r, 8), Math.min(walls[l], walls[r]) * 5]
+  return {
+    ...columns,
+    water: { type: 'area', x: (x0 + x1) / 2, y: 46 - h / 2, w: x1 - x0, h },
+    L: pointer(l, 8, 'L', 48, 51),
+    R: pointer(r, 8, 'R', 48, 51),
+  }
+}
+
 /** @type {Pattern[]} */
 export const patterns = [
   {
     id: 'two-pointers',
     name: 'Two pointers',
     when: 'A sorted list, or two ends that close in on an answer.',
-    keywords: ['sorted', 'sorted array', 'pair', 'palindrome', 'in place', 'two pointers'],
-    keyframes: [
-      { caption: 'Start with a sorted row. We want two values that add up to 10.', items: sorted },
-      { caption: 'Put one marker on each end of the row.', items: ends(0, 7), highlight: ['L', 'R'] },
-      { caption: 'Add the two marked values: 1 and 13 make 14, which is too big.', items: ends(0, 7), highlight: ['c0', 'c7', 'L', 'R'] },
-      { caption: 'Too big, so move the right marker inward to a smaller value.', items: ends(0, 6), highlight: ['R', 'c6'] },
-      { caption: 'Still too big at 12, so move the right marker inward again.', items: ends(0, 5), highlight: ['R', 'c5'] },
-      { caption: '1 and 9 make 10. The markers have found the pair.', items: ends(0, 5), highlight: ['c0', 'c5'] },
+    keywords: ['sorted', 'sorted array', 'pair', 'palindrome', 'in place', 'two pointers', 'two lines', 'container'],
+    examples: [
+      {
+        name: 'Sorted pair sum',
+        keywords: ['sorted', 'sorted array', 'pair', 'add up', 'target'],
+        keyframes: [
+          { caption: 'Start with a sorted row. We want two values that add up to 10.', items: sorted },
+          { caption: 'Put one marker on each end of the row.', items: ends(0, 7), highlight: ['L', 'R'] },
+          { caption: 'Add the two marked values: 1 and 13 make 14, which is too big.', items: ends(0, 7), highlight: ['c0', 'c7', 'L', 'R'] },
+          { caption: 'Too big, so move the right marker inward to a smaller value.', items: ends(0, 6), highlight: ['R', 'c6'] },
+          { caption: 'Still too big at 12, so move the right marker inward again.', items: ends(0, 5), highlight: ['R', 'c5'] },
+          { caption: '1 and 9 make 10. The markers have found the pair.', items: ends(0, 5), highlight: ['c0', 'c5'] },
+        ],
+      },
+      {
+        name: 'Container with most water',
+        keywords: ['container', 'water', 'two lines', 'area', 'height'],
+        keyframes: [
+          { caption: 'Each bar is a wall. We want the two walls that hold the most water.', items: columns },
+          { caption: 'Start with the widest pair: 7 wide and 2 tall holds 14.', items: water(0, 7), highlight: ['L', 'R', 'c0', 'c7'] },
+          { caption: 'The left wall is shorter, so move it inward. Now 6 wide and 4 tall holds 24.', items: water(1, 7), highlight: ['L', 'c1'] },
+          { caption: 'The right wall is shorter now, so move it. 5 wide and 7 tall holds 35.', items: water(1, 6), highlight: ['R', 'c6'] },
+          { caption: 'Move the shorter left wall again. 4 wide and 5 tall holds only 20.', items: water(2, 6), highlight: ['L', 'c2'] },
+          {
+            caption: 'Keep moving the shorter wall until the markers meet. The best seen, 35, is the answer.',
+            // The markers have closed in; the water shown is still the best pair.
+            items: { ...water(1, 6), L: pointer(5, 8, 'L', 48, 51), R: pointer(6, 8, 'R', 48, 51) },
+            highlight: ['water', 'c1', 'c6'],
+          },
+        ],
+      },
     ],
   },
   {
     id: 'sliding-window',
     name: 'Sliding window',
     when: 'The best or shortest stretch of neighbouring items.',
-    keywords: ['substring', 'subarray', 'longest', 'window', 'consecutive', 'sliding window'],
-    keyframes: [
-      { caption: 'We want the longest stretch with no repeated letter.', items: letters },
-      { caption: 'Open a window at the first letter.', items: span(0, 0), highlight: ['c0'] },
-      { caption: 'Grow the window to the right while every letter in it is new.', items: span(0, 2), highlight: cells(0, 2) },
-      { caption: 'The next letter repeats, so the window would hold two of them.', items: span(0, 3), highlight: ['c0', 'c3'] },
-      { caption: 'Shrink from the left until the repeat drops out.', items: span(1, 3), highlight: ['left'] },
-      { caption: 'Keep growing, and remember the widest window seen: five letters.', items: span(3, 7), highlight: cells(3, 7) },
+    keywords: ['substring', 'subarray', 'subarray of size k', 'longest', 'window', 'consecutive', 'sliding window'],
+    examples: [
+      {
+        name: 'Longest stretch without a repeat',
+        keywords: ['substring', 'longest', 'repeat', 'repeating', 'distinct'],
+        keyframes: [
+          { caption: 'We want the longest stretch with no repeated letter.', items: letters },
+          { caption: 'Open a window at the first letter.', items: span(0, 0), highlight: ['c0'] },
+          { caption: 'Grow the window to the right while every letter in it is new.', items: span(0, 2), highlight: cells(0, 2) },
+          { caption: 'The next letter repeats, so the window would hold two of them.', items: span(0, 3), highlight: ['c0', 'c3'] },
+          { caption: 'Shrink from the left until the repeat drops out.', items: span(1, 3), highlight: ['left'] },
+          { caption: 'Keep growing, and remember the widest window seen: five letters.', items: span(3, 7), highlight: cells(3, 7) },
+        ],
+      },
     ],
   },
   {
@@ -122,14 +167,20 @@ export const patterns = [
     name: 'Hash map',
     when: 'Counting, spotting duplicates, or finding a partner value quickly.',
     keywords: ['frequency', 'duplicate', 'anagram', 'two sum', 'hash map', 'occurrences'],
-    keyframes: [
-      { caption: 'We want two numbers that add up to 9.', items: nums },
-      { caption: 'Keep an empty map of the numbers already seen.', items: map() },
-      { caption: 'At 8, look in the map for its partner, 1. It is not there.', items: map(0), highlight: ['c0', 'i'] },
-      { caption: 'Remember 8, move on, and remember 11 the same way.', items: map(1, '8', '11'), highlight: ['b0', 'b1'] },
-      { caption: '2 needs a 7. Not seen yet, so remember 2 as well.', items: map(2, '8', '11', '2'), highlight: ['c2', 'b2'] },
-      { caption: '15 finds no partner either, so it goes into the map.', items: map(3, '8', '11', '2', '15'), highlight: ['b3'] },
-      { caption: '7 needs a 2, and the map has it. That is the pair.', items: map(4, '8', '11', '2', '15'), highlight: ['c2', 'c4', 'b2'] },
+    examples: [
+      {
+        name: 'Two numbers that add up',
+        keywords: ['two sum', 'add up', 'target'],
+        keyframes: [
+          { caption: 'We want two numbers that add up to 9.', items: nums },
+          { caption: 'Keep an empty map of the numbers already seen.', items: map() },
+          { caption: 'At 8, look in the map for its partner, 1. It is not there.', items: map(0), highlight: ['c0', 'i'] },
+          { caption: 'Remember 8, move on, and remember 11 the same way.', items: map(1, '8', '11'), highlight: ['b0', 'b1'] },
+          { caption: '2 needs a 7. Not seen yet, so remember 2 as well.', items: map(2, '8', '11', '2'), highlight: ['c2', 'b2'] },
+          { caption: '15 finds no partner either, so it goes into the map.', items: map(3, '8', '11', '2', '15'), highlight: ['b3'] },
+          { caption: '7 needs a 2, and the map has it. That is the pair.', items: map(4, '8', '11', '2', '15'), highlight: ['c2', 'c4', 'b2'] },
+        ],
+      },
     ],
   },
   {
@@ -137,12 +188,18 @@ export const patterns = [
     name: 'Binary search',
     when: 'Sorted data, or an answer where one side is always too small.',
     keywords: ['sorted', 'sorted array', 'rotated', 'minimum largest', 'binary search', 'log n'],
-    keyframes: [
-      { caption: 'The row is sorted. We are looking for 23.', items: ranked },
-      { caption: 'Mark the lowest and highest places it could be.', items: search(0, 7), highlight: ['lo', 'hi'] },
-      { caption: 'Look at the middle value, 12. It is smaller than 23.', items: search(0, 7, 3), highlight: ['mid', 'c3'] },
-      { caption: 'So 23 cannot be in the left half. Drop it.', items: search(4, 7), highlight: ['lo', ...cells(4, 7)] },
-      { caption: 'The new middle is 23. Found it.', items: search(4, 7, 5), highlight: ['mid', 'c5'] },
+    examples: [
+      {
+        name: 'Find a value in a sorted row',
+        keywords: ['sorted', 'sorted array', 'search', 'target'],
+        keyframes: [
+          { caption: 'The row is sorted. We are looking for 23.', items: ranked },
+          { caption: 'Mark the lowest and highest places it could be.', items: search(0, 7), highlight: ['lo', 'hi'] },
+          { caption: 'Look at the middle value, 12. It is smaller than 23.', items: search(0, 7, 3), highlight: ['mid', 'c3'] },
+          { caption: 'So 23 cannot be in the left half. Drop it.', items: search(4, 7), highlight: ['lo', ...cells(4, 7)] },
+          { caption: 'The new middle is 23. Found it.', items: search(4, 7, 5), highlight: ['mid', 'c5'] },
+        ],
+      },
     ],
   },
   {
@@ -150,13 +207,19 @@ export const patterns = [
     name: 'Stack',
     when: 'The most recent unfinished item is the one to deal with next.',
     keywords: ['next greater', 'parentheses', 'bracket', 'undo', 'stack'],
-    keyframes: [
-      { caption: 'For each number, we want the next bigger number to its right.', items: stacked(undefined, []) },
-      { caption: 'Put 4 on the stack. It is waiting for something bigger.', items: stacked(0, [4]), highlight: ['s0', 'c0'] },
-      { caption: '2 and 1 are not bigger, so they wait on top.', items: stacked(2, [4, 2, 1]), highlight: ['s1', 's2'] },
-      { caption: '5 is bigger than the top, so 1 gets its answer and leaves.', items: stacked(3, [4, 2], [' ', ' ', 5]), highlight: ['a2', 'c3'] },
-      { caption: 'Keep removing while 5 is bigger: 2 and 4 get answers too.', items: stacked(3, [], [5, 5, 5]), highlight: ['a0', 'a1', 'a2'] },
-      { caption: 'Now 5 waits on the stack, and the same rule carries on.', items: stacked(3, [5], [5, 5, 5]), highlight: ['s0', 'c3'] },
+    examples: [
+      {
+        name: 'Next greater number',
+        keywords: ['next greater', 'warmer', 'bigger'],
+        keyframes: [
+          { caption: 'For each number, we want the next bigger number to its right.', items: stacked(undefined, []) },
+          { caption: 'Put 4 on the stack. It is waiting for something bigger.', items: stacked(0, [4]), highlight: ['s0', 'c0'] },
+          { caption: '2 and 1 are not bigger, so they wait on top.', items: stacked(2, [4, 2, 1]), highlight: ['s1', 's2'] },
+          { caption: '5 is bigger than the top, so 1 gets its answer and leaves.', items: stacked(3, [4, 2], [' ', ' ', 5]), highlight: ['a2', 'c3'] },
+          { caption: 'Keep removing while 5 is bigger: 2 and 4 get answers too.', items: stacked(3, [], [5, 5, 5]), highlight: ['a0', 'a1', 'a2'] },
+          { caption: 'Now 5 waits on the stack, and the same rule carries on.', items: stacked(3, [5], [5, 5, 5]), highlight: ['s0', 'c3'] },
+        ],
+      },
     ],
   },
   {
@@ -164,25 +227,41 @@ export const patterns = [
     name: 'Prefix sum',
     when: 'Many questions about the total of a stretch.',
     keywords: ['prefix sum', 'range sum', 'subarray sum', 'subarray sum equals', 'running sum', 'cumulative'],
-    keyframes: [
-      { caption: 'We will be asked for the total of different stretches.', items: values },
-      { caption: 'Walk along once, keeping a running total.', items: sums(1), highlight: ['c0', 'p0'] },
-      { caption: 'Each total is the one before it plus the new value.', items: sums(3), highlight: ['p1', 'c2', 'p2'] },
-      { caption: 'Finish the row. Each total covers everything up to that place.', items: sums(6), highlight: ['p5'] },
-      { caption: 'A stretch is the total at its end minus the total before it: 5 minus 2 is 3.', items: sums(6), highlight: ['c2', 'c3', 'c4', 'p1', 'p4'] },
+    examples: [
+      {
+        name: 'Totals of a stretch',
+        keywords: ['range sum', 'subarray sum', 'running sum', 'prefix sum'],
+        keyframes: [
+          { caption: 'We will be asked for the total of different stretches.', items: values },
+          { caption: 'Walk along once, keeping a running total.', items: sums(1), highlight: ['c0', 'p0'] },
+          { caption: 'Each total is the one before it plus the new value.', items: sums(3), highlight: ['p1', 'c2', 'p2'] },
+          { caption: 'Finish the row. Each total covers everything up to that place.', items: sums(6), highlight: ['p5'] },
+          { caption: 'A stretch is the total at its end minus the total before it: 5 minus 2 is 3.', items: sums(6), highlight: ['c2', 'c3', 'c4', 'p1', 'p4'] },
+        ],
+      },
     ],
   },
   {
     id: 'dp',
     name: 'DP',
     when: 'A big answer is built from smaller answers that repeat.',
-    keywords: ['ways', 'minimum cost', 'maximum', 'can reach', 'climbing', 'dynamic programming'],
-    keyframes: [
-      { caption: 'Count the ways to climb 6 stairs, taking 1 or 2 at a time.', items: table() },
-      { caption: 'The smallest cases are known: one way to stand still, one way up 1.', items: table(1, 1), highlight: ['c0', 'c1'] },
-      { caption: 'To reach stair 2, come from stair 1 or stair 0. Add their ways.', items: { ...table(1, 1, 2), ...uses(2) }, highlight: ['c2', 'one', 'two'] },
-      { caption: 'Every later stair uses the two before it.', items: { ...table(1, 1, 2, 3, 5), ...uses(4) }, highlight: ['c4', 'one', 'two'] },
-      { caption: 'The last cell is the answer: 13 ways.', items: table(1, 1, 2, 3, 5, 8, 13), highlight: ['c6'] },
+    keywords: ['ways to', 'climb', 'minimum cost', 'can reach', 'dynamic programming'],
+    // Outweighs a general word such as "longest".
+    strong: ['subsequence'],
+    // Too common to count alone: they only break a tie.
+    weak: ['maximum', 'minimum'],
+    examples: [
+      {
+        name: 'Climbing stairs',
+        keywords: ['climb', 'stairs', 'steps'],
+        keyframes: [
+          { caption: 'Count the ways to climb 6 stairs, taking 1 or 2 at a time.', items: table() },
+          { caption: 'The smallest cases are known: one way to stand still, one way up 1.', items: table(1, 1), highlight: ['c0', 'c1'] },
+          { caption: 'To reach stair 2, come from stair 1 or stair 0. Add their ways.', items: { ...table(1, 1, 2), ...uses(2) }, highlight: ['c2', 'one', 'two'] },
+          { caption: 'Every later stair uses the two before it.', items: { ...table(1, 1, 2, 3, 5), ...uses(4) }, highlight: ['c4', 'one', 'two'] },
+          { caption: 'The last cell is the answer: 13 ways.', items: table(1, 1, 2, 3, 5, 8, 13), highlight: ['c6'] },
+        ],
+      },
     ],
   },
   {
@@ -190,13 +269,19 @@ export const patterns = [
     name: 'BFS / DFS',
     when: 'Exploring a grid, tree or graph. Breadth first finds the fewest steps.',
     keywords: ['grid', 'island', 'shortest path', 'tree', 'connected', 'graph', 'neighbor'],
-    keyframes: [
-      { caption: 'Places are dots, and links show where you can go from each.', items: graph },
-      { caption: 'Start at A and put it in the waiting line.', items: waiting('A'), highlight: ['A', 'q0'] },
-      { caption: 'Visit A, then add its unseen neighbours, B and C.', items: waiting('B', 'C'), highlight: ['AB', 'AC', 'B', 'C'] },
-      { caption: 'Breadth first takes the oldest: B adds D, then C adds E.', items: waiting('D', 'E'), highlight: ['BD', 'CE', 'D', 'E'] },
-      { caption: 'F is reached in three steps, the fewest possible.', items: waiting('F'), highlight: ['AB', 'BD', 'DF', 'F'] },
-      { caption: 'Depth first instead follows one path as far as it goes, then backs up.', items: graph, highlight: ['AB', 'BD', 'DF', 'EF', 'CE'] },
+    examples: [
+      {
+        name: 'Shortest route in a graph',
+        keywords: ['shortest path', 'graph', 'neighbor'],
+        keyframes: [
+          { caption: 'Places are dots, and links show where you can go from each.', items: graph },
+          { caption: 'Start at A and put it in the waiting line.', items: waiting('A'), highlight: ['A', 'q0'] },
+          { caption: 'Visit A, then add its unseen neighbours, B and C.', items: waiting('B', 'C'), highlight: ['AB', 'AC', 'B', 'C'] },
+          { caption: 'Breadth first takes the oldest: B adds D, then C adds E.', items: waiting('D', 'E'), highlight: ['BD', 'CE', 'D', 'E'] },
+          { caption: 'F is reached in three steps, the fewest possible.', items: waiting('F'), highlight: ['AB', 'BD', 'DF', 'F'] },
+          { caption: 'Depth first instead follows one path as far as it goes, then backs up.', items: graph, highlight: ['AB', 'BD', 'DF', 'EF', 'CE'] },
+        ],
+      },
     ],
   },
 ]
