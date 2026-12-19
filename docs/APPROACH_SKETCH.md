@@ -6,7 +6,7 @@ Before any build: SPEC.md "Later" (Code editor, AI tutor) and, for the classifie
 
 ## Look and limits (as on the Landing page)
 - **Particles only.** Every cell, pointer, node and curve is a particle cloud on its outline and fill. A keyframe is a particle distribution; `uMorph` moves each particle from its place in one target to its place in the next.
-- **Reuse, not a second renderer:** the Landing page's particle generator (`particles()` in `morphTargets.js`) and its WebGL2 point renderer (today inside `ShaderBackground.jsx`).
+- **Reuse, not a second renderer:** the Landing page's particle generator (`particles()` in `morphTargets.js`) and its WebGL2 point renderer (`particleRenderer.js`).
 - **Edges:** hard-edged dots at device resolution (up to 2x). No glow, blur or additive blending.
 - **Cap per canvas:** 7000 particles, 2800 below 640px (with no stagger or curved paths).
 - **Pause:** no frames while the canvas is off screen or the tab is hidden. A pause button stops the idle drift.
