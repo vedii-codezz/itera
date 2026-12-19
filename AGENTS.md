@@ -12,7 +12,7 @@ Read before working: `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md
 | `npm run dev` | Dev server |
 | `npm test` | Vitest |
 | `npm run lint` | oxlint |
-| `npm run e2e` | Playwright (not yet: added in M4) |
+| `npm run e2e` | Playwright, Chromium, on a production build |
 | `npm run build` | Production build |
 
 ## Conventions
