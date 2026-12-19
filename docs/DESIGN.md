@@ -131,7 +131,7 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 - Without WebGL the field is not shown: the headline, pitch, buttons and names are the fallback.
 
 ### Shader layer
-One fixed canvas behind the whole page.
+One fixed layer behind the whole page: a slow ShaderGradient water plane in `bg` and `surface`, with the particle canvas over it. The gradient is loaded separately; with reduced motion or paused it is still; without hardware WebGL it is absent (plain `bg`).
 
 | Section | Shape the shader forms |
 |---|---|

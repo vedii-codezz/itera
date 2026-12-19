@@ -58,7 +58,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 - `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground`, `BarParticles`, `SketchCanvas` and `SplashWord` all use it.
 - `BarParticles` sits behind the SVG of `Bars`, one canvas per view or lane. `barsParticles.js` (pure) takes positions from `barsLayout.js`, gives every bar a fixed share of particles, and compares two snapshots to find where a value came from. The engine and playback are unchanged.
 - Bar canvases draw only while particles travel, and not while off screen or the tab is hidden.
-- `ShaderBackground` draws on one fixed canvas.
+- `ShaderBackground` draws on one fixed canvas, transparent so that `GradientBackground` (ShaderGradient, loaded lazily) shows through.
 - Pointer push and ripple are uniforms of the same vertex shader, so nothing extra is uploaded or worked out per particle on the CPU.
 - `handoff.js` holds the Splash particles for a moment; `ShaderBackground` draws its first frame in a layout effect, so no blank frame appears between the two pages.
 - The hero is `HeroSort`: `usePlayback` over Bubble Sort runs. It draws nothing; it puts the values, compared indices and hovered name in `data-` attributes on the field, and `ShaderBackground` watches them and draws with `heroField.js` (pure).
@@ -115,7 +115,7 @@ itera/
       buildRun.js      drains a generator into the run cache
       raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js, useShortcuts.js
-    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js, heroField.js, handoff.js), HeroSort, BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), SplashWord (+ splashParticles.js), InputStudio
+    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, GradientBackground, ShaderBackground (+ morphTargets.js, heroField.js, handoff.js), HeroSort, BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), SplashWord (+ splashParticles.js), InputStudio
     views/             Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary (list and detail), NotFound
     data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js, algorithmSketches.js, filterAlgorithms.js
     styles/            index.css (palette and theme tokens)

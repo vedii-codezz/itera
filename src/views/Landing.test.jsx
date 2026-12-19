@@ -6,6 +6,10 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 
 // Stands in for the WebGL canvas: it reports success or failure like the real one.
+vi.mock('../components/GradientBackground.jsx', () => ({
+  default: ({ animate }) => <div data-testid="gradient" data-animate={String(animate)} />,
+}))
+
 let shaderWorks
 vi.mock('../components/ShaderBackground.jsx', async () => {
   const { useEffect } = await import('react')
@@ -82,6 +86,14 @@ test('teases graphs and trees without linking to them', async () => {
   }
 })
 
+const gradient = () => container.querySelector('[data-testid="gradient"]')
+
+test('the gradient sits behind the page, and is still with reduced motion', async () => {
+  await renderLanding({ reducedMotion: true })
+  await act(() => vi.dynamicImportSettled())
+  expect(gradient().dataset.animate).toBe('false')
+})
+
 test('with reduced motion, draws still shapes with no pause button', async () => {
   await renderLanding({ reducedMotion: true })
   expect(shader().dataset.animate).toBe('false')
@@ -92,6 +104,7 @@ test('a shader that fails leaves the plain page and bordered links', async () =>
   shaderWorks = false
   await renderLanding({ reducedMotion: false })
   expect(shader()).toBeNull()
+  expect(gradient()).toBeNull()
   expect(container.querySelector('.bg-bg[aria-hidden]')).not.toBeNull()
   expect(pauseButton()).toBeNull()
   expect(container.querySelector('[data-morph="bars"] [data-block]').className).toContain('border')

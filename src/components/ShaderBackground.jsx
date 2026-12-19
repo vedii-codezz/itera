@@ -38,6 +38,7 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
   useLayoutEffect(() => {
     const canvas = canvasRef.current
     const renderer = createParticleRenderer(canvas, {
+      transparent: true, // the gradient shows through
       onLost: () => {
         stop()
         onError()
@@ -232,5 +233,5 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
     }
   }, [onReady, onError])
 
-  return <canvas ref={canvasRef} className="absolute inset-0 size-full" />
+  return <canvas ref={canvasRef} className="absolute inset-0 z-10 size-full" />
 }

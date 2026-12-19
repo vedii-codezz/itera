@@ -59,6 +59,19 @@ export function hasWebGL() {
   }
 }
 
+/** False when WebGL would run in software: too slow for a full-screen animation. */
+export function hasFastWebGL() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
+    if (!gl) return false
+    // A browser can pass that check and still draw in software, so ask for the renderer's name too.
+    const info = gl.getExtension?.('WEBGL_debug_renderer_info')
+    return !/swiftshader|llvmpipe|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '')
+  } catch {
+    return false
+  }
+}
+
 /** A palette colour from the CSS variables, as three numbers from 0 to 1. */
 export function cssColor(name) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`)
@@ -88,8 +101,8 @@ export function watchVisibility(canvas, onChange) {
 }
 
 /** @returns {null | object} null without WebGL2, or if the shader does not link. */
-export function createParticleRenderer(canvas, { onLost }) {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' })
+export function createParticleRenderer(canvas, { onLost, transparent = false }) {
+  const gl = canvas.getContext('webgl2', { alpha: transparent, antialias: false, powerPreference: 'low-power' })
   if (!gl) return null
   const program = gl.createProgram()
   for (const [type, source] of [
@@ -104,7 +117,8 @@ export function createParticleRenderer(canvas, { onLost }) {
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
   gl.useProgram(program)
-  gl.clearColor(...cssColor('bg'), 1)
+  if (transparent) gl.clearColor(0, 0, 0, 0)
+  else gl.clearColor(...cssColor('bg'), 1)
   const at = (name) => gl.getUniformLocation(program, name)
   gl.uniform3f(at('uTint'), ...cssColor('accent'))
 
