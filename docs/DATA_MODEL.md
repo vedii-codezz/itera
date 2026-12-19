@@ -9,7 +9,7 @@ Preset --fills--> input --+
                           |                 snapshots <--indexes-- PlaybackState
 AlgorithmEntry -----------+
 
-RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, 1 PlaybackState
+RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, played by 1 PlaybackState
 ```
 
 ## AlgorithmEntry (static, in the registry)
@@ -106,7 +106,7 @@ Behavior (assumed, please confirm):
 |---|---|---|
 | `input` | number[] | Same for all lanes |
 | `lanes` | `{ algorithmId, run: Snapshot[] }[]` | 2-4, sorting only |
-| `playback` | PlaybackState | `index` is the shared tick |
+| `timeline` | Snapshot[] | The longest run. One `PlaybackState` over it is the shared clock; its `index` is the tick |
 
 ## Preset (static)
 | Field | Type | Notes |
@@ -143,8 +143,8 @@ The 8 presets (fixed values, so runs are repeatable):
  *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */
 /** @typedef {{snapshots: readonly Snapshot[], truncated: boolean}} RunResult */
 /** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4, done: boolean}} PlaybackState */
-/** @typedef {{input: number[], lanes: {algorithmId: string, run: Snapshot[]}[],
- *             playback: PlaybackState}} RaceSession */
+/** @typedef {{input: number[], lanes: {algorithmId: string, run: readonly Snapshot[]}[],
+ *             timeline: readonly Snapshot[]}} RaceSession */
 /** @typedef {{id: string, name: string, values: number[], target: number}} Preset */
 ```
 

@@ -90,6 +90,7 @@ itera/
       types.js         JSDoc shapes
       registry.js
       buildRun.js      drains a generator into the run cache
+      raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js
     components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), HeroBackground, ShaderBackground, ThemeToggle, InputStudio
     views/             Landing, Visualizer, RaceMode, AlgorithmLibrary

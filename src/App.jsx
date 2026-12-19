@@ -5,6 +5,7 @@ import InputStudio from './components/InputStudio.jsx'
 import { presets } from './data/presets.js'
 import { algorithms } from './engine/registry.js'
 import Landing from './views/Landing.jsx'
+import RaceMode from './views/RaceMode.jsx'
 import Visualizer from './views/Visualizer.jsx'
 
 export default function App() {
@@ -38,8 +39,8 @@ export default function App() {
           element={<Visualizer {...{ algorithmId, setAlgorithmId, input, setInput }} />}
         />
         <Route path="/input" element={studio} />
-        {/* Placeholders until Race Mode and the Algorithm Library (M3) exist. */}
-        <Route path="/race" element={<p className="p-6">Race Mode: coming soon.</p>} />
+        <Route path="/race" element={<RaceMode input={input} setInput={setInput} />} />
+        {/* Placeholder until the Algorithm Library (M3) exists. */}
         <Route path="/library" element={<p className="p-6">Algorithm Library: coming soon.</p>} />
       </Route>
     </Routes>

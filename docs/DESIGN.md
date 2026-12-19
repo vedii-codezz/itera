@@ -243,6 +243,10 @@ The wireframe shows the `/input` screen. The same content is also a panel on `/v
 ```
 
 ### Race Mode
+- Sorting algorithms only, 2-4 lanes; a note says why Binary Search and Kadane are missing.
+- "Edit input" opens the Input Studio panel; the input is the same one the Visualizer uses.
+- One set of Playback Controls. A lane shows its counts, then "Finished in n steps".
+- When all lanes finish, the fewest steps get a `text` border, a trophy and "Fewest steps" (every lane on a tie).
 ```
 +------------------------------------------------------------------+
 | ITERA    Visualizer  Input Studio [Race Mode] Library      (o/*) |
