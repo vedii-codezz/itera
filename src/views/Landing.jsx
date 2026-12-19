@@ -5,7 +5,7 @@ import HeroSort from '../components/HeroSort.jsx'
 import MetallicButton from '../components/MetallicButton.jsx'
 import { heldParticles } from '../components/handoff.js'
 import { hasWebGL } from '../components/particleRenderer.js'
-import { featured as algorithms } from '../engine/registry.js'
+import { algorithms as all, featured as algorithms } from '../engine/registry.js'
 
 const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const button = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6'
@@ -16,12 +16,12 @@ const section = 'flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-6 px
 // The sorts stand as bars: the heights (wide screens) and widths (phones) of their blocks.
 const BARS = ['w-3/5 md:h-44', 'w-5/6 md:h-72', 'w-2/3 md:h-56', 'w-full md:h-80']
 
-// One section after the sorts for each shape the shader forms. The last two are not built yet.
+// One section after the sorts for each shape the shader forms. One without an `id` is not built yet.
 const STAGES = [
   { morph: 'search', title: 'Searching', id: 'binary-search' },
   { morph: 'sum', title: 'Array', id: 'kadane' },
   { morph: 'graph', title: 'Graphs' },
-  { morph: 'tree', title: 'Trees' },
+  { morph: 'tree', title: 'Trees', id: 'tree-traversals' },
 ]
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
@@ -96,7 +96,9 @@ export default function Landing() {
       </section>
 
       {STAGES.map(({ morph, title, id }) => {
-        const entry = algorithms.find((a) => a.id === id)
+        const entry = all.find((a) => a.id === id)
+        // The first six open the Visualizer; later ones their Library page.
+        const href = algorithms.includes(entry) ? '/visualizer' : `/library/${id}`
         return (
           <section key={morph} data-morph={morph} aria-labelledby={`${morph}-title`} className={`${section} items-center text-center`}>
             <div className={`${panel} max-w-xl`}>
@@ -107,7 +109,7 @@ export default function Landing() {
             </div>
             {/* The shader draws in the empty `data-block` space; for an algorithm, the shape is its link. */}
             {entry ? (
-              <Link to="/visualizer" className={`flex w-full max-w-3xl flex-col items-center gap-3 rounded-lg p-1 ${ring} ${edge}`}>
+              <Link to={href} className={`flex w-full max-w-3xl flex-col items-center gap-3 rounded-lg p-1 ${ring} ${edge}`}>
                 <span data-block aria-hidden="true" className={stage} />
                 <span className="rounded-md bg-surface px-3 py-2 underline underline-offset-4">{entry.name}</span>
               </Link>

@@ -20,6 +20,7 @@ test('lists the algorithms in SPEC order, the first six on the Landing page', ()
     'stack', 'queue', 'singly-linked-list',
     'hash-chaining', 'two-sum',
     'fibonacci', 'knapsack-01', 'lcs',
+    'tree-traversals', 'bst-insert',
   ])
   expect(featured.map((a) => a.id)).toEqual(['bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane'])
 })

@@ -91,10 +91,10 @@ Each task fits one sitting. Do milestones in order.
 - [x] Batch b: Stack, Queue and Linked list, with the structure view and its inputs
 - [x] Batch c: Hash table with chaining, and Two Sum
 - [x] Batch d: Fibonacci, 0/1 Knapsack and LCS
+- [x] Batch e: tree traversals and BST insert
 
 ## Later (not MVP)
 - [ ] Graphs
-- [ ] Trees
 - [ ] AI tutor
 - [ ] Quizzes
 - [ ] Code editor

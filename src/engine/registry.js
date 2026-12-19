@@ -13,6 +13,8 @@ import { hashTable, hashTablePseudocode, twoSum, twoSumPseudocode } from './algo
 
 import { fibonacci, fibonacciPseudocode, knapsack, knapsackPseudocode, lcs, lcsPseudocode } from './algorithms/dp.js'
 
+import { bstInsert, bstInsertPseudocode, traversalPseudocode, treeTraversals } from './algorithms/trees.js'
+
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
   {
@@ -291,6 +293,38 @@ export const algorithms = [
     requiresSorted: false,
     input: 'lcs',
     run: lcs,
+  },
+  {
+    id: 'tree-traversals',
+    name: 'Tree traversals',
+    category: 'tree',
+    summary: 'Visits every node in preorder, inorder, postorder and level order.',
+    about: 'The values are first built into a binary search tree. Then the four orders run one after another: preorder visits a node before its subtrees, inorder between them, postorder after them, and level order goes row by row with a queue. On a search tree, inorder comes out sorted.',
+    useWhen: 'Preorder copies a tree, inorder lists a search tree in order, postorder frees it and level order finds the nearest nodes first.',
+    avoidWhen: 'You only need one value: a search tree can go straight to it.',
+    complexity: { best: 'O(n)', average: 'O(n)', worst: 'O(n)', space: 'O(height)' },
+    pseudocode: traversalPseudocode,
+    metrics: ['visits'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'tree-values',
+    run: treeTraversals,
+  },
+  {
+    id: 'bst-insert',
+    name: 'BST insert',
+    category: 'tree',
+    summary: 'Adds values to a binary search tree by walking left or right from the root.',
+    about: 'Smaller values go left and larger ones right. Each new value is compared from the root downwards until it reaches an empty place, where it is attached. A repeated value is found and not added.',
+    useWhen: 'You need a sorted collection that keeps changing.',
+    avoidWhen: 'Values arrive already sorted: the tree becomes a chain and each insert takes O(n).',
+    complexity: { best: 'O(1)', average: 'O(log n)', worst: 'O(n)', space: 'O(n)' },
+    pseudocode: bstInsertPseudocode,
+    metrics: ['comparisons', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'tree-values',
+    run: bstInsert,
   },
 ]
 

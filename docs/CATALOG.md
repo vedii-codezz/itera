@@ -235,10 +235,11 @@ operation named in the idea. An entry that belongs to two categories is listed o
 
 | Name | Status | Level | Idea | Time | Space | Prerequisites | Practice |
 |---|---|---|---|---|---|---|---|
-| Traversals (pre, in, post, level order) | planned | beginner | Visit every node in a set order. | O(n) / O(n) / O(n) | O(height) | binary-tree | Binary Tree Inorder Traversal; Binary Tree Level Order Traversal |
+| Traversals (pre, in, post, level order) | visualized | beginner | Visit every node in a set order. | O(n) / O(n) / O(n) | O(height) | binary-tree | Binary Tree Inorder Traversal; Binary Tree Level Order Traversal |
 | Height and diameter | planned | beginner | Heights of the two subtrees give both. | O(n) / O(n) / O(n) | O(height) | tree-traversals | Maximum Depth of Binary Tree; Diameter of Binary Tree |
 | Lowest common ancestor | planned | intermediate | The deepest node with both targets below it. | O(n) / O(n) / O(n) | O(height) | tree-traversals | Lowest Common Ancestor of a Binary Tree; Lowest Common Ancestor of a BST |
-| BST insert, delete and validate | planned | intermediate | Follow one path to change it; validate with bounds. | O(log n) / O(log n) / O(n) | O(height) | bst | Insert into a Binary Search Tree; Delete Node in a BST; Validate Binary Search Tree |
+| BST insert | visualized | intermediate | Walk down from the root and attach at the empty place. | O(1) / O(log n) / O(n) | O(n) | bst | Insert into a Binary Search Tree; Convert Sorted Array to Binary Search Tree |
+| BST delete and validate | planned | intermediate | Removal relinks one path; validate with bounds. | O(log n) / O(log n) / O(n) | O(height) | bst | Delete Node in a BST; Validate Binary Search Tree |
 | Balance checks and AVL rotations | planned | advanced | Rotate where child heights differ by more than one. | O(1) / O(log n) / O(log n) | O(1) | avl-tree | Balanced Binary Tree; Convert Sorted List to Binary Search Tree |
 | Serialize and deserialize | planned | advanced | Write the tree with gaps marked, then read it back. | O(n) / O(n) / O(n) | O(n) | tree-traversals | Serialize and Deserialize Binary Tree; Serialize and Deserialize BST |
 | Path sum | planned | beginner | Carry a running total down each branch. | O(n) / O(n) / O(n) | O(height) | tree-traversals | Path Sum; Path Sum II; Path Sum III |
