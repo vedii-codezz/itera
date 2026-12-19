@@ -14,7 +14,7 @@ One dark theme. Colors are defined once, in `src/styles/index.css`; the particle
 | Name | Hex | Use |
 |---|---|---|
 | `ink` | `#0B0B0B` | Page background, text panels |
-| `coal` | `#1A1A1A` | Not used yet |
+| `coal` | `#1A1A1A` | Card hover in the Algorithm Library |
 | `charcoal` | `#333333` | Active code line, chart range band, decorative lines |
 | `ash` | `#6B6B6B` | Used values in a buffer. Never text |
 | `fog` | `#D9D9D9` | Text |
