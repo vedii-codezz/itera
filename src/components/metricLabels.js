@@ -1,1 +1,1 @@
-export const LABELS = { comparisons: 'Comparisons', writes: 'Writes', currentSum: 'Current sum', bestSum: 'Best sum', operations: 'Operations', visits: 'Visits', collisions: 'Collisions' }
+export const LABELS = { comparisons: 'Comparisons', writes: 'Writes', currentSum: 'Current sum', bestSum: 'Best sum', operations: 'Operations', visits: 'Visits', collisions: 'Collisions', additions: 'Additions', cells: 'Cells filled' }

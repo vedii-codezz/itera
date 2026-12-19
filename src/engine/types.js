@@ -9,11 +9,12 @@
 /** A snapshot of anything but an array: `kind` says what `data` holds, and highlights mark item ids.
  *  `stack` and `queue`: {nodes: {id, value}[], size}. `list`: {nodes: {id, value, next}[], head, size}.
  *  `hash`: {buckets: {id, value}[][], size, row?: {id, value}[]}.
- *  @typedef {{kind: 'stack'|'queue'|'list'|'hash', data: object,
+ *  `table`: {rows: string[], cols: string[], cells: (number|null)[][]}.
+ *  @typedef {{kind: 'stack'|'queue'|'list'|'hash'|'table', data: object,
  *             highlights: readonly {role: string, ids: string[], label?: string}[], line: number,
  *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean}} StructureSnapshot */
 /** `input` names a kind in data/structureInputs.js; without it the algorithm takes an array. */
-/** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array'|'structure', input?: string, summary: string,
+/** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array'|'structure'|'dp', input?: string, summary: string,
  *             about: string, useWhen: string, avoidWhen: string, stable?: boolean, inPlace?: boolean,
  *             complexity: {best: string, average: string, worst: string, space: string},
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,

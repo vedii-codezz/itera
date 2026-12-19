@@ -119,7 +119,31 @@ function hash({ buckets, size, row }, width, { roles }) {
   return { items, notes, height: top + 40 + Math.max(size, 1) * 30 }
 }
 
-const KINDS = { stack, queue, list, hash }
+// A table of cells with a name on every row and column. A single row without a name wraps.
+function table({ rows, cols, cells }, width, { roles }) {
+  const flat = rows.length === 1
+  const left = flat ? 0 : 30
+  const perRow = flat ? Math.min(cols.length, Math.floor((width - 2 * PAD) / 34)) : cols.length
+  const w = Math.min((width - 2 * PAD - left) / perRow, 44)
+  const h = flat ? 30 : 26
+  const bandHeight = flat ? h + 26 : h
+  const items = {}
+  const notes = []
+  cells.forEach((row, r) => {
+    if (!flat) notes.push({ x: PAD + left / 2, y: 40 + r * h + 4, text: rows[r] || '-' })
+    row.forEach((value, c) => {
+      const x = PAD + left + w / 2 + (c % perRow) * w
+      const y = 40 + r * h + Math.floor(c / perRow) * bandHeight
+      const id = `c${r}-${c}`
+      items[id] = { type: 'box', x, y, w: w - 3, h: h - 4, label: value === null ? '' : String(value), role: roles[id], dim: true }
+      if (r === 0) notes.push({ x, y: y - h / 2 - 3, text: cols[c] || '-' })
+    })
+  })
+  const bands = Math.ceil(cols.length / perRow)
+  return { items, notes, height: 40 + rows.length * h + (bands - 1) * bandHeight }
+}
+
+const KINDS = { stack, queue, list, hash, table }
 
 /**
  * @param {{kind: string, data: object, highlights: readonly {role: string, ids: string[], label?: string}[]}} snapshot

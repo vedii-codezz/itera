@@ -15,9 +15,9 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, played by 1 PlaybackSt
 ## AlgorithmEntry (static, in the registry)
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane`, `selection`, `heap-sort`, `counting-sort`, `stack`, `queue`, `singly-linked-list`, `hash-chaining`, `two-sum` |
+| `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane`, `selection`, `heap-sort`, `counting-sort`, `stack`, `queue`, `singly-linked-list`, `hash-chaining`, `two-sum`, `fibonacci`, `knapsack-01`, `lcs` |
 | `name` | string | Display name |
-| `category` | `'sorting' \| 'searching' \| 'array' \| 'structure'` | Race Mode accepts `sorting` only |
+| `category` | `'sorting' \| 'searching' \| 'array' \| 'structure' \| 'dp'` | Race Mode accepts `sorting` only |
 | `input` | string, optional | A kind in `data/structureInputs.js`. Absent means a plain array; present, `run` takes the parsed value of that kind |
 | `summary` | string | One-line idea, for the Algorithm Library |
 | `about` | string | Plain-language explanation, for the detail page |
@@ -53,8 +53,9 @@ Same `line`, `explanation`, `metrics` and `done` as a Snapshot; `kind` and `data
 | `stack`, `queue` | `{ nodes: {id, value}[], size }` (`size`: the most it ever holds) |
 | `list` | `{ nodes: {id, value, next}[], head, size }` |
 | `hash` | `{ buckets: {id, value}[][], size, row? }` (`row`: the array of Two Sum) |
+| `table` | `{ rows, cols, cells }`: names, and numbers or null. Cell ids are `c{row}-{col}` |
 
-Roles: `compare`, `swap`, `sorted`, `pivot`, `found`, plus `visit`, `enqueue`, `push`, `pop`, `collision`.
+Roles: `compare`, `swap`, `sorted`, `pivot`, `found`, plus `visit`, `enqueue`, `push`, `pop`, `collision`, `fill`, `path`.
 
 ## Snapshot (immutable, one per step)
 | Field | Type | Notes |

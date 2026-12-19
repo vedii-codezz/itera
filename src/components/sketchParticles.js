@@ -73,7 +73,7 @@ export function sketchFrame(previous, next, { slots, scale, bg, line, muted, acc
   const sample = (keyframe, id, count, seed, hidden) => {
     const strong = keyframe.highlight?.includes(id)
     const item = keyframe.items[id]
-    const rest = item.type === 'area' ? line : muted
+    const rest = item.type === 'area' || item.dim ? line : muted
     const color = hidden ? bg : strong ? accent : rest
     const shapes = toShapes(item, strong, scale).map((shape) => [...shape, ...color])
     return particles(shapes, count, false, seed)

@@ -118,7 +118,7 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 
 ## Structure view (anything but an array)
 - The same layout as the Visualizer, with the structure in place of the bars: boxes for a stack or queue, joined nodes for a list, as particle clouds in muted, accent when marked.
-- A marked item also has a heavier outline. Every value sits on a patch of page colour, and lines are always drawn, so arrowheads are never lost in the particles.
+- A marked item also has a heavier outline, dashed when it is only being compared. Table cells are dim until marked. Every value sits on a patch of page colour, and lines are always drawn, so arrowheads are never lost in the particles.
 - One step travels; a seek or restart appears at once, as does everything at 4x. Without WebGL2 or with reduced motion it is a still drawing.
 - Its Input Studio is a text field with presets and a message naming the bad entry.
 

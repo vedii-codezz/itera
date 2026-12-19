@@ -23,6 +23,7 @@ const VISUALIZED = [
   'selection', 'heap-sort', 'counting-sort',
   'stack', 'queue', 'singly-linked-list',
   'hash-chaining', 'two-sum',
+  'fibonacci', 'knapsack-01', 'lcs',
 ]
 /** Covered by an Approach Sketch pattern (data/patterns.js). */
 const SKETCH = [
@@ -224,11 +225,11 @@ export const catalog = [
   ]),
   ...group(DP, null, [
     ['memoization-tabulation', 'Memoization and tabulation', 'Cache answers top down, or fill a table bottom up.', 'O(states)', 'O(states)', 'b', '', 'Fibonacci Number;Min Cost Climbing Stairs'],
-    ['fibonacci', 'Fibonacci', 'Each term adds the two before it.', 'O(n)', 'O(1)', 'b', 'memoization-tabulation', 'Fibonacci Number;N-th Tribonacci Number'],
+    ['fibonacci', 'Fibonacci', 'Each term adds the two before it.', 'O(n)', 'O(n)', 'b', 'memoization-tabulation', 'Fibonacci Number;N-th Tribonacci Number'],
     ['climbing-stairs', 'Climbing stairs', 'Ways to a step are the ways to the two below.', 'O(n)', 'O(1)', 'b', 'fibonacci', 'Climbing Stairs;Min Cost Climbing Stairs'],
     ['house-robber', 'House robber', 'At each house, skip it or take it plus the best two back.', 'O(n)', 'O(1)', 'i', 'climbing-stairs', 'House Robber;House Robber II;Delete and Earn'],
     ['grid-paths', '2D grid paths', 'A cell is built from the cell above and the one to the left.', 'O(rows × cols)', 'O(cols)', 'i', 'climbing-stairs matrix', 'Unique Paths;Minimum Path Sum;Unique Paths II'],
-    ['knapsack-01', '0/1 knapsack', 'Each item is taken or left, for every capacity W.', 'O(nW)', 'O(W)', 'i', 'house-robber', 'Partition Equal Subset Sum;Target Sum;Ones and Zeroes'],
+    ['knapsack-01', '0/1 knapsack', 'Each item is taken or left, for every capacity W.', 'O(nW)', 'O(nW)', 'i', 'house-robber', 'Partition Equal Subset Sum;Target Sum;Ones and Zeroes'],
     ['knapsack-unbounded', 'Unbounded knapsack', 'Items may repeat, so capacities are filled upward.', 'O(nW)', 'O(W)', 'i', 'knapsack-01', 'Coin Change II;Combination Sum IV'],
     ['subset-sum', 'Subset sum', 'Which totals can be made from the items; S is the target.', 'O(nS)', 'O(S)', 'i', 'knapsack-01', 'Partition Equal Subset Sum;Last Stone Weight II'],
     ['lcs', 'Longest common subsequence', 'A table over both strings, matching or skipping.', 'O(nm)', 'O(nm)', 'i', 'grid-paths', 'Longest Common Subsequence;Uncrossed Lines'],
