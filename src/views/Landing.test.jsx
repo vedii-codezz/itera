@@ -55,9 +55,9 @@ async function renderLanding({ reducedMotion }) {
 const shader = () => container.querySelector('[data-testid="shader"]')
 const pauseButton = () => container.querySelector('button[aria-label*="background animation"]')
 
-test('the algorithm row shows all six', async () => {
+test('the sections link to all six algorithms', async () => {
   await renderLanding({ reducedMotion: true })
-  const names = [...container.querySelectorAll('ul[aria-label$="lgorithms"] li')].map((li) => li.textContent)
+  const names = [...container.querySelectorAll('section a[href="/visualizer"]')].map((a) => a.textContent).slice(1)
   expect(names).toEqual(['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Binary Search', 'Kadane'])
 })
 
@@ -69,6 +69,15 @@ test('the landing route renders its heading, both buttons and the shader', async
   expect(links).toContainEqual(['Browse algorithms', '/library'])
   expect(shader()).not.toBeNull()
   expect(pauseButton()).not.toBeNull()
+})
+
+test('teases graphs and trees without linking to them', async () => {
+  await renderLanding({ reducedMotion: true })
+  for (const kind of ['graph', 'tree']) {
+    const teaser = container.querySelector(`[data-morph="${kind}"]`)
+    expect(teaser.textContent).toContain('Coming soon.')
+    expect(teaser.querySelector('a')).toBeNull()
+  }
 })
 
 test('with reduced motion, draws still shapes with no pause button', async () => {

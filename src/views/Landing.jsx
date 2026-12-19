@@ -13,6 +13,14 @@ const section = 'flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-6 px
 // The sorts stand as bars: the heights (wide screens) and widths (phones) of their blocks.
 const BARS = ['w-3/5 md:h-44', 'w-5/6 md:h-72', 'w-2/3 md:h-56', 'w-full md:h-80']
 
+// One section after the sorts for each shape the shader forms. The last two are not built yet.
+const STAGES = [
+  { morph: 'search', title: 'Searching', id: 'binary-search' },
+  { morph: 'sum', title: 'Array', id: 'kadane' },
+  { morph: 'graph', title: 'Graphs' },
+  { morph: 'tree', title: 'Trees' },
+]
+
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 
 function subscribeToMotion(onChange) {
@@ -84,17 +92,26 @@ export default function Landing() {
         </ul>
       </section>
 
-      <ul aria-label="Other algorithms" className="flex flex-col items-center gap-3 px-6 py-12">
-        {algorithms
-          .filter((a) => a.category !== 'sorting')
-          .map(({ id, name }) => (
-            <li key={id}>
+      {STAGES.map(({ morph, title, id }) => {
+        const entry = algorithms.find((a) => a.id === id)
+        return (
+          <section key={morph} data-morph={morph} aria-labelledby={`${morph}-title`} className={`${section} items-center text-center`}>
+            <div className={`${panel} max-w-xl`}>
+              <h2 id={`${morph}-title`} className="text-3xl font-semibold">
+                {title}
+              </h2>
+              <p className="mt-2">{entry?.summary ?? 'Coming soon.'}</p>
+            </div>
+            {/* Empty space where the shader draws this section's shape. */}
+            <div data-block aria-hidden="true" className={`h-56 w-full max-w-3xl md:h-72 ${shader === 'failed' ? 'hidden' : ''}`} />
+            {entry && (
               <Link to="/visualizer" className={`${button} ${ring} border border-milky/40 bg-black/70`}>
-                {name}
+                {entry.name}
               </Link>
-            </li>
-          ))}
-      </ul>
+            )}
+          </section>
+        )
+      })}
 
       <footer className="flex flex-col gap-2 bg-black px-6 py-4 pr-20 text-sm text-silver sm:flex-row sm:justify-between">
         <a href="https://github.com/vedii-codezz/itera" className={ring}>

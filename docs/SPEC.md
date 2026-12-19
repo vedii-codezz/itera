@@ -3,7 +3,7 @@
 ## MVP
 | Feature | Includes |
 |---|---|
-| Landing page | Hero with a shader gradient background, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", a short row of the six algorithms, footer |
+| Landing page | Shader background that morphs on scroll, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", links to the six algorithms, "Coming soon" teasers for graphs and trees, footer |
 | Algorithms | Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane |
 | Visualizer | SVG bars with highlights and a one-line explanation per step |
 | Playback Controls | Play/pause, step back, step forward, restart, speed 0.25x-4x |
@@ -29,7 +29,7 @@
 - Running user-written code (the code editor is "later")
 - Non-integer input, or more than 48 values
 - Racing Binary Search or Kadane
-- Mentioning "later" features (graphs, trees, AI tutor and the rest) on the Landing page
+- Mentioning "later" features on the Landing page, except the graph and tree teasers
 
 ## User stories
 | ID | As a | I want to | So that | Done when |

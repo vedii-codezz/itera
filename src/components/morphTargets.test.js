@@ -22,3 +22,10 @@ test('bars condense every shape onto the given blocks', () => {
   expect([...shapes.slice(8, 13)]).toEqual([60, 30, 360, 30, 20]) // to the right
   expect([...shapes.slice(16, 21)]).toEqual([...shapes.slice(0, 5)])
 })
+
+test.each(['field', 'search', 'sum', 'graph', 'tree'])('%s fills every shape with real numbers', (kind) => {
+  const stage = { left: 20, top: 100, width: 320, height: 224 }
+  const { shapes } = target(kind, { vw: 360, vh: 740, rects: [stage] })
+  expect(shapes).toHaveLength(SHAPES * 8)
+  expect(shapes.every(Number.isFinite)).toBe(true)
+})

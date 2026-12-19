@@ -5,7 +5,7 @@
 - Color carries algorithm state, not decoration.
 - Flat surfaces, thin borders, little or no shadow.
 - Motion explains change (swap, move). It never delays a step.
-- Exception: the Landing page hero has a decorative, moving shader gradient. The color and motion rules above apply to all other screens.
+- Exception: the Landing page has a decorative, moving shader behind it. The color and motion rules above apply to all other screens.
 
 ## Palette
 | Name | Hex |
@@ -123,14 +123,24 @@ TODO: brand fonts not specified. Assumed until decided:
 - Buttons: "Open visualizer" (Mint fill, Black text), "Browse algorithms" (Milky outline and text).
 - Heading size 40-56px on desktop, 32-40px on mobile; pitch 16-20px (assumed until fonts are chosen).
 
-### Shader gradient
+### Shader layer
+One fixed canvas behind the whole page, below the top bar. The page under the bar is dark in both themes.
+
+| Section | Shape the shader forms |
+|---|---|
+| Hero | The gradient: large soft Mint and Flashlight blobs on Black |
+| Sorting | Four bars behind the four sort links |
+| Searching | Sorted cells with a window on one half |
+| Array | Running-sum curve; the best stretch is Flashlight |
+| Graphs, Trees | Nodes and edges, marked "Coming soon" |
+
 | Item | Direction |
 |---|---|
-| Colors | Black base, Mint and Flashlight accents |
-| Look | `waterPlane`, slow (`uSpeed` about 0.2). TODO: tune |
-| Scrim | Black at 70% or more over the whole hero, above the gradient, below the text |
-| Fallback | Static CSS gradient of the same three colors, with the same scrim |
-| Themes | Hero keeps this dark treatment in light and dark; the rest of the page follows the theme |
+| Morph | Follows scroll: the soft gradient condenses into crisp shapes, then re-forms into the next |
+| Brightness | Fills are at most 30% of the palette; edges and glow are brighter |
+| Text | Sits on a Black 70% panel, so a bright edge can pass behind it |
+| Phones (below 640px) | 0.6 resolution; no flow and no stagger |
+| Fallback without WebGL | Static CSS gradient with a Black 70% scrim; the sort links get a border |
 
 ### Contrast
 Shader lighting can produce pixels brighter than the palette, so the worst case is a white pixel under a 70% Black scrim:
@@ -144,61 +154,33 @@ Shader lighting can produce pixels brighter than the palette, so the worst case 
 The `focus` token is overridden to Milky inside the hero.
 
 ### Reduced motion
-- With `prefers-reduced-motion: reduce`, show the static CSS gradient and do not download the shader.
-- Otherwise the hero has a visible pause/play button, because the motion runs longer than 5 seconds.
+- With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
+- Otherwise a fixed pause/play button stops the time-based motion. Scrolling still morphs.
 - The canvas is decorative: `aria-hidden`, and it takes no pointer or touch input.
 
 ### Page content
-- Algorithm row: the six algorithm names from the registry. Assumed: each opens the Visualizer with that algorithm.
+- Hero, then one section per algorithm group, then two "Coming soon" teasers, then the footer.
+- All six algorithm names from the registry are links. Assumed: each opens the Visualizer with that algorithm.
 - Footer: GitHub link. Author and license: TODO.
 - The Landing page has the same top bar as every screen.
 
 ## Wireframes
 
-### Landing page (desktop)
+### Landing page
 ```
-+------------------------------------------------------------------+
-| ITERA    Visualizer  Input Studio  Race Mode  Library      (o/*) |
-+------------------------------------------------------------------+
-|::::::::::::::::: shader gradient + Black scrim ::::::::::::::::::|
-|                                                                  |
-|                              Itera                               |
-|       Watch algorithms run step by step, synced with code.       |
-|                                                                  |
-|            [ Open visualizer ]   [ Browse algorithms ]           |
-|                                                            [||]  |
-+------------------------------------------------------------------+
-| [Bubble Sort] [Insertion Sort] [Merge Sort]                      |
-| [Quick Sort]  [Binary Search]  [Kadane]                          |
-+------------------------------------------------------------------+
-| GitHub                                     Author / license TODO |
-+------------------------------------------------------------------+
-```
-
-### Landing page (mobile, 360px)
-```
-+--------------------------+
-| ITERA        [=]   (o/*) |
-+--------------------------+
-|::::: gradient + scrim :::|
-|          Itera           |
-|  Watch algorithms run    |
-|  step by step, synced    |
-|  with code.              |
-| [   Open visualizer    ] |
-| [  Browse algorithms   ] |
-|                     [||] |
-+--------------------------+
-| [Bubble Sort]            |
-| [Insertion Sort]         |
-| [Merge Sort]             |
-| [Quick Sort]             |
-| [Binary Search]          |
-| [Kadane]                 |
-+--------------------------+
-| GitHub                   |
-| Author / license TODO    |
-+--------------------------+
++--------------------------------------------+
+| ITERA   Visualizer ...               (o/*) |
++--------------------------------------------+
+|        Itera / pitch / two buttons         |  soft gradient
++--------------------------------------------+
+|                 Sorting                    |
+|   [Bubble] [Insertion] [Merge] [Quick]     |  bars (rows on phones)
++--------------------------------------------+
+|      Searching, Array: text, shape, link   |
+|      Graphs, Trees: text, shape            |
++--------------------------------------------+
+| GitHub                                [||] |
++--------------------------------------------+
 ```
 
 ### Visualizer
