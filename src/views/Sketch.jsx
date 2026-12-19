@@ -114,7 +114,7 @@ export default function Sketch() {
               <RotateCcw size={18} aria-hidden="true" />
               Restart
             </button>
-            <span className="font-mono text-sm tabular-nums">
+            <span className="font-mono text-[14px] tabular-nums">
               Step {index + 1} / {length}
             </span>
           </div>
@@ -133,7 +133,7 @@ export default function Sketch() {
                   aria-current={i === index ? 'step' : undefined}
                   className={`flex min-h-10 w-full gap-2 rounded-lg border border-transparent p-2 text-left aria-[current=step]:border-text aria-[current=step]:font-semibold ${ring}`}
                 >
-                  <span className="font-mono">{i + 1}.</span>
+                  <span className="font-mono text-[14px] leading-[1.8]">{i + 1}.</span>
                   {caption}
                 </button>
               </li>

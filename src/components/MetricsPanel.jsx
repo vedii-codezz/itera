@@ -7,7 +7,7 @@ function Row({ label, value, strong }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-text-muted">{label}</dt>
-      <dd className={`text-right font-mono tabular-nums ${strong ? 'text-base font-bold' : ''}`}>{value}</dd>
+      <dd className={`text-right font-mono tabular-nums ${strong ? 'text-[16px] font-bold' : 'text-[14px]'}`}>{value}</dd>
     </div>
   )
 }

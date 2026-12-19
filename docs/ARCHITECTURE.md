@@ -85,6 +85,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 | ShaderGradient (`@shadergradient/react`) | Unused since the Landing page has its own shader; can be removed |
 | `three`, `@react-three/fiber`, `three-stdlib`, `camera-controls` | Only needed by ShaderGradient; can be removed with it |
 | Oswald (`@fontsource-variable/oswald`, OFL-1.1) | Self-hosted wordmark font |
+| Harmattan (`@fontsource/harmattan`) | Self-hosted body font |
 | SVG | Crisp, inspectable, accessible drawing at this data size |
 | Lucide (`lucide-react`) | Consistent icon set |
 | Vitest | Unit tests that share the Vite config |

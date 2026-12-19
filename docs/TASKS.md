@@ -70,6 +70,9 @@ Each task fits one sitting. Do milestones in order.
 - [x] Self-hosted Oswald for the wordmark
 - [x] Tests for sampling and forces; browser check and fps at 360px and 1280px
 
+## Body font
+- [x] Harmattan for body text, self-hosted and preloaded; sizes checked at 360px and 1280px
+
 ## Later (not MVP)
 - [ ] Graphs
 - [ ] Trees

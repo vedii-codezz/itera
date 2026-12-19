@@ -73,13 +73,13 @@ Each role has a color **and** a non-color cue.
 | Fallback | Solid SVG bars with `text` outlines: reduced motion, no WebGL2, or a lost context. Heights ease over 120 ms, instant with reduced motion |
 
 ## Typography
-TODO: brand fonts not specified. Assumed until decided:
+Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700, `font-display: swap`, regular preloaded), set by `--font-body` with `system-ui, sans-serif` as fallback. It draws small, so the body is 18px with a line height of 1.6. TODO: heading font.
 | Use | Font | Size |
 |---|---|---|
 | Wordmark (Splash page, top bar) | Oswald, self-hosted (`--font-display`) | Splash: fitted to the screen |
-| UI text | system sans stack | 14-16px |
+| UI text | Harmattan | 17-18px (`text-xs` 15px) |
 | Headings | system sans, semibold | 20-32px |
-| Pseudocode, values, metrics | system monospace, tabular numbers | 13-15px |
+| Pseudocode, values, metrics | system monospace, tabular numbers | 11-16px |
 
 ## Layout
 - Top bar: logo, Visualizer, Input Studio, Race Mode, Approach Sketch, Library.

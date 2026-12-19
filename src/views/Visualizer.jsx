@@ -88,7 +88,7 @@ export default function Visualizer({ algorithmId, setAlgorithmId, input, setInpu
           <div className="min-w-0 min-[900px]:row-span-2">
             <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} />
             {/* Announced when stepping, not on every tick of playback. */}
-            <p aria-live={playback.isPlaying ? 'off' : 'polite'} className="mt-2 min-h-12 font-mono text-sm">
+            <p aria-live={playback.isPlaying ? 'off' : 'polite'} className="mt-2 min-h-12 font-mono text-[14px]">
               {snapshot.explanation}
             </p>
           </div>

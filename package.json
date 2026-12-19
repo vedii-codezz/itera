@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/oswald": "^5.3.1",
+    "@fontsource/harmattan": "^5.3.1",
     "@react-three/fiber": "^9.8.2",
     "@shadergradient/react": "^2.4.20",
     "camera-controls": "^3.1.2",
