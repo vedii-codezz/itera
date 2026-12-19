@@ -21,7 +21,21 @@ test.each([
   ['fog', 'panel'],
   ['snow', 'panel'],
   ['fog', 'ink'],
-  ['snow', 'wine'], // the main button
-])('Landing text %s on %s is at least 4.5:1', (text, background) => {
+  ['snow', 'wine'], // the main buttons
+  ['sand', 'ink'], // muted text
+  ['fog', 'charcoal'], // the active pseudocode line
+  ['sand', 'charcoal'], // its line number
+  ['ink', 'fog'], // the chosen speed
+])('text %s on %s is at least 4.5:1', (text, background) => {
   expect(ratio(rgb(text), background === 'panel' ? panel : rgb(background))).toBeGreaterThanOrEqual(4.5)
+})
+
+// Particles, bar outlines and control borders are not text: 3:1.
+test.each(['ash', 'sage', 'sand', 'fog', 'snow'])('%s on ink is at least 3:1', (name) => {
+  expect(ratio(rgb(name), rgb('ink'))).toBeGreaterThanOrEqual(3)
+})
+
+test('ash, sage and wine are never used as a text colour', () => {
+  const sources = import.meta.glob('../**/*.jsx', { query: '?raw', import: 'default', eager: true })
+  for (const source of Object.values(sources)) expect(source).not.toMatch(/\btext-(ash|sage|wine)\b/)
 })

@@ -51,7 +51,7 @@ export default function Landing() {
   const stage = shader === 'failed' ? 'hidden' : 'block h-56 w-full max-w-3xl md:h-72'
 
   return (
-    <div data-landing className="flex flex-1 flex-col text-fog">
+    <div className="flex flex-1 flex-col text-fog">
       <LandingBackground {...{ reducedMotion, shader, onReady, onError }} />
 
       <section data-morph="field" className={`${section} items-center text-center`}>

@@ -4,14 +4,14 @@ import { layoutBars } from './barsLayout.js'
 
 // Written out in full so Tailwind can find the class names.
 const FILL = {
-  default: 'fill-silver',
-  swap: 'fill-red',
-  write: 'fill-red',
-  compare: 'fill-flashlight',
-  pivot: 'fill-flashlight',
-  pointer: 'fill-flashlight',
-  sorted: 'fill-mint',
-  found: 'fill-mint',
+  default: 'fill-sage',
+  swap: 'fill-wine',
+  write: 'fill-wine',
+  compare: 'fill-snow',
+  pivot: 'fill-fog',
+  pointer: 'fill-fog',
+  sorted: 'fill-sand',
+  found: 'fill-sand',
 }
 
 // Shapes drawn in a 10x10 box. Each role keeps its own shape, so color is never the only cue.
@@ -84,7 +84,7 @@ export default function Bars({ snapshot, hasAux = false }) {
               y={view.plotTop}
               width={s.width}
               height={under - view.plotTop}
-              className="fill-silver/20"
+              className="fill-charcoal"
             />
           ))}
 
@@ -135,7 +135,7 @@ export default function Bars({ snapshot, hasAux = false }) {
                 const row = under + 24 + ['low', 'mid', 'high'].indexOf(name) * 15
                 return (
                   <g key={name} data-cue={`pointer-${name}`}>
-                    <rect x={bar.x} y={row - 4} width={bar.width} height={3} className="fill-flashlight stroke-text" />
+                    <rect x={bar.x} y={row - 4} width={bar.width} height={3} className="fill-fog stroke-text" />
                     <text x={clamp(centre)} y={row + 8} textAnchor="middle" className={LABEL}>
                       {name}
                     </text>
@@ -155,7 +155,7 @@ export default function Bars({ snapshot, hasAux = false }) {
               <path d={bracket} strokeWidth={s.role === 'best' ? 4 : 1.5} className="fill-none stroke-text" />
               {s.role === 'best' && (
                 <>
-                  <path d={bracket} strokeWidth={2} className="fill-none stroke-mint" />
+                  <path d={bracket} strokeWidth={2} className="fill-none stroke-sand" />
                   <text x={clamp(s.x + s.width / 2)} y={y + 14} textAnchor="middle" className={LABEL}>
                     best
                   </text>
@@ -203,7 +203,7 @@ export default function Bars({ snapshot, hasAux = false }) {
                     y={bar.y}
                     width={bar.width}
                     height={bar.height}
-                    className={`${moving ? 'fill-flashlight' : 'fill-silver'} stroke-text`}
+                    className={`${moving ? 'fill-snow' : 'fill-sage'} stroke-text`}
                   />
                   {moving && <Marker role="compare" x={bar.x + bar.width / 2} y={bar.y - 12} />}
                   {view.showValues && (

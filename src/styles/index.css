@@ -1,16 +1,6 @@
 @import "tailwindcss";
 
-/* Brand palette of every screen except the Landing page (docs/DESIGN.md). */
-@theme static {
-  --color-black: #0b0b0e;
-  --color-mint: #9fd5c8;
-  --color-red: #a01f2d;
-  --color-milky: #f1ede6;
-  --color-flashlight: #b76cde;
-  --color-silver: #c8cdd2;
-}
-
-/* The new palette: the Landing page today, the rest of the app later. The shader reads these too. */
+/* The palette (docs/DESIGN.md). One dark theme. The particle renderer reads these variables too. */
 @theme static {
   --color-ink: #0b0b0b;
   --color-coal: #1a1a1a;
@@ -53,20 +43,23 @@
   --focus: var(--color-flashlight);
 }
 
-/* The Landing page is dark in both themes, top bar included. No other route matches. */
-body:has([data-landing]) {
+/* Roles. Text is only ever fog, snow or sand; ash, sage and wine are not text colours. */
+@theme inline {
+  --color-bg: var(--color-ink);
+  --color-text: var(--color-fog);
+  --color-text-muted: var(--color-sand);
+  --color-border: var(--color-sage);
+  --color-focus: var(--color-snow);
+}
+
+:root {
   color-scheme: dark;
-  --bg: var(--color-ink);
-  --text: var(--color-fog);
-  --text-muted: var(--color-fog);
-  --border: var(--color-charcoal);
-  --focus: var(--color-snow);
 }
 
 @layer base {
   body {
-    background: var(--bg);
-    color: var(--text);
+    background: var(--color-ink);
+    color: var(--color-fog);
   }
 }
 
