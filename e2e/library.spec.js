@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { catalog, STATUSES } from '../src/data/catalog.js'
 
 const cards = (page) => page.getByRole('main').getByRole('listitem').filter({ has: page.getByRole('heading') })
 
@@ -10,7 +11,7 @@ test('search and the status filter narrow the cards', async ({ page }) => {
   await page.getByRole('searchbox', { name: 'Search' }).fill('pivot')
   await showing(page, 1)
   await page.getByRole('searchbox', { name: 'Search' }).fill('')
-  for (const [chip, count] of [['Visualized', 6], ['Sketch', 20], ['Planned', 169], ['All', 195]]) {
+  for (const [chip, count] of [...STATUSES.map((s) => [s[0].toUpperCase() + s.slice(1), catalog.filter((e) => e.status === s).length]), ['All', catalog.length]]) {
     await page.getByRole('group', { name: 'Filter by status' }).getByText(chip, { exact: true }).click()
     await expect(page.getByRole('radio', { name: chip, exact: true })).toBeChecked()
     await showing(page, count)

@@ -4,6 +4,9 @@ import { mergeSort, mergeSortPseudocode } from './algorithms/mergeSort.js'
 import { quickSort, quickSortPseudocode } from './algorithms/quickSort.js'
 import { binarySearch, binarySearchPseudocode } from './algorithms/binarySearch.js'
 import { kadane, kadanePseudocode } from './algorithms/kadane.js'
+import { selectionSort, selectionSortPseudocode } from './algorithms/selectionSort.js'
+import { heapSort, heapSortPseudocode } from './algorithms/heapSort.js'
+import { countingSort, countingSortPseudocode } from './algorithms/countingSort.js'
 
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
@@ -105,4 +108,58 @@ export const algorithms = [
     requiresSorted: false,
     run: kadane,
   },
+  {
+    id: 'selection',
+    name: 'Selection Sort',
+    category: 'sorting',
+    summary: 'Picks the smallest remaining value and swaps it into the next place.',
+    about: 'It scans the unsorted part for the smallest value and swaps it to the front of that part, so the sorted part grows by one each pass.',
+    useWhen: 'Writing is expensive and the data is small: it makes at most one swap per pass.',
+    avoidWhen: 'The data is large, or nearly sorted: it always makes every comparison. Equal values may change order.',
+    stable: false,
+    inPlace: true,
+    complexity: { best: 'O(n^2)', average: 'O(n^2)', worst: 'O(n^2)', space: 'O(1)' },
+    pseudocode: selectionSortPseudocode,
+    metrics: ['comparisons', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    run: selectionSort,
+  },
+  {
+    id: 'heap-sort',
+    name: 'Heap Sort',
+    category: 'sorting',
+    summary: 'Builds a max heap, then moves the largest value to the end again and again.',
+    about: 'It first arranges the array as a heap, where each parent is at least as large as its children. Then it swaps the top with the last value of the heap, shrinks the heap and repairs it.',
+    useWhen: 'You need O(n log n) in the worst case without extra memory.',
+    avoidWhen: 'Equal values must keep their order, or speed in practice matters most: quick sort is usually faster.',
+    stable: false,
+    inPlace: true,
+    complexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n log n)', space: 'O(1)' },
+    pseudocode: heapSortPseudocode,
+    metrics: ['comparisons', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    run: heapSort,
+  },
+  {
+    id: 'counting-sort',
+    name: 'Counting Sort',
+    category: 'sorting',
+    summary: 'Counts how often each value occurs, then writes the values out in order.',
+    about: 'It reads the array once and counts each value, then walks from the lowest value to the highest and writes each one as many times as it was counted. It never compares two values to order them.',
+    useWhen: 'The values are whole numbers in a small range k.',
+    avoidWhen: 'The range is much wider than the number of values: the work grows with the range.',
+    stable: true,
+    inPlace: false,
+    complexity: { best: 'O(n + k)', average: 'O(n + k)', worst: 'O(n + k)', space: 'O(n + k)' },
+    pseudocode: countingSortPseudocode,
+    metrics: ['comparisons', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    run: countingSort,
+  },
 ]
+
+/** The six of version 1, which the Landing page shows. */
+export const featured = algorithms.slice(0, 6)

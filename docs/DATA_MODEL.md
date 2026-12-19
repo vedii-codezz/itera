@@ -15,7 +15,7 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, played by 1 PlaybackSt
 ## AlgorithmEntry (static, in the registry)
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane` |
+| `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane`, `selection`, `heap-sort`, `counting-sort` |
 | `name` | string | Display name |
 | `category` | `'sorting' \| 'searching' \| 'array'` | Race Mode accepts `sorting` only |
 | `summary` | string | One-line idea, for the Algorithm Library |

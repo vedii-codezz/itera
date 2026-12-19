@@ -86,6 +86,9 @@ Each task fits one sitting. Do milestones in order.
 ## DSA catalog
 - [x] Catalog data and CATALOG.md, Library category tree, status filter, badges and detail pages, with tests
 
+## More visualizers
+- [x] Batch a: Selection, Heap and Counting sort
+
 ## Later (not MVP)
 - [ ] Graphs
 - [ ] Trees

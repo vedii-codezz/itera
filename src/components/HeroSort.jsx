@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { buildRun } from '../engine/buildRun.js'
-import { algorithms } from '../engine/registry.js'
+import { featured as algorithms } from '../engine/registry.js'
 import { usePlayback } from '../playback/usePlayback.js'
 import { watchVisibility } from './particleRenderer.js'
 

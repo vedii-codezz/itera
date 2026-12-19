@@ -9,7 +9,7 @@ const lane = (page, name) => page.getByRole('region', { name })
 test.beforeEach(({ page }) => page.goto('/race'))
 
 test('takes two to four sorts, and no other algorithm', async ({ page }) => {
-  await expect(page.getByRole('checkbox')).toHaveCount(4)
+  await expect(page.getByRole('checkbox')).toHaveCount(7)
   await expect(box(page, 'Binary Search')).toHaveCount(0)
   await expect(box(page, 'Kadane')).toHaveCount(0)
   await box(page, 'Insertion Sort').check()

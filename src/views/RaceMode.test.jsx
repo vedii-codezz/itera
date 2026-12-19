@@ -27,8 +27,8 @@ const lanes = () => [...container.querySelectorAll('section')]
 const box = (name) => [...container.querySelectorAll('label')].find((l) => l.textContent === name).firstChild
 
 test('offers only the sorts, keeps two lanes, and names each one', () => {
-  expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(4)
-  expect(container.textContent).toContain('Binary Search and Kadane are not offered')
+  expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(7)
+  expect(container.textContent).toContain('Only the sorting algorithms are offered')
   expect(lanes().map((l) => document.getElementById(l.getAttribute('aria-labelledby')).textContent)).toEqual([
     'Bubble Sort',
     'Merge Sort',

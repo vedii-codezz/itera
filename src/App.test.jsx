@@ -46,7 +46,7 @@ test.each([
   ['/home', 'Watch algorithms run', []],
   ['/visualizer', 'Edit input', ['Visualizer']],
   ['/input', 'Values (integers', ['Input Studio']],
-  ['/race', 'Binary Search and Kadane are not offered', ['Race Mode']],
+  ['/race', 'Only the sorting algorithms are offered', ['Race Mode']],
   ['/sketch', 'Pattern', ['Approach Sketch']],
   ['/library', 'Algorithm Library', ['Library']],
   ['/library/bubble', 'When not to use it', ['Library']],

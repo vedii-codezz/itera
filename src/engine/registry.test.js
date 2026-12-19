@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
+import { algorithmSketches } from '../data/algorithmSketches.js'
 import { buildRun } from './buildRun.js'
-import { algorithms } from './registry.js'
+import { algorithms, featured } from './registry.js'
 
 // The only algorithms documented to set Snapshot.aux (docs/DATA_MODEL.md).
 const usesAux = ['insertion', 'merge']
@@ -11,8 +12,15 @@ test('states both Quick Sort space bounds', () => {
   expect(algorithms.find((a) => a.id === 'quick').complexity.space).toBe('O(log n) average, O(n) worst case')
 })
 
-test('lists the six algorithms in SPEC order', () => {
-  expect(algorithms.map((a) => a.id)).toEqual(['bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane'])
+test('lists the algorithms in SPEC order, the first six on the Landing page', () => {
+  expect(algorithms.map((a) => a.id)).toEqual([
+    'bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane', 'selection', 'heap-sort', 'counting-sort',
+  ])
+  expect(featured.map((a) => a.id)).toEqual(['bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane'])
+})
+
+test('every algorithm has a Library sketch', () => {
+  for (const { id } of algorithms) expect(algorithmSketches[id], id).toBeDefined()
 })
 
 describe.each(algorithms)('registry entry $id', (entry) => {

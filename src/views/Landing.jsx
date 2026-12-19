@@ -5,7 +5,7 @@ import HeroSort from '../components/HeroSort.jsx'
 import MetallicButton from '../components/MetallicButton.jsx'
 import { heldParticles } from '../components/handoff.js'
 import { hasWebGL } from '../components/particleRenderer.js'
-import { algorithms } from '../engine/registry.js'
+import { featured as algorithms } from '../engine/registry.js'
 
 const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const button = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6'

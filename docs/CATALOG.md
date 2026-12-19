@@ -102,12 +102,12 @@ operation named in the idea. An entry that belongs to two categories is listed o
 | Name | Status | Level | Idea | Time | Space | Prerequisites | Practice |
 |---|---|---|---|---|---|---|---|
 | Bubble Sort | visualized | beginner | Swaps neighbours that are out of order until a pass makes no swap. (stable, in place) | O(n) / O(n^2) / O(n^2) | O(1) |  | Sort an Array; Sort Colors |
-| Selection Sort | planned | beginner | Picks the smallest remaining value and swaps it into place. (not stable, in place) | O(n^2) / O(n^2) / O(n^2) | O(1) |  | Sort an Array; Height Checker |
+| Selection Sort | visualized | beginner | Picks the smallest remaining value and swaps it into place. (not stable, in place) | O(n^2) / O(n^2) / O(n^2) | O(1) |  | Sort an Array; Height Checker |
 | Insertion Sort | visualized | beginner | Shifts larger values right to drop each value into the sorted part. (stable, in place) | O(n) / O(n^2) / O(n^2) | O(1) |  | Insertion Sort List; Sort an Array |
 | Merge Sort | visualized | intermediate | Sorts each half, then merges them. (stable, not in place) | O(n log n) / O(n log n) / O(n log n) | O(n) |  | Sort List; Merge Sorted Array; Reverse Pairs |
 | Quick Sort | visualized | intermediate | Puts a pivot in place, then sorts each side. (not stable, in place) | O(n log n) / O(n log n) / O(n^2) | O(log n) |  | Sort an Array; Sort Colors |
-| Heap Sort | planned | intermediate | Builds a max heap, then moves the largest to the end again and again. (not stable, in place) | O(n log n) / O(n log n) / O(n log n) | O(1) | heap | Sort an Array; Kth Largest Element in an Array |
-| Counting Sort | planned | intermediate | Counts each value in a small range, then writes them out in order. (stable, not in place) | O(n + k) / O(n + k) / O(n + k) | O(n + k) | static-array | Sort Colors; Height Checker; Relative Sort Array |
+| Heap Sort | visualized | intermediate | Builds a max heap, then moves the largest to the end again and again. (not stable, in place) | O(n log n) / O(n log n) / O(n log n) | O(1) | heap | Sort an Array; Kth Largest Element in an Array |
+| Counting Sort | visualized | intermediate | Counts each value in a small range, then writes them out in order. (stable, not in place) | O(n + k) / O(n + k) / O(n + k) | O(n + k) | static-array | Sort Colors; Height Checker; Relative Sort Array |
 | Radix Sort | planned | intermediate | Sorts by one digit at a time with a stable pass. (stable, not in place) | O(d(n + b)) / O(d(n + b)) / O(d(n + b)) | O(n + b) | counting-sort | Maximum Gap; Sort an Array |
 | Bucket Sort | planned | intermediate | Spreads values into ranges, sorts each and joins them. (stable, not in place) | O(n + k) / O(n + k) / O(n^2) | O(n + k) | insertion | Top K Frequent Elements; Maximum Gap |
 | Shell Sort | planned | intermediate | Insertion sort over shrinking gaps, so values travel far early; times depend on the gaps. (not stable, in place) | O(n log n) / O(n^1.5) / O(n^2) | O(1) | insertion | Sort an Array; Sort an Array by Parity |
