@@ -48,6 +48,7 @@ export default function Landing() {
   const onReady = useCallback(() => setShader('ready'), [])
   const onError = useCallback(() => setShader('failed'), [])
   const edge = shader === 'ready' ? '' : 'border border-milky/40'
+  const stage = shader === 'failed' ? 'hidden' : 'block h-56 w-full max-w-3xl md:h-72'
 
   return (
     <div className="flex flex-1 flex-col text-milky">
@@ -102,12 +103,14 @@ export default function Landing() {
               </h2>
               <p className="mt-2">{entry?.summary ?? 'Coming soon.'}</p>
             </div>
-            {/* Empty space where the shader draws this section's shape. */}
-            <div data-block aria-hidden="true" className={`h-56 w-full max-w-3xl md:h-72 ${shader === 'failed' ? 'hidden' : ''}`} />
-            {entry && (
-              <Link to="/visualizer" className={`${button} ${ring} border border-milky/40 bg-black/70`}>
-                {entry.name}
+            {/* The shader draws in the empty `data-block` space; for an algorithm, the shape is its link. */}
+            {entry ? (
+              <Link to="/visualizer" className={`flex w-full max-w-3xl flex-col items-center gap-3 rounded-lg p-1 ${ring} ${edge}`}>
+                <span data-block aria-hidden="true" className={stage} />
+                <span className="rounded-md bg-black/70 px-3 py-2 underline underline-offset-4">{entry.name}</span>
               </Link>
+            ) : (
+              <div data-block aria-hidden="true" className={stage} />
             )}
           </section>
         )
