@@ -151,7 +151,7 @@ One fixed canvas behind the whole page.
 | Phones (below 640px) | Fewer particles; no stagger or curved paths |
 | Fallback without WebGL | Plain `bg`; the sort links get a border |
 
-Text over the particles sits on opaque `surface` panels, so the ratios above apply.
+The hero's text sits on `bg` beside or above the field; particles cross it only while travelling or pushed. Elsewhere, text over the particles sits on opaque `surface` panels. So the ratios above apply.
 
 ### Reduced motion
 - With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.

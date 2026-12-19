@@ -156,3 +156,21 @@ test('focusing an algorithm name shows its shape, and leaving brings back the so
   await act(() => link.blur())
   expect(field().dataset.shape).toBeUndefined()
 })
+
+test('the hero sort waits while the tab is hidden', async () => {
+  vi.useFakeTimers()
+  await renderLanding({ reducedMotion: false })
+  const hide = async (hidden) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+    await act(() => document.dispatchEvent(new Event('visibilitychange')))
+  }
+  await hide(true)
+  const before = caption()
+  await act(() => vi.advanceTimersByTimeAsync(3000))
+  expect(caption()).toBe(before)
+  await hide(false)
+  await act(() => vi.advanceTimersByTimeAsync(600))
+  expect(caption()).not.toBe(before)
+  delete document.hidden
+  vi.useRealTimers()
+})
