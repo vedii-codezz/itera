@@ -4,8 +4,10 @@ import { patterns } from './patterns.js'
 
 const colors = { ink: [0, 0, 0], sand: [1, 1, 1] }
 
-test('ids are unique', () => {
-  expect(new Set(patterns.map((p) => p.id)).size).toBe(patterns.length)
+test('the eight patterns are there', () => {
+  expect(patterns.map((p) => p.id).sort()).toEqual(
+    ['bfs-dfs', 'binary-search', 'dp', 'hash-map', 'prefix-sum', 'sliding-window', 'stack', 'two-pointers'],
+  )
 })
 
 test.each(patterns)('$id has a name, a use, keywords and keyframes that fit the stage', (p) => {

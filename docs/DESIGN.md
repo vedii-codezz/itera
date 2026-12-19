@@ -81,7 +81,7 @@ TODO: brand fonts not specified. Assumed until decided:
 | Pseudocode, values, metrics | system monospace, tabular numbers | 13-15px |
 
 ## Layout
-- Top bar: logo, Visualizer, Input Studio, Race Mode, Library.
+- Top bar: logo, Visualizer, Input Studio, Race Mode, Approach Sketch, Library.
 - The nav label "Library" means the Algorithm Library.
 - The active link is underlined and semibold. Below 640px the links collapse behind a menu button; Escape or choosing a link closes it.
 - Desktop: Visualizer left (about 2/3), Pseudocode Panel and Metrics Panel right.
@@ -96,6 +96,7 @@ TODO: brand fonts not specified. Assumed until decided:
 | Input Studio | Build or pick input |
 | Race Mode | Compare sorting algorithms |
 | Algorithm Library | Browse and choose |
+| Approach Sketch | See a pattern's approach as particles; layout in APPROACH_SKETCH.md |
 
 ## Component styles
 | Component | Style |

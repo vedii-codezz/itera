@@ -5,6 +5,9 @@ test.each([
   ['Given a SORTED array, find two values.', 'two-pointers'],
   ['Return the longest substring without repeats.', 'sliding-window'],
   ['Count the subarrays of a list.', 'sliding-window'],
+  ['Solve two sum for these numbers.', 'hash-map'],
+  ['Find the shortest path across a map.', 'bfs-dfs'],
+  ['How many subarrays have a subarray sum equals k?', 'prefix-sum'],
 ])('%s', (text, first) => {
   expect(suggest(text)[0]).toBe(first)
 })

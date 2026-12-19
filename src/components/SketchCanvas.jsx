@@ -87,7 +87,7 @@ export default function SketchCanvas({ keyframes, index, reducedMotion, label })
         <>
           <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full rounded-xl" />
           {Object.entries(items).map(([id, item]) => {
-            if (!item.label) return null
+            if (!item.label?.trim()) return null
             const [x, y] = anchor(item)
             return (
               <span
