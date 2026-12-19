@@ -27,8 +27,10 @@ test('Enter morphs the name into the Landing page, with no still frame between',
   const { seen, entering } = await page.evaluate(() => ({ seen: window.__frames, entering: window.__entering }))
   expect(entering).toBe(true)
   expect(seen.some((f) => f.path === '/home')).toBe(true)
-  // A still or blank stretch would be frames without a draw. One miss is allowed for timing.
-  const stalls = seen.slice(2).filter((f, i) => f.draws === seen[i].draws)
+  // A still or blank frame is one with no draw since the frame before. Listed by distance from the
+  // first Landing frame, so that a failure shows whether it happened at the change of page.
+  const home = seen.findIndex((f) => f.path === '/home')
+  const stalls = seen.flatMap((f, i) => (i > 1 && f.draws === seen[i - 1].draws ? [i - home] : []))
   expect(stalls).toEqual([])
   await expect(page.locator('canvas[data-entering]')).toHaveCount(0)
 })

@@ -60,7 +60,7 @@ Each role has a color **and** a non-color cue.
 | Narrow bars | Value labels are hidden when they do not fit |
 | Labels | Always the `text` token, never a role color |
 | Travel | On a swap or write, particles move from the old place to the new one in 0.6 of a step; at 4x, and on a seek or restart, they jump |
-| Particle cap | 16000 on the Visualizer; 24000 shared by the Race Mode lanes; half below 640px |
+| Particle cap | 16000 on the Visualizer; 24000 shared by the Race Mode lanes; 6000 in the Landing playground; half below 640px |
 | Fallback | Solid SVG bars with `text` outlines: reduced motion, no WebGL2, or a lost context. Heights ease over 120 ms, instant with reduced motion |
 
 ## Typography
@@ -134,13 +134,14 @@ One fixed canvas behind the whole page.
 |---|---|
 | Hero | A loose field of particle clusters |
 | Sorting | Four bars behind the four sort links |
+| Try it (playground) | The loose field again, behind the panel |
 | Searching | Sorted cells with a window on one half |
 | Array | Running-sum curve; the best stretch is `accent` and thicker |
 | Graphs, Trees | Nodes and edges, marked "Coming soon" |
 
 | Item | Direction |
 |---|---|
-| Particles | Every shape is a cloud of `muted` dots on its outline and fill; 7000, or 2800 below 640px |
+| Particles | Every shape is a cloud of `muted` dots on its outline and fill; 7000, or 2800 below 640px (the playground adds its own canvas, see Particle cap) |
 | Edges | Hard-edged dots at device resolution (up to 2x). No glow, blur or additive blending |
 | Emphasis | `line` particles for the discarded half and outside the best stretch; the best stretch is `accent` and thicker |
 | Morph | Follows scroll: each particle travels from its place in one shape to its place in the next |
@@ -181,8 +182,11 @@ Text over the particles sits on opaque `surface` panels, so the ratios above app
 |                 Sorting                    |
 |   [Bubble] [Insertion] [Merge] [Quick]     |  bars (rows on phones)
 +--------------------------------------------+
+|   Try it: bars, Shuffle / Sort / Search    |
++--------------------------------------------+
 |      Searching, Array: text, shape, link   |
 |      Graphs, Trees: text, shape            |
+|             [Open visualizer]              |
 +--------------------------------------------+
 | GitHub                                [||] |
 +--------------------------------------------+
