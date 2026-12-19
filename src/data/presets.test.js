@@ -20,7 +20,7 @@ describe.each(presets)('preset $name', (preset) => {
     expect(isInputValue(preset.target)).toBe(true)
   })
 
-  test.each(algorithms)('runs $name to the end', (entry) => {
+  test.each(algorithms.filter((a) => !a.input))('runs $name to the end', (entry) => {
     const target = entry.needsTarget ? preset.target : undefined
     const { snapshots, truncated } = buildRun(entry.run(preset.values, target))
     expect(truncated).toBe(false)

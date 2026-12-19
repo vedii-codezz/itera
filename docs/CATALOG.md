@@ -55,7 +55,7 @@ operation named in the idea. An entry that belongs to two categories is listed o
 |---|---|---|---|---|---|---|---|
 | Hash set | planned | beginner | Remembers which keys were seen; lookup is usually one step. | O(1) / O(1) / O(n) | O(n) | static-array | Contains Duplicate; Intersection of Two Arrays |
 | Hash map | sketch | beginner | Stores a value under each key; lookup is usually one step. | O(1) / O(1) / O(n) | O(n) | hash-set | Two Sum; Isomorphic Strings |
-| Collision handling: chaining | planned | intermediate | Keys that land in the same bucket share a list; lookup walks it. | O(1) / O(1) / O(n) | O(n + buckets) | hash-map, singly-linked-list | Design HashMap; Design HashSet |
+| Collision handling: chaining | visualized | intermediate | Keys that land in the same bucket share a list; lookup walks it. | O(1) / O(1) / O(n) | O(n + buckets) | hash-map, singly-linked-list | Design HashMap; Design HashSet |
 | Collision handling: open addressing | planned | intermediate | A taken slot sends the key to the next free one; lookup follows the same path. | O(1) / O(1) / O(n) | O(slots) | hash-map | Design HashMap; First Missing Positive |
 | Collision handling: double hashing | planned | advanced | A second hash sets the step between probes, which spreads clusters. | O(1) / O(1) / O(n) | O(slots) | hash-open-addressing | Design HashMap; Design HashSet |
 
@@ -167,7 +167,7 @@ operation named in the idea. An entry that belongs to two categories is listed o
 | Name | Status | Level | Idea | Time | Space | Prerequisites | Practice |
 |---|---|---|---|---|---|---|---|
 | Frequency count | sketch | beginner | Counts how often each item appears. | O(n) / O(n) / O(n) | O(n) | hash-map | First Unique Character in a String; Top K Frequent Elements |
-| Two Sum | sketch | beginner | Looks up the partner of each value among those seen. | O(n) / O(n) / O(n) | O(n) | hash-map | Two Sum; 4Sum II |
+| Two Sum | visualized | beginner | Looks up the partner of each value among those seen. | O(n) / O(n) / O(n) | O(n) | hash-map | Two Sum; 4Sum II |
 | Grouping anagrams | planned | intermediate | Words with the same letter counts share a key; k is the word length. | O(nk) / O(nk) / O(nk) | O(nk) | hash-map, anagram-palindrome | Group Anagrams; Group Shifted Strings |
 | Subarray sum equals K | sketch | intermediate | Looks up how many earlier prefix sums complete the total. | O(n) / O(n) / O(n) | O(n) | prefix-sum, hash-map | Subarray Sum Equals K; Continuous Subarray Sum |
 | Longest consecutive sequence | planned | intermediate | Starts counting only at the first number of a run. | O(n) / O(n) / O(n) | O(n) | hash-set | Longest Consecutive Sequence; Longest Harmonious Subsequence |

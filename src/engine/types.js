@@ -8,7 +8,8 @@
  *             aux?: readonly AuxBuffer[]}} Snapshot */
 /** A snapshot of anything but an array: `kind` says what `data` holds, and highlights mark item ids.
  *  `stack` and `queue`: {nodes: {id, value}[], size}. `list`: {nodes: {id, value, next}[], head, size}.
- *  @typedef {{kind: 'stack'|'queue'|'list', data: object,
+ *  `hash`: {buckets: {id, value}[][], size, row?: {id, value}[]}.
+ *  @typedef {{kind: 'stack'|'queue'|'list'|'hash', data: object,
  *             highlights: readonly {role: string, ids: string[], label?: string}[], line: number,
  *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean}} StructureSnapshot */
 /** `input` names a kind in data/structureInputs.js; without it the algorithm takes an array. */

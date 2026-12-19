@@ -106,4 +106,26 @@ export const algorithmSketches = {
     ['a'],
     'Four nodes in a chain, each pointing to the next; the first one is the head.',
   ),
+  'hash-chaining': sketch(
+    {
+      ...Object.fromEntries([0, 1, 2, 3, 4].map((i) => [`h${i}`, line([14 + i * 18, 12], [26 + i * 18, 12])])),
+      a: box(20, 24, 12, 8),
+      b: box(56, 24, 12, 8),
+      c: box(56, 38, 12, 8),
+      d: box(56, 52, 12, 8),
+      e: box(92, 24, 12, 8),
+    },
+    ['b', 'c', 'd'],
+    'Five buckets as columns; three keys that landed in the same bucket hang in one chain.',
+  ),
+  'two-sum': sketch(
+    {
+      ...Object.fromEntries([0, 1, 2, 3, 4].map((i) => [`a${i}`, box(22 + i * 14, 14, 10, 10)])),
+      table: { type: 'area', x: 50, y: 44, w: 68, h: 18 },
+      seen: box(36, 44, 10, 10),
+      link: line([36, 38], [64, 20]),
+    },
+    ['a3', 'seen', 'link'],
+    'A row of values above a table of values seen; one value finds its partner in the table.',
+  ),
 }
