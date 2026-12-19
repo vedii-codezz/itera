@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { barFrame, travelMs } from './barsParticles.js'
+import { barFrame, isJump, travelMs } from './barsParticles.js'
 import { layoutBars } from './barsLayout.js'
 import { createParticleRenderer, cssColor, watchVisibility } from './particleRenderer.js'
+
+const PHONE_SHARE = 0.5
 
 /**
  * The particles behind the SVG of `Bars`. It draws only while particles travel.
@@ -51,12 +53,12 @@ export default function BarParticles({ snapshot, width, height, hasAux, speed, b
     const layout = (shot) => ({ snapshot: shot, view: layoutBars(shot, width, { hasAux }) })
     const moved = drawn.current && drawn.current !== snapshot
     const previous = moved ? layout(drawn.current) : null
-    const share = window.innerWidth < 640 ? 0.45 : 1
+    const share = window.innerWidth < 640 ? PHONE_SHARE : 1
     const { from, to } = barFrame(previous, layout(snapshot), { budget: budget * share, hasAux, color: state.color })
     state.renderer.set(from, to)
     drawn.current = snapshot
 
-    const duration = previous ? travelMs(speedRef.current) : 0
+    const duration = previous && !isJump(previous.snapshot, snapshot) ? travelMs(speedRef.current) : 0
     if (!duration || !state.visible) {
       state.draw(1)
     } else {

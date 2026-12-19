@@ -60,7 +60,7 @@ function Marker({ role, x, y }) {
  * @param {{snapshot: import('../engine/types.js').Snapshot, hasAux?: boolean, speed?: number,
  *          budget?: number}} props `budget` caps the particles
  */
-export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 12000 }) {
+export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 16000 }) {
   const [ref, width] = useWidth()
   const reducedMotion = useReducedMotion()
   const transition = { duration: reducedMotion ? 0 : 0.12 } // shorter than a step at 4x

@@ -5,6 +5,12 @@ import { particles } from './morphTargets.js'
 /** How long particles travel for one step. At 4x they jump to the end state rather than lag. */
 export const travelMs = (speed) => (speed >= 4 ? 0 : (STEP_MS / speed) * 0.6)
 
+const changedAt = (a, b) => b.flatMap((value, i) => (value === a[i] ? [] : [i]))
+
+/** A seek, a restart or a new input: nothing should travel. One step changes two values at most. */
+export const isJump = (previous, next) =>
+  previous.array.length !== next.array.length || changedAt(previous.array, next.array).length > 2
+
 /**
  * Which bar each bar's value came from, comparing two neighbouring snapshots in either direction.
  *
@@ -14,7 +20,7 @@ export function stepMotion(previous, next) {
   const from = new Map()
   if (!previous || previous.array.length !== next.array.length) return from
   const [a, b] = [previous.array, next.array]
-  const changed = b.flatMap((value, i) => (value === a[i] ? [] : [i]))
+  const changed = changedAt(a, b)
   if (changed.length === 2) {
     const [i, j] = changed
     if (b[i] === a[j] && b[j] === a[i]) from.set(i, ['bar', j]).set(j, ['bar', i])
@@ -42,7 +48,14 @@ const line = (ax, ay, bx, by, half, paint) => ({ shape: [ax, ay, bx, by, half, 0
 /** Every place particles can be, keyed so that the same key is the same bar on every step. */
 function places(view, snapshot, color) {
   const found = new Map()
-  view.bars.forEach((bar) => found.set(`bar${bar.i}`, column(bar, color(COLOR[bar.fill]), SPREAD[bar.fill])))
+  view.bars.forEach((bar) => {
+    const paint = color(COLOR[bar.fill])
+    const spread = SPREAD[bar.fill]
+    found.set(`bar${bar.i}`, column(bar, paint, spread))
+    // A dense edge at the value's end, so heights stay readable when bars are narrow.
+    const end = bar.value < 0 ? bar.y + bar.height : bar.y
+    found.set(`cap${bar.i}`, { ...line(bar.x, end, bar.x + bar.width, end, 0.5, paint), spread })
+  })
   view.buffers.forEach((buffer, n) => {
     const { start } = snapshot.aux[n]
     buffer.bars.forEach((bar, i) => {
@@ -93,9 +106,10 @@ export function barFrame(previous, next, { budget, hasAux, color }) {
   const size = next.snapshot.array.length
   const each = (share) => Math.max(Math.floor((budget * share) / size), 1)
   const slots = [
-    ...Array.from({ length: size }, (_, i) => [`bar${i}`, each(0.8), motion.get(i)?.join('')]),
-    ...(hasAux ? Array.from({ length: size }, (_, i) => [`aux${i}`, each(0.15)]) : []),
-    ...EXTRAS.map((key) => [key, Math.floor(budget * 0.01)]),
+    ...Array.from({ length: size }, (_, i) => [`bar${i}`, each(0.7), motion.get(i)?.join('')]),
+    ...Array.from({ length: size }, (_, i) => [`cap${i}`, each(0.12), motion.get(i)?.join('').replace('bar', 'cap')]),
+    ...(hasAux ? Array.from({ length: size }, (_, i) => [`aux${i}`, each(0.1)]) : []),
+    ...EXTRAS.map((key) => [key, Math.floor(budget * 0.03)]),
   ]
   const total = slots.reduce((sum, [, count]) => sum + count, 0)
   const from = new Float32Array(total * 5)
@@ -104,7 +118,7 @@ export function barFrame(previous, next, { budget, hasAux, color }) {
   slots.forEach(([key, count, source = key], seed) => {
     const end = after.get(key)
     // What appears or disappears does so in place.
-    const start = end && (before?.get(source) ?? end)
+    const start = end && (before?.get(source) ?? before?.get(key) ?? end)
     from.set(sample(start, count, seed * 1000), offset)
     to.set(sample(end, count, seed * 1000), offset)
     offset += count * 5

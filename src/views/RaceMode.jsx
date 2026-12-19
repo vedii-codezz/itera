@@ -9,7 +9,7 @@ import { usePlayback } from '../playback/usePlayback.js'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 // Particles for all lanes together; each lane gets an equal share, so four lanes draw fewer each.
-const RACE_PARTICLES = 20000
+const RACE_PARTICLES = 32000
 
 function Lane({ lane, tick, won, hasAux, speed, budget }) {
   const titleId = useId()

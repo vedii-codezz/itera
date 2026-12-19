@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { barFrame, stepMotion, travelMs } from './barsParticles.js'
+import { barFrame, isJump, stepMotion, travelMs } from './barsParticles.js'
 import { layoutBars } from './barsLayout.js'
 
 const shot = (array, extra = {}) => ({ array, highlights: [], ...extra })
@@ -38,4 +38,10 @@ test('swapped particles start on the other bar and end on their own, within the 
   const [left, right] = after.view.bars
   expect(to[0]).toBeLessThan(left.x + left.width + 1)
   expect(from[0]).toBeGreaterThan(right.x - 1)
+})
+
+test('a step can travel; a seek or a new input jumps', () => {
+  expect(isJump(shot([2, 1, 3]), shot([1, 2, 3]))).toBe(false)
+  expect(isJump(shot([3, 1, 2]), shot([1, 2, 3]))).toBe(true)
+  expect(isJump(shot([1]), shot([1, 2]))).toBe(true)
 })
