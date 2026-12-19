@@ -74,6 +74,9 @@ Each task fits one sitting. Do milestones in order.
 - [x] Splash to Landing morph, pointer push and ripple, playground (since removed), tests
 - [x] Full-width hero with a live sort field, step caption and algorithm names
 
+## Top bar
+- [x] GooeyNav links: router wiring, palette, fallbacks, tests
+
 ## Body font
 - [x] Harmattan for body text, self-hosted and preloaded; sizes checked at 360px and 1280px
 
