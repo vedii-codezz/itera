@@ -26,7 +26,14 @@ export default function AppShell() {
       >
         Skip to content
       </a>
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border px-4 py-3">
+      <header
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || !open) return
+          close()
+          menuButton.current.focus()
+        }}
+        className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border px-4 py-3"
+      >
         <Link to="/" onClick={close} className={`font-semibold tracking-widest ${focusRing}`}>
           ITERA
         </Link>
@@ -44,11 +51,6 @@ export default function AppShell() {
         <nav
           aria-label="Main"
           id="main-nav"
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape' || !open) return
-            close()
-            menuButton.current.focus()
-          }}
           className={`order-last basis-full sm:order-none sm:block sm:basis-auto ${open ? '' : 'hidden'}`}
         >
           <ul className="flex flex-col sm:flex-row sm:gap-4">

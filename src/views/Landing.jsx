@@ -11,41 +11,43 @@ const button = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6
 export default function Landing() {
   return (
     <div className="flex flex-1 flex-col">
-      <section className="relative flex flex-1 flex-col items-center justify-center px-6 py-20 text-center text-milky">
-        <HeroBackground />
-        <div className="relative z-10 flex w-full flex-col items-center gap-6">
-          <h1 className="text-4xl font-semibold md:text-5xl">Itera</h1>
-          {/* TODO: final pitch copy (docs/SPEC.md) */}
-          <p className="max-w-xl text-lg md:text-xl">
-            Watch algorithms run step by step, synced with pseudocode.
-          </p>
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link to="/visualizer" className={`${button} ${heroRing} bg-mint font-semibold text-black`}>
-              Open visualizer
-            </Link>
-            <Link to="/library" className={`${button} ${heroRing} border border-milky font-semibold`}>
-              Browse algorithms
-            </Link>
+      <div className="flex flex-1 flex-col">
+        <section className="relative flex flex-1 flex-col items-center justify-center px-6 py-20 text-center text-milky">
+          <HeroBackground />
+          <div className="relative z-10 flex w-full flex-col items-center gap-6">
+            <h1 className="text-4xl font-semibold md:text-5xl">Itera</h1>
+            {/* TODO: final pitch copy (docs/SPEC.md) */}
+            <p className="max-w-xl text-lg md:text-xl">
+              Watch algorithms run step by step, synced with pseudocode.
+            </p>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Link to="/visualizer" className={`${button} ${heroRing} bg-mint font-semibold text-black`}>
+                Open visualizer
+              </Link>
+              <Link to="/library" className={`${button} ${heroRing} border border-milky font-semibold`}>
+                Browse algorithms
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <ul
-        aria-label="Algorithms"
-        className="flex flex-col gap-3 px-6 py-6 sm:flex-row sm:flex-wrap sm:justify-center"
-      >
-        {algorithms.map(({ id, name }) => (
-          <li key={id}>
-            {/* TODO: pass the chosen algorithm once the Visualizer exists */}
-            <Link
-              to="/visualizer"
-              className={`${button} ${focusRing} w-full border border-border`}
-            >
-              {name}
-            </Link>
-          </li>
-        ))}
-      </ul>
+        <ul
+          aria-label="Algorithms"
+          className="flex flex-col gap-3 px-6 py-6 sm:flex-row sm:flex-wrap sm:justify-center"
+        >
+          {algorithms.map(({ id, name }) => (
+            <li key={id}>
+              {/* TODO: pass the chosen algorithm once the Visualizer exists */}
+              <Link
+                to="/visualizer"
+                className={`${button} ${focusRing} w-full border border-border`}
+              >
+                {name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <footer className="flex flex-col gap-2 px-6 py-4 text-sm text-text-muted sm:flex-row sm:justify-between">
         <a href="https://github.com/vedii-codezz/itera" className={focusRing}>
