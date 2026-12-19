@@ -36,8 +36,8 @@ Each task fits one sitting. Do milestones in order.
 - [x] Responsive check at 360px and desktop, including touch scrolling over the hero
 
 ## M3: Race Mode, library, polish
-- [ ] RaceSession and shared tick, with tests
-- [ ] Race Mode screen: lane picker and lanes
+- [x] RaceSession and shared tick, with tests
+- [x] Race Mode screen: lane picker and lanes
 - [ ] Algorithm Library screen
 - [ ] Responsive layout down to 360px
 - [ ] Accessibility pass: keyboard, focus, labels, contrast

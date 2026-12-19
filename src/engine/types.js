@@ -12,8 +12,8 @@
  *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */
 /** @typedef {{snapshots: readonly Snapshot[], truncated: boolean}} RunResult */
 /** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4, done: boolean}} PlaybackState */
-/** @typedef {{input: number[], lanes: {algorithmId: string, run: Snapshot[]}[],
- *             playback: PlaybackState}} RaceSession */
+/** @typedef {{input: number[], lanes: {algorithmId: string, run: readonly Snapshot[]}[],
+ *             timeline: readonly Snapshot[]}} RaceSession */
 /** @typedef {{id: string, name: string, values: number[], target: number}} Preset */
 
 export {}

@@ -1,6 +1,6 @@
 import { CircleCheck } from 'lucide-react'
+import { LABELS } from './metricLabels.js'
 
-const LABELS = { comparisons: 'Comparisons', writes: 'Writes', currentSum: 'Current sum', bestSum: 'Best sum' }
 const COMPLEXITY = { best: 'Best', average: 'Average', worst: 'Worst', space: 'Space' }
 
 function Row({ label, value, strong }) {
