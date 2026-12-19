@@ -50,6 +50,7 @@ test.each([
   ['/library', 'Algorithm Library', ['Library']],
   ['/library/bubble', 'When not to use it', ['Library']],
   ['/library/nope', 'Algorithm not found', ['Library']],
+  ['/nope', 'Page not found', []],
 ])('%s renders its screen and marks its link', async (path, text, active) => {
   await render(path)
   expect(container.querySelector('main').textContent).toContain(text)
@@ -122,4 +123,14 @@ test('"Add to Race" adds the sort to the lanes', async () => {
   await click(byText('main button', 'Add to Race'))
   const checked = [...container.querySelector('main fieldset').querySelectorAll('label')].filter((l) => l.firstChild.checked)
   expect(checked.map((l) => l.textContent)).toEqual(['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort'])
+})
+
+test('an unknown path shows the not-found heading, links and title', async () => {
+  document.title = 'Itera'
+  await render('/no/such/page')
+  expect(container.querySelector('main h1').textContent).toBe('Page not found')
+  expect([...container.querySelectorAll('main a')].map((a) => a.getAttribute('href'))).toEqual(['/', '/home'])
+  expect(document.title).toBe('Not found')
+  await click(byText('main a', 'Go to the home page'))
+  expect(document.title).toBe('Itera')
 })

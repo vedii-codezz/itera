@@ -7,6 +7,7 @@ import { racers } from './engine/raceSession.js'
 import { algorithms } from './engine/registry.js'
 import AlgorithmLibrary, { AlgorithmDetail } from './views/AlgorithmLibrary.jsx'
 import Landing from './views/Landing.jsx'
+import NotFound from './views/NotFound.jsx'
 import RaceMode from './views/RaceMode.jsx'
 import Sketch from './views/Sketch.jsx'
 import Splash from './views/Splash.jsx'
@@ -68,6 +69,7 @@ export default function App() {
           path="/library/:id"
           element={<AlgorithmDetail onVisualize={openInVisualizer} onRace={addToRace} />}
         />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   )

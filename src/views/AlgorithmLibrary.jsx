@@ -5,6 +5,7 @@ import SketchCanvas from '../components/SketchCanvas.jsx'
 import { algorithmSketches } from '../data/algorithmSketches.js'
 import { filterAlgorithms } from '../data/filterAlgorithms.js'
 import { algorithms } from '../engine/registry.js'
+import NotFound from './NotFound.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 const page = 'mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4'
@@ -121,11 +122,11 @@ export function AlgorithmDetail({ onVisualize, onRace }) {
 
   if (!entry) {
     return (
-      <div className={page}>
-        <h1 className="text-2xl font-semibold">Algorithm not found</h1>
-        <p>There is no algorithm with that address.</p>
-        {back}
-      </div>
+      <NotFound
+        title="Algorithm not found"
+        message="There is no algorithm with that address."
+        links={[['/library', 'Back to the Algorithm Library']]}
+      />
     )
   }
 
