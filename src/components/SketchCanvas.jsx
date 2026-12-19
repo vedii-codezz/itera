@@ -7,8 +7,9 @@ const DESKTOP = { budget: 7000, size: 2.5, detail: 1 }
 const PHONE = { budget: 2800, size: 2.2, detail: 0 }
 const TWEEN_MS = 500
 
-// Where an item's label sits, on the 100 by 60 stage.
-const anchor = (item) => (item.type === 'line' ? [item.to[0], item.to[1] + 5] : [item.x, item.y])
+// Where an item's label sits, on the 100 by 60 stage: past the end of a line, in the direction it points.
+const anchor = ({ type, x, y, from, to }) =>
+  type === 'line' ? [to[0], to[1] + (to[1] < from[1] ? -5 : 5)] : [x, y]
 
 /**
  * One keyframe as particles, with DOM labels. Changing `index` moves the particles; without WebGL2 the

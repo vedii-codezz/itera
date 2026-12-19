@@ -60,7 +60,7 @@ Sketches use a small built-in example, not the problem's input. No row has more 
 | [Previous] [Next] [Auto-play] [Restart]                    |
 ```
 - Own route with one canvas. A short tween on each step change drives `uMorph` in place of scroll.
-- The step list and captions carry the meaning: `aria-current` on the current step, one polite live line, the canvas box is `role="img"` with the pattern and step as its label. Without WebGL2 or after a lost context, a still CSS gradient stays and this text is the whole sketch.
+- The step list and captions carry the meaning: `aria-current` on the current step, a polite live line for the caption and another for the suggestions, the canvas box is `role="img"` with the pattern and step as its label. Without WebGL2 or after a lost context, a still CSS gradient stays and this text is the whole sketch.
 - Reduced motion: jump between keyframes, no tween.
 - Below 900px: one column (problem, picker, canvas, controls, steps).
 
@@ -72,9 +72,12 @@ Version 1 tasks are in TASKS.md and are done. Left: V2, the code box and cue det
 2. The languages and parser question only affects V2. V1 has no parser and no new dependency.
 3. 16 slots is enough for all eight patterns (a test checks it).
 4. BFS and DFS are one pattern, and DP is one (1D).
-5. A problem that needs two patterns gets up to two suggestions; the user picks one at a time. With none, the picker still works.
-6. Users cannot type their own example input.
 
-## Open questions (version 2)
+## Open questions (none blocks version 1)
+- What happens when a problem needs two patterns, or none of the eight? Today: up to two suggestions, shown one at a time, and the picker always works.
+- Should users be able to type their own example input? Today: they cannot.
+
+For version 2:
+
 1. Which code languages? Token checks first, or a parser dependency (needs approval)?
 2. If the classifier is ever approved: who hosts it, pays for it and owns the privacy notice?
