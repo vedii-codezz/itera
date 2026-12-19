@@ -62,6 +62,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Hash map, binary search, stack, prefix sum, DP and BFS/DFS as data
 - [x] Keyword hint, with tests
 - [x] Browser check at 360px and 1280px, reduced motion and no WebGL
+- [x] Weighted keyword hints, examples per pattern, container with most water
 
 ## Later (not MVP)
 - [ ] Graphs

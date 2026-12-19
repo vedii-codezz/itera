@@ -132,7 +132,12 @@ export const patterns = [
           { caption: 'The left wall is shorter, so move it inward. Now 6 wide and 4 tall holds 24.', items: water(1, 7), highlight: ['L', 'c1'] },
           { caption: 'The right wall is shorter now, so move it. 5 wide and 7 tall holds 35.', items: water(1, 6), highlight: ['R', 'c6'] },
           { caption: 'Move the shorter left wall again. 4 wide and 5 tall holds only 20.', items: water(2, 6), highlight: ['L', 'c2'] },
-          { caption: 'Keep moving the shorter wall until the markers meet. The best seen is 35.', items: water(1, 6), highlight: ['water', 'c1', 'c6'] },
+          {
+            caption: 'Keep moving the shorter wall until the markers meet. The best seen, 35, is the answer.',
+            // The markers have closed in; the water shown is still the best pair.
+            items: { ...water(1, 6), L: pointer(5, 8, 'L', 48, 51), R: pointer(6, 8, 'R', 48, 51) },
+            highlight: ['water', 'c1', 'c6'],
+          },
         ],
       },
     ],
