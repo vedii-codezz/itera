@@ -63,6 +63,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Keyword hint, with tests
 - [x] Browser check at 360px and 1280px, reduced motion and no WebGL
 - [x] Weighted keyword hints, examples per pattern, container with most water
+- [x] A problem example for each of the other seven patterns, matched by keyword count
 
 ## Later (not MVP)
 - [ ] Graphs

@@ -53,3 +53,23 @@ test.each([
   const picked = pickExample(patterns.find((p) => p.id === 'two-pointers'), text)
   expect([picked.example.name, picked.generic]).toEqual([name, generic])
 })
+
+// One problem per example, in our own words.
+test.each([
+  ['two-pointers', 'Find a pair in a sorted array that reaches a target.', 'Sorted pair sum'],
+  ['two-pointers', container, 'Container with most water'],
+  ['sliding-window', 'Length of the longest substring without repeating characters.', 'Longest Substring Without Repeating Characters'],
+  ['hash-map', 'Two sum: return the indices of two numbers that add up to the target.', 'Two Sum'],
+  ['binary-search', 'A sorted array was rotated at a pivot. Search it for a target.', 'Search in Rotated Sorted Array'],
+  ['stack', 'Check the brackets: is this string of parentheses valid?', 'Valid Parentheses'],
+  ['prefix-sum', 'Count each subarray whose sum equals k.', 'Subarray Sum Equals K'],
+  ['dp', 'A robber cannot rob two adjacent houses. How much can be taken?', 'House Robber'],
+  ['bfs-dfs', 'Count the islands in a grid of land and water.', 'Number of Islands'],
+])('%s: %s', (id, text, name) => {
+  const picked = pickExample(patterns.find((p) => p.id === id), text)
+  expect([picked.example.name, picked.generic]).toEqual([name, false])
+})
+
+test.each(patterns)('$id falls back to its first example', (p) => {
+  expect(pickExample(p, 'Nothing to go on.')).toEqual({ example: p.examples[0], generic: true })
+})

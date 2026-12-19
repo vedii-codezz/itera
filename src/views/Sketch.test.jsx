@@ -73,7 +73,7 @@ test('pasted text only suggests; choosing the pattern restarts at step 1', () =>
   click('Next')
   click('Use Sliding window')
   expect(select().value).toBe('sliding-window')
-  expect(caption()).toBe(captions('sliding-window')[0])
+  expect(caption()).toBe(patterns.find((p) => p.id === 'sliding-window').examples[1].keyframes[0].caption)
   expect(current()).toContain('1.')
 })
 

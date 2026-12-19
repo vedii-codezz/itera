@@ -34,7 +34,20 @@ Patterns are data in `src/data/patterns.js`: a name, a "when to use it" line, ke
 | DP | row of seven, two links | ways to, climb, subsequence (counts double), minimum cost, can reach ("maximum" and "minimum" only break ties) | empty table (array created); base cases (first writes); dependency (read earlier cell); fill (loop); answer (return last) |
 | BFS / DFS | graph, waiting line | grid, island, shortest path, tree, connected, graph, neighbor | structure; start (queue, stack or recursive call); visit (mark seen); neighbors (loop over them); done |
 
-Sketches use a small built-in example, not the problem's input. The example whose keywords best match the pasted text is shown with its name; if none match, the first one is shown with a "Showing a generic example" note. Two pointers has two: sorted pair sum, and container with most water (walls as particle columns, the held area as a filled region, the shorter side moving inward). No row has more than eight cells, so phones and desktops show the same captions.
+Sketches use a small built-in example, not the problem's input. The example with the most of its keywords in the pasted text is shown with its name; if none match, the first one is shown with a "Showing a generic example" note.
+
+| Pattern | Problem examples |
+|---|---|
+| Two pointers | Sorted pair sum (also the fallback), Container with most water (walls as particle columns, the held area as a filled region, the shorter side moving inward) |
+| Sliding window | Longest Substring Without Repeating Characters |
+| Hash map | Two Sum |
+| Binary search | Search in Rotated Sorted Array (a bar marks the half that is in order) |
+| Stack | Valid Parentheses, ending in a mismatch |
+| Prefix sum | Subarray Sum Equals K |
+| DP | House Robber |
+| BFS / DFS | Number of Islands (a 5 by 3 grid; visited land is ticked) |
+
+Apart from two pointers, each fallback is a general example with no keywords.
 
 ## 2. Problem to pattern
 **V1:** a manual picker. A pure local function (`data/patternHint.js`) matches the keywords above as whole words, longer phrases counting for more, and offers up to two "Use ..." buttons. It never selects a pattern by itself. Pasted text stays in memory and is lost on leaving the screen.
