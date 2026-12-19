@@ -13,7 +13,7 @@ export const countDraws = (page) =>
     window.__draws = 0
     const draw = WebGL2RenderingContext.prototype.drawArrays
     WebGL2RenderingContext.prototype.drawArrays = function (...args) {
-      window.__draws++
+      if (args[0] === this.POINTS) window.__draws++ // particles only, not the gradient
       return draw.apply(this, args)
     }
   })

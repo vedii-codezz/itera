@@ -60,7 +60,7 @@ Each role has a color **and** a non-color cue.
 | Narrow bars | Value labels are hidden when they do not fit |
 | Labels | Always the `text` token, never a role color |
 | Travel | On a swap or write, particles move from the old place to the new one in 0.6 of a step; at 4x, and on a seek or restart, they jump |
-| Particle cap | 16000 on the Visualizer; 24000 shared by the Race Mode lanes; 6000 in the Landing playground; half below 640px |
+| Particle cap | 16000 on the Visualizer; 24000 shared by the Race Mode lanes; half below 640px |
 | Fallback | Solid SVG bars with `text` outlines: reduced motion, no WebGL2, or a lost context. Heights ease over 120 ms, instant with reduced motion |
 
 ## Typography
@@ -120,35 +120,37 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 
 ## Landing page
 
-### Hero text rules
-- Order: name, one-line pitch, two buttons.
-- Heading "Itera"; pitch is one sentence, about 12 words at most. Final copy: TODO (draft in SPEC.md).
-- Heading and pitch are `text`.
+### Hero
+- Full width, no panel. Left: headline, pitch, two buttons. Right: the live field, its step caption and "Click to shuffle". Below both: the six algorithm names. Below 768px these stack in that order and fit one 360x740 screen.
+- Headline "See algorithms think." in Oswald (`font-display`), 36px on phones and 72px on wide screens. Pitch in Harmattan, one sentence, about 12 words at most. Final copy: TODO (draft in SPEC.md).
+- Headline and pitch are `text`, on `bg`.
 - Buttons: "Open visualizer" (primary), "Browse algorithms" (secondary).
-- Heading size 40-56px on desktop, 32-40px on mobile; pitch 16-20px (assumed until fonts are chosen).
+- Field: 16 columns of particles sorted by Bubble Sort at 4x, `muted` at rest and `accent` on the compared pair. When sorted it waits 1.5 s, reshuffles and starts again.
+- A name that is hovered or focused morphs the field into that algorithm's Library sketch and shows its summary; the sort waits. Each name links to its Library page.
+- The sort also waits while paused, off screen or with the tab hidden. With reduced motion it is one still frame.
+- Without WebGL the field is not shown: the headline, pitch, buttons and names are the fallback.
 
 ### Shader layer
-One fixed canvas behind the whole page.
+One fixed layer behind the whole page: a slow ShaderGradient water plane in `bg` and `surface`, with the particle canvas over it. The gradient is loaded separately; with reduced motion or paused it is still; without hardware WebGL it is absent (plain `bg`).
 
 | Section | Shape the shader forms |
 |---|---|
-| Hero | A loose field of particle clusters |
+| Hero | The live sort field (see Hero) |
 | Sorting | Four bars behind the four sort links |
-| Try it (playground) | The loose field again, behind the panel |
 | Searching | Sorted cells with a window on one half |
 | Array | Running-sum curve; the best stretch is `accent` and thicker |
 | Graphs, Trees | Nodes and edges, marked "Coming soon" |
 
 | Item | Direction |
 |---|---|
-| Particles | Every shape is a cloud of `muted` dots on its outline and fill; 7000, or 2800 below 640px (the playground adds its own canvas, see Particle cap) |
+| Particles | Every shape is a cloud of `muted` dots on its outline and fill; 7000, or 2800 below 640px |
 | Edges | Hard-edged dots at device resolution (up to 2x). No glow, blur or additive blending |
 | Emphasis | `line` particles for the discarded half and outside the best stretch; the best stretch is `accent` and thicker |
 | Morph | Follows scroll: each particle travels from its place in one shape to its place in the next |
 | Phones (below 640px) | Fewer particles; no stagger or curved paths |
 | Fallback without WebGL | Plain `bg`; the sort links get a border |
 
-Text over the particles sits on opaque `surface` panels, so the ratios above apply.
+The hero's text sits on `bg` beside or above the field; particles cross it only while travelling or pushed. Elsewhere, text over the particles sits on opaque `surface` panels. So the ratios above apply.
 
 ### Reduced motion
 - With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
@@ -159,14 +161,13 @@ Text over the particles sits on opaque `surface` panels, so the ratios above app
 ### Interaction
 | Item | Direction |
 |---|---|
-| Enter | The Splash particles travel into the hero field in 900 ms while the hero panel fades in |
-| Pointer and touch | Particles within 90px (55px below 640px) move away and turn `accent`; they ease back |
-| Ripple | A click or tap on the hero, outside links and buttons: an `accent` front moves out, and particles swing and settle |
-| Playground | 10 bars with "Shuffle", "Sort" (Bubble Sort), "Search" (Binary Search) and "Open visualizer", at 2x. It waits while off screen or the tab is hidden. With reduced motion the result shows at once |
+| Enter | The Splash particles travel into the hero bars in 900 ms while the hero text fades in |
+| Pointer and touch | Particles within 90px (55px below 640px) move away and turn `accent`; they spring back |
+| Ripple | A click or tap on the hero (the field also reshuffles), outside links and buttons: an `accent` front moves out, and particles swing and settle |
 
 ### Page content
-- Hero, sorting, the playground ("Try it"), searching, array, two "Coming soon" teasers, a closing "Open visualizer" button, then the footer.
-- All six algorithm names from the registry are links. Assumed: each opens the Visualizer with that algorithm.
+- Hero, sorting, searching, array, two "Coming soon" teasers, a closing "Open visualizer" button, then the footer.
+- All six algorithm names from the registry are links in the hero, to their Library pages. The sections below link to the Visualizer with the algorithm chosen.
 - Footer: GitHub link. Author and license: TODO.
 - The Landing page has the same top bar as every screen. The Splash page has none.
 
@@ -177,12 +178,12 @@ Text over the particles sits on opaque `surface` panels, so the ratios above app
 +--------------------------------------------+
 | ITERA   Visualizer ...                     |
 +--------------------------------------------+
-|        Itera / pitch / two buttons         |  particle field
+| See algorithms think.  |  live sort field  |  (phones: stacked)
+| pitch / two buttons    |  step caption     |
+|        six algorithm names                 |
 +--------------------------------------------+
 |                 Sorting                    |
 |   [Bubble] [Insertion] [Merge] [Quick]     |  bars (rows on phones)
-+--------------------------------------------+
-|   Try it: bars, Shuffle / Sort / Search    |
 +--------------------------------------------+
 |      Searching, Array: text, shape, link   |
 |      Graphs, Trees: text, shape            |

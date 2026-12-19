@@ -4,7 +4,7 @@
 | Feature | Includes |
 |---|---|
 | Splash page | Route `/`: "Itera" as particle dust that gathers on load and makes way for the pointer; "Enter" or a click anywhere opens the Landing page, and the name's particles travel into its first shape |
-| Landing page | Route `/home`. Shader background that morphs on scroll, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", links to the six algorithms, "Coming soon" teasers for graphs and trees, footer; particles make way for the pointer, a click on the hero sends a ripple, and a playground sorts and searches live bars |
+| Landing page | Route `/home`. "See algorithms think." with a live field that bubble sorts over and over (click to reshuffle), shader background that morphs on scroll, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", links to the six algorithms, "Coming soon" teasers for graphs and trees, footer; particles make way for the pointer and a click on the hero sends a ripple |
 | Algorithms | Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane |
 | Visualizer | Particle bars (solid SVG as fallback) with highlights and a one-line explanation per step |
 | Playback Controls | Play/pause, step back, step forward, restart, speed 0.25x-4x |
