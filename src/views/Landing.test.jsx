@@ -77,13 +77,12 @@ test('the landing route renders its heading, both buttons and the shader', async
   expect(pauseButton()).not.toBeNull()
 })
 
-test('teases graphs and trees without linking to them', async () => {
+test('teases graphs without linking to them, and links trees to the Library', async () => {
   await renderLanding({ reducedMotion: true })
-  for (const kind of ['graph', 'tree']) {
-    const teaser = container.querySelector(`[data-morph="${kind}"]`)
-    expect(teaser.textContent).toContain('Coming soon.')
-    expect(teaser.querySelector('a')).toBeNull()
-  }
+  const graph = container.querySelector('[data-morph="graph"]')
+  expect(graph.textContent).toContain('Coming soon.')
+  expect(graph.querySelector('a')).toBeNull()
+  expect(container.querySelector('[data-morph="tree"] a').getAttribute('href')).toBe('/library/tree-traversals')
 })
 
 const gradient = () => container.querySelector('[data-testid="gradient"]')

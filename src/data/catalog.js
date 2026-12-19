@@ -24,6 +24,7 @@ const VISUALIZED = [
   'stack', 'queue', 'singly-linked-list',
   'hash-chaining', 'two-sum',
   'fibonacci', 'knapsack-01', 'lcs',
+  'tree-traversals', 'bst-insert',
 ]
 /** Covered by an Approach Sketch pattern (data/patterns.js). */
 const SKETCH = [
@@ -247,7 +248,8 @@ export const catalog = [
     ['tree-traversals', 'Traversals (pre, in, post, level order)', 'Visit every node in a set order.', 'O(n)', 'O(height)', 'b', 'binary-tree', 'Binary Tree Inorder Traversal;Binary Tree Level Order Traversal'],
     ['tree-height-diameter', 'Height and diameter', 'Heights of the two subtrees give both.', 'O(n)', 'O(height)', 'b', 'tree-traversals', 'Maximum Depth of Binary Tree;Diameter of Binary Tree'],
     ['lca', 'Lowest common ancestor', 'The deepest node with both targets below it.', 'O(n)', 'O(height)', 'i', 'tree-traversals', 'Lowest Common Ancestor of a Binary Tree;Lowest Common Ancestor of a BST'],
-    ['bst-operations', 'BST insert, delete and validate', 'Follow one path to change it; validate with bounds.', 'O(log n)|O(log n)|O(n)', 'O(height)', 'i', 'bst', 'Insert into a Binary Search Tree;Delete Node in a BST;Validate Binary Search Tree'],
+    ['bst-insert', 'BST insert', 'Walk down from the root and attach at the empty place.', 'O(1)|O(log n)|O(n)', 'O(n)', 'i', 'bst', 'Insert into a Binary Search Tree;Convert Sorted Array to Binary Search Tree'],
+    ['bst-operations', 'BST delete and validate', 'Removal relinks one path; validate with bounds.', 'O(log n)|O(log n)|O(n)', 'O(height)', 'i', 'bst', 'Delete Node in a BST;Validate Binary Search Tree'],
     ['avl-rotations', 'Balance checks and AVL rotations', 'Rotate where child heights differ by more than one.', 'O(1)|O(log n)|O(log n)', 'O(1)', 'a', 'avl-tree', 'Balanced Binary Tree;Convert Sorted List to Binary Search Tree'],
     ['tree-serialization', 'Serialize and deserialize', 'Write the tree with gaps marked, then read it back.', 'O(n)', 'O(n)', 'a', 'tree-traversals', 'Serialize and Deserialize Binary Tree;Serialize and Deserialize BST'],
     ['path-sum', 'Path sum', 'Carry a running total down each branch.', 'O(n)', 'O(height)', 'b', 'tree-traversals', 'Path Sum;Path Sum II;Path Sum III'],

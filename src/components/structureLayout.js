@@ -143,7 +143,42 @@ function table({ rows, cols, cells }, width, { roles }) {
   return { items, notes, height: 40 + rows.length * h + (bands - 1) * bandHeight }
 }
 
-const KINDS = { stack, queue, list, hash, table }
+// A binary tree: a value's column is its rank among all the values, so that nodes never move.
+function tree({ root, nodes, order, depth, out }, width, { roles }) {
+  const step = (width - 2 * PAD) / Math.max(order.length, 1)
+  const r = Math.max(Math.min(step / 2 - 1, 17), 10)
+  const rowHeight = 46
+  const byValue = new Map(nodes.map((node) => [node.value, node]))
+  const items = {}
+  const x = (value) => PAD + step / 2 + order.indexOf(value) * step
+  const place = (value, level) => {
+    const [px, py] = [x(value), 24 + level * rowHeight]
+    const id = `n${value}`
+    items[id] = { type: 'node', x: px, y: py, r, label: String(value), role: roles[id] }
+    const { left, right } = byValue.get(value)
+    for (const child of [left, right]) {
+      if (child === null) continue
+      const [cx, cy] = [x(child), py + rowHeight]
+      const length = Math.hypot(cx - px, cy - py)
+      const [ux, uy] = [(cx - px) / length, (cy - py) / length]
+      items[`e${child}`] = { type: 'line', from: [px + ux * r, py + uy * r], to: [cx - ux * r, cy - uy * r], dim: true }
+      place(child, level + 1)
+    }
+  }
+  if (root !== null) place(root, 0)
+
+  // The values visited so far, in order, wrapping to further rows.
+  const top = 24 + Math.max(depth, 1) * rowHeight
+  const perRow = Math.max(Math.floor((width - 2 * PAD) / 34), 1)
+  out.forEach((value, i) => {
+    const id = `o${i}`
+    items[id] = { type: 'box', x: PAD + 17 + (i % perRow) * 34, y: top + Math.floor(i / perRow) * 30, w: 30, h: 24, label: String(value), dim: true }
+  })
+  const rows = Math.ceil(order.length / perRow)
+  return { items, notes: [], height: top + rows * 30 }
+}
+
+const KINDS = { stack, queue, list, hash, table, tree }
 
 /**
  * @param {{kind: string, data: object, highlights: readonly {role: string, ids: string[], label?: string}[]}} snapshot

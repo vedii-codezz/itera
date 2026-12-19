@@ -123,7 +123,30 @@ function parseWords(fields) {
 
 const presetList = (list) => list.map(([id, name, fields]) => ({ id, name, fields }))
 
+const MAX_NODES = 15
+const MAX_KEY = 99
+
+function parseTree(fields) {
+  const tokens = String(fields.values ?? '').split(/[\s,]+/).filter(Boolean)
+  if (tokens.length === 0) return fail('values', 'Enter at least one value.')
+  if (tokens.length > MAX_NODES) return fail('values', `Too many values: ${tokens.length}. The most is ${MAX_NODES}.`)
+  const values = tokens.map((token) => between(token, -MAX_KEY, MAX_KEY))
+  const bad = values.indexOf(null)
+  if (bad >= 0) return fail('values', `Value ${bad + 1} ("${short(tokens[bad])}") must be a whole number from -${MAX_KEY} to ${MAX_KEY}.`)
+  return { ok: true, value: { values } }
+}
+
 export const structureInputs = {
+  'tree-values': {
+    fields: [{ name: 'values', label: `Values, inserted left to right, at most ${MAX_NODES}` }],
+    presets: presetList([
+      ['basic', 'Balanced', { values: '8, 3, 10, 1, 6, 14, 4' }],
+      ['chain', 'One-sided', { values: '1, 2, 3, 4, 5, 6' }],
+      ['repeats', 'Repeats', { values: '5, 3, 8, 3, 5, 9' }],
+      ['largest', 'Largest', { values: '50, 25, 75, 12, 37, 62, 87, 6, 18, 31, 43, 56, 68, 81, 93' }],
+    ]),
+    parse: parseTree,
+  },
   fibonacci: {
     fields: [{ name: 'n', label: `n, from 0 to ${MAX_TERM}` }],
     presets: presetList([

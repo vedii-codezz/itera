@@ -111,7 +111,7 @@ itera/
     engine/
       algorithms/      bubbleSort.js, insertionSort.js, mergeSort.js,
                        quickSort.js, binarySearch.js, kadane.js, selectionSort.js,
-                       heapSort.js, countingSort.js, linear.js, hashing.js, dp.js (+ *.test.js)
+                       heapSort.js, countingSort.js, linear.js, hashing.js, dp.js, trees.js (+ *.test.js)
       types.js         JSDoc shapes
       registry.js
       buildRun.js      drains a generator into the run cache
