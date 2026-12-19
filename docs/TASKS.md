@@ -55,6 +55,14 @@ Each task fits one sitting. Do milestones in order.
 - [ ] README: screenshots, live link, license
 - [ ] Demo script for viva and interviews
 
+## Approach Sketch, version 1 (APPROACH_SKETCH.md)
+- [x] `/sketch` route, nav link, paste box, picker, step list and controls
+- [x] Pattern data and fixed particle shares per slot, with tests
+- [x] Two pointers and sliding window end to end, with morph and fallbacks
+- [x] Hash map, binary search, stack, prefix sum, DP and BFS/DFS as data
+- [x] Keyword hint, with tests
+- [x] Browser check at 360px and 1280px, reduced motion and no WebGL
+
 ## Later (not MVP)
 - [ ] Graphs
 - [ ] Trees

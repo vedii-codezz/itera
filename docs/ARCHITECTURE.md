@@ -44,6 +44,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 | `/input` | Input Studio (also a panel on `/visualizer`, opened by "Edit input") |
 | `/race` | Race Mode |
 | `/library` | Algorithm Library |
+| `/sketch` | Approach Sketch |
 
 - React Router with normal (non-hash) URLs. `AppShell` is the layout route around every screen: skip link, top bar and `<main>`.
 - `App` holds the chosen algorithm and the applied input, so both survive moving between screens (not a reload).
@@ -51,7 +52,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 - TODO: how the chosen algorithm is passed to the Visualizer (path or query parameter).
 
 ## Landing page background
-- `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground` and `BarParticles` both use it.
+- `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground`, `BarParticles` and `SketchCanvas` all use it.
 - `BarParticles` sits behind the SVG of `Bars`, one canvas per view or lane. `barsParticles.js` (pure) takes positions from `barsLayout.js`, gives every bar a fixed share of particles, and compares two snapshots to find where a value came from. The engine and playback are unchanged.
 - Bar canvases draw only while particles travel, and not while off screen or the tab is hidden.
 - `ShaderBackground` draws on one fixed canvas.
@@ -60,6 +61,11 @@ registry (AlgorithmEntry)  +  input (values, target)
 - Shapes are placed from the DOM: `[data-morph]` sections and their `[data-block]` elements.
 - Frames are drawn while animating, and otherwise only on scroll or resize; never while the tab is hidden or the canvas is off screen.
 - No WebGL2, a shader that does not link, or a lost context shows the CSS gradient.
+
+## Approach Sketch
+- `data/patterns.js` holds every pattern as data; `components/sketchParticles.js` (pure) turns a keyframe into particles with a fixed share per slot.
+- `SketchCanvas` draws only while particles travel after a step (and once on resize or a new pattern), with 7000 particles at most, 2800 below 640px.
+- `usePlayback` moves over the keyframes. No engine code is involved.
 
 ## Libraries
 | Library | Reason |
@@ -94,10 +100,10 @@ itera/
       registry.js
       buildRun.js      drains a generator into the run cache
       raceSession.js   one run per Race Mode lane, lane position and winners
-    playback/          playbackController.js (no React), usePlayback.js
-    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js), BarParticles (+ barsParticles.js, particleRenderer.js), InputStudio
-    views/             Landing, Visualizer, RaceMode, AlgorithmLibrary
-    data/              presets.js, parseInput.js, randomValues.js
+    playback/          playbackController.js (no React), usePlayback.js, useShortcuts.js
+    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js), BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), InputStudio
+    views/             Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary
+    data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js
     styles/            index.css (palette and theme tokens)
     App.jsx
     main.jsx

@@ -14,6 +14,11 @@
 | Algorithm Library | One card per algorithm with summary and complexity; opens the Visualizer |
 | Theme | One dark theme |
 
+## Added after the MVP
+| Feature | Includes |
+|---|---|
+| Approach Sketch, version 1 | Paste a problem (kept in memory only), pick one of eight patterns (with a local keyword hint) and step through a particle sketch of the approach, never code. See [APPROACH_SKETCH.md](APPROACH_SKETCH.md) |
+
 ## Later (not MVP)
 - Graphs
 - Trees

@@ -45,6 +45,7 @@ test.each([
   ['/visualizer', 'Edit input', ['Visualizer']],
   ['/input', 'Values (integers', ['Input Studio']],
   ['/race', 'Binary Search and Kadane are not offered', ['Race Mode']],
+  ['/sketch', 'Pattern', ['Approach Sketch']],
   ['/library', 'Algorithm Library: coming soon', ['Library']],
 ])('%s renders its screen and marks its link', async (path, text, active) => {
   await render(path)

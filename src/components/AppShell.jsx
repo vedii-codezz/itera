@@ -7,6 +7,7 @@ const links = [
   ['/visualizer', 'Visualizer'],
   ['/input', 'Input Studio'],
   ['/race', 'Race Mode'],
+  ['/sketch', 'Approach Sketch'],
   ['/library', 'Library'],
 ]
 

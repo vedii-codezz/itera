@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { patterns } from '../data/patterns.js'
+import Sketch from './Sketch.jsx'
+
+let root
+let container
+
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) // no WebGL
+  container = document.body.appendChild(document.createElement('div'))
+  root = createRoot(container)
+  act(() => root.render(<Sketch />))
+})
+afterEach(() => {
+  act(() => root.unmount())
+  container.remove()
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
+
+const button = (name) => [...container.querySelectorAll('button')].find((b) => b.textContent === name)
+const click = (name) => act(() => button(name).click())
+const caption = () => container.querySelector('[data-caption]').textContent
+const current = () => container.querySelector('[aria-current="step"]').textContent
+const captions = (id) => patterns.find((p) => p.id === id).keyframes.map((k) => k.caption)
+const set = (element, value, type) =>
+  act(() => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value').set.call(element, value)
+    element.dispatchEvent(new Event(type, { bubbles: true }))
+  })
+const select = () => container.querySelector('select')
+
+test('Next, Previous, Restart and the step list move through the keyframes', () => {
+  const list = captions('two-pointers')
+  expect(caption()).toBe(list[0])
+  expect(button('Previous').disabled).toBe(true)
+  click('Next')
+  expect(caption()).toBe(list[1])
+  expect(current()).toBe(`2.${list[1]}`)
+  click('Previous')
+  expect(caption()).toBe(list[0])
+  click(`4.${list[3]}`)
+  expect(caption()).toBe(list[3])
+  click('Restart')
+  expect(caption()).toBe(list[0])
+})
+
+test('arrow keys step, but not while typing', () => {
+  const press = (target) => act(() => void target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })))
+  press(container.querySelector('textarea'))
+  expect(current()).toContain('1.')
+  press(document.body)
+  expect(current()).toContain('2.')
+})
+
+test('auto-play advances slowly and stops at the last step', () => {
+  vi.useFakeTimers()
+  click('Auto-play')
+  act(() => vi.advanceTimersByTime(2000))
+  expect(current()).toContain('1.')
+  act(() => vi.advanceTimersByTime(60000))
+  expect(current()).toContain(`${captions('two-pointers').length}.`)
+  expect(button('Auto-play').disabled).toBe(true)
+})
+
+test('pasted text only suggests; choosing the pattern restarts at step 1', () => {
+  set(container.querySelector('textarea'), 'longest substring', 'input')
+  expect(select().value).toBe('two-pointers')
+  click('Next')
+  click('Use Sliding window')
+  expect(select().value).toBe('sliding-window')
+  expect(caption()).toBe(captions('sliding-window')[0])
+  expect(current()).toContain('1.')
+})
+
+test('without WebGL the gradient and the text remain', () => {
+  const picture = container.querySelector('[role="img"]')
+  expect(picture.className).toContain('hero-gradient')
+  expect(picture.querySelector('canvas')).toBeNull()
+  expect(picture.getAttribute('aria-label')).toContain('step 1 of')
+})
