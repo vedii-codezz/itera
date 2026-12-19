@@ -15,9 +15,10 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, played by 1 PlaybackSt
 ## AlgorithmEntry (static, in the registry)
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane`, `selection`, `heap-sort`, `counting-sort` |
+| `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane`, `selection`, `heap-sort`, `counting-sort`, `stack`, `queue`, `singly-linked-list` |
 | `name` | string | Display name |
-| `category` | `'sorting' \| 'searching' \| 'array'` | Race Mode accepts `sorting` only |
+| `category` | `'sorting' \| 'searching' \| 'array' \| 'structure'` | Race Mode accepts `sorting` only |
+| `input` | string, optional | A kind in `data/structureInputs.js`. Absent means a plain array; present, `run` takes the parsed value of that kind |
 | `summary` | string | One-line idea, for the Algorithm Library |
 | `about` | string | Plain-language explanation, for the detail page |
 | `useWhen`, `avoidWhen` | string | When to use it, and when not to |
@@ -43,6 +44,16 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, played by 1 PlaybackSt
 | `status` | `'visualized' \| 'sketch' \| 'planned'` | `visualized` is exactly the registry |
 | `problems` | string[] | 2 to 4 names, no problem text |
 | `stable`, `inPlace` | boolean | Sorts only |
+
+## StructureSnapshot (anything but an array)
+Same `line`, `explanation`, `metrics` and `done` as a Snapshot; `kind` and `data` replace `array`. Highlights are `{ role, ids, label? }`, and ids stay with their item from step to step.
+
+| `kind` | `data` |
+|---|---|
+| `stack`, `queue` | `{ nodes: {id, value}[], size }` (`size`: the most it ever holds) |
+| `list` | `{ nodes: {id, value, next}[], head, size }` |
+
+Roles: `compare`, `swap`, `sorted`, `pivot`, `found`, plus `visit`, `enqueue`, `push`, `pop`.
 
 ## Snapshot (immutable, one per step)
 | Field | Type | Notes |

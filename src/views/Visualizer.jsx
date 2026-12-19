@@ -5,6 +5,8 @@ import InputStudio from '../components/InputStudio.jsx'
 import MetricsPanel from '../components/MetricsPanel.jsx'
 import PlaybackControls from '../components/PlaybackControls.jsx'
 import PseudocodePanel from '../components/PseudocodePanel.jsx'
+import StructureInput from '../components/StructureInput.jsx'
+import StructureView from '../components/StructureView.jsx'
 import { buildRun } from '../engine/buildRun.js'
 import { algorithms } from '../engine/registry.js'
 import { usePlayback } from '../playback/usePlayback.js'
@@ -30,18 +32,25 @@ function Select({ label, value, onChange, options }) {
   )
 }
 
-// `input` is the applied input. Input Studio replaces the object, which builds a new run.
-export default function Visualizer({ algorithmId, setAlgorithmId, input, setInput }) {
+// `input` and `structures` hold the applied inputs. Input Studio replaces the object, which builds a new run.
+export default function Visualizer({ algorithmId, setAlgorithmId, input, setInput, structures, setStructure }) {
   const [editing, setEditing] = useState(false)
   const editButton = useRef(null)
   const studioId = useId()
 
   const entry = algorithms.find((a) => a.id === algorithmId)
+  const applied = entry.input ? structures[entry.input] : input
   // The same array between renders: a new one would reset playback.
-  const snapshots = useMemo(
-    () => buildRun(entry.run(input.values, entry.needsTarget ? input.target : undefined)).snapshots,
-    [entry, input],
-  )
+  const snapshots = useMemo(() => {
+    const run = entry.input
+      ? entry.run(applied.value)
+      : entry.run(applied.values, entry.needsTarget ? applied.target : undefined)
+    return buildRun(run).snapshots
+  }, [entry, applied])
+  const close = () => {
+    setEditing(false)
+    editButton.current.focus()
+  }
   const hasAux = useMemo(() => snapshots.some((s) => s.aux), [snapshots])
 
   const playback = usePlayback(snapshots)
@@ -56,7 +65,7 @@ export default function Visualizer({ algorithmId, setAlgorithmId, input, setInpu
         <h1 className="sr-only">Visualizer</h1>
         <div className="flex flex-wrap items-center gap-4">
           <Select label="Algorithm" value={algorithmId} onChange={setAlgorithmId} options={algorithms} />
-          <p className="text-sm">Input: {input.name}</p>
+          <p className="text-sm">Input: {applied.name}</p>
           <button
             type="button"
             ref={editButton}
@@ -70,23 +79,37 @@ export default function Visualizer({ algorithmId, setAlgorithmId, input, setInpu
           </button>
         </div>
         <div id={studioId} hidden={!editing}>
-          {editing && (
-            <InputStudio
-              applied={input}
-              entry={entry}
-              onApply={(next) => {
-                setInput(next)
-                setEditing(false)
-                editButton.current.focus()
-              }}
-            />
-          )}
+          {editing &&
+            (entry.input ? (
+              <StructureInput
+                key={entry.input}
+                kind={entry.input}
+                applied={applied}
+                onApply={(next) => {
+                  setStructure(entry.input, next)
+                  close()
+                }}
+              />
+            ) : (
+              <InputStudio
+                applied={input}
+                entry={entry}
+                onApply={(next) => {
+                  setInput(next)
+                  close()
+                }}
+              />
+            ))}
         </div>
 
         {/* DOM order is the mobile order in docs/DESIGN.md; wide screens place the panels on the right. */}
         <div className="grid gap-4 min-[900px]:grid-cols-[2fr_1fr] min-[900px]:grid-rows-[auto_1fr_auto]">
           <div className="min-w-0 min-[900px]:row-span-2">
-            <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} />
+            {entry.input ? (
+              <StructureView key={entry.id} snapshots={snapshots} index={playback.index} speed={speed} />
+            ) : (
+              <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} />
+            )}
             {/* Announced when stepping, not on every tick of playback. */}
             <p aria-live={playback.isPlaying ? 'off' : 'polite'} className="mt-2 min-h-12 font-mono text-[14px]">
               {snapshot.explanation}

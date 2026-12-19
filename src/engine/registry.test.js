@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest'
+import { layoutStructure } from '../components/structureLayout.js'
+import { structureInputs } from '../data/structureInputs.js'
 import { algorithmSketches } from '../data/algorithmSketches.js'
 import { buildRun } from './buildRun.js'
 import { algorithms, featured } from './registry.js'
@@ -15,6 +17,7 @@ test('states both Quick Sort space bounds', () => {
 test('lists the algorithms in SPEC order, the first six on the Landing page', () => {
   expect(algorithms.map((a) => a.id)).toEqual([
     'bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane', 'selection', 'heap-sort', 'counting-sort',
+    'stack', 'queue', 'singly-linked-list',
   ])
   expect(featured.map((a) => a.id)).toEqual(['bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane'])
 })
@@ -23,7 +26,7 @@ test('every algorithm has a Library sketch', () => {
   for (const { id } of algorithms) expect(algorithmSketches[id], id).toBeDefined()
 })
 
-describe.each(algorithms)('registry entry $id', (entry) => {
+describe.each(algorithms.filter((a) => !a.input))('registry entry $id', (entry) => {
   test('has the Algorithm Library text, and stable and in-place for sorts only', () => {
     for (const key of ['about', 'useWhen', 'avoidWhen']) expect(entry[key]).toMatch(/\S/)
     const type = entry.category === 'sorting' ? 'boolean' : 'undefined'
@@ -68,5 +71,36 @@ describe.each(algorithms)('registry entry $id', (entry) => {
     const start = () => buildRun(entry.run([2, 1]))
     if (entry.needsTarget) expect(start).toThrow(/needs a numeric target/)
     else expect(start).not.toThrow()
+  })
+})
+
+describe.each(algorithms.filter((a) => a.input))('registry entry $id', (entry) => {
+  const { presets, parse } = structureInputs[entry.input]
+
+  test('has the Library text, complexity, pseudocode, metrics and an input kind', () => {
+    for (const key of ['name', 'summary', 'about', 'useWhen', 'avoidWhen']) expect(entry[key]).toMatch(/\S/)
+    expect(Object.keys(entry.complexity)).toEqual(['best', 'average', 'worst', 'space'])
+    expect(entry.pseudocode.length).toBeGreaterThan(0)
+    expect(entry.metrics.length).toBeGreaterThan(0)
+  })
+
+  test.each(presets)('runs the $name preset: frozen, deterministic, within the cap, ends done', ({ fields }) => {
+    const { ok, value } = parse(fields)
+    expect(ok).toBe(true)
+    const { snapshots, truncated } = buildRun(entry.run(value))
+    expect(truncated).toBe(false)
+    expect(snapshots).toEqual(buildRun(entry.run(value)).snapshots)
+    expect(snapshots.map((s) => s.done).indexOf(true)).toBe(snapshots.length - 1)
+    for (const s of snapshots) {
+      expect(Object.isFrozen(s) && Object.isFrozen(s.data) && Object.isFrozen(s.highlights)).toBe(true)
+      expect(Object.keys(s.metrics)).toEqual(entry.metrics)
+      expect(entry.pseudocode[s.line]).toBeDefined()
+      expect(s.explanation).not.toBe('')
+      for (const width of [320, 900]) {
+        const { items, height } = layoutStructure(s, width)
+        expect(height).toBeGreaterThan(0)
+        for (const item of Object.values(items)) expect(item.type).toMatch(/^(box|node|line)$/)
+      }
+    }
   })
 })

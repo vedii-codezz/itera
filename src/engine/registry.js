@@ -8,6 +8,7 @@ import { selectionSort, selectionSortPseudocode } from './algorithms/selectionSo
 import { heapSort, heapSortPseudocode } from './algorithms/heapSort.js'
 import { countingSort, countingSortPseudocode } from './algorithms/countingSort.js'
 
+import { linkedList, linkedListPseudocode, queue, queuePseudocode, stack, stackPseudocode } from './algorithms/linear.js'
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
   {
@@ -158,6 +159,54 @@ export const algorithms = [
     needsTarget: false,
     requiresSorted: false,
     run: countingSort,
+  },
+  {
+    id: 'stack',
+    name: 'Stack',
+    category: 'structure',
+    summary: 'Last in, first out: values are pushed and popped at the same end.',
+    about: 'A stack only lets you touch its top. push puts a value there, pop takes it off and peek reads it, each in one step.',
+    useWhen: 'The latest thing must be handled first: undo, function calls, matching brackets.',
+    avoidWhen: 'You need the oldest value or any value in the middle.',
+    complexity: { best: 'O(1)', average: 'O(1)', worst: 'O(1)', space: 'O(n)' },
+    pseudocode: stackPseudocode,
+    metrics: ['operations', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'stack-operations',
+    run: stack,
+  },
+  {
+    id: 'queue',
+    name: 'Queue',
+    category: 'structure',
+    summary: 'First in, first out: values join at the back and leave from the front.',
+    about: 'A queue serves in order of arrival. enqueue adds at the back, dequeue takes the front and peek reads the front, each in one step.',
+    useWhen: 'Work must be handled in the order it arrived, or a search spreads level by level.',
+    avoidWhen: 'The most urgent item, not the oldest, must go first: use a priority queue.',
+    complexity: { best: 'O(1)', average: 'O(1)', worst: 'O(1)', space: 'O(n)' },
+    pseudocode: queuePseudocode,
+    metrics: ['operations', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'queue-operations',
+    run: queue,
+  },
+  {
+    id: 'singly-linked-list',
+    name: 'Linked list',
+    category: 'structure',
+    summary: 'Nodes that each point to the next, so adding at the head is one step.',
+    about: 'Each node holds a value and a pointer to the next node. Adding at the head only moves two pointers. Adding at the tail, finding or removing by value walks from the head, one node at a time, which is O(n).',
+    useWhen: 'Values are added and removed at the front often, and the size changes a lot.',
+    avoidWhen: 'You need the value at a position: there is no jumping to it.',
+    complexity: { best: 'O(1)', average: 'O(1)', worst: 'O(1)', space: 'O(n)' },
+    pseudocode: linkedListPseudocode,
+    metrics: ['visits', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'list-operations',
+    run: linkedList,
   },
 ]
 

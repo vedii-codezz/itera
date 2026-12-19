@@ -1,0 +1,105 @@
+// Pure: turns a structure snapshot into shapes, in pixels. The same item keeps the same id from step
+// to step, so its particles travel with it.
+
+const PAD = 12
+
+/** @typedef {{type: 'box', x: number, y: number, w: number, h: number, label?: string, role?: string}
+ *            | {type: 'node', x: number, y: number, r: number, label?: string, role?: string}
+ *            | {type: 'line', from: [number, number], to: [number, number], label?: string, role?: string}} Item */
+/** @typedef {{items: Record<string, Item>, notes: {x: number, y: number, text: string}[], height: number}} Layout */
+
+/** The role and the pointer name of every marked id. */
+function marks(highlights) {
+  const roles = {}
+  const names = {}
+  for (const { role, ids, label } of highlights) {
+    for (const id of ids) {
+      roles[id] = role
+      if (label) (names[id] ??= []).push(label)
+    }
+  }
+  return { roles, names }
+}
+
+// A stack grows upwards from the floor; the top is named.
+function stack({ nodes, size }, width, { roles }) {
+  const rows = Math.max(size, 1)
+  const w = Math.min(120, width / 3)
+  const step = 30
+  const floor = PAD + rows * step
+  const items = { floor: { type: 'line', from: [width / 2 - w / 2 - 8, floor + 2], to: [width / 2 + w / 2 + 8, floor + 2] } }
+  const notes = []
+  nodes.forEach((node, i) => {
+    const y = floor - step / 2 - i * step
+    items[node.id] = { type: 'box', x: width / 2, y, w, h: step - 8, label: String(node.value), role: roles[node.id] }
+    if (i === nodes.length - 1) notes.push({ x: width / 2 + w / 2 + 28, y: y + 4, text: 'top' })
+  })
+  return { items, notes, height: floor + PAD }
+}
+
+// A queue stands in one row, the front on the left.
+function queue({ nodes, size }, width, { roles }) {
+  const step = Math.min(56, (width - 2 * PAD) / Math.max(size, 1))
+  const items = {}
+  const notes = []
+  nodes.forEach((node, i) => {
+    const x = PAD + step / 2 + i * step
+    items[node.id] = { type: 'box', x, y: 60, w: step - 6, h: 40, label: String(node.value), role: roles[node.id] }
+  })
+  if (nodes.length > 0) {
+    notes.push({ x: PAD + step / 2, y: 26, text: 'front' })
+    // One node is both ends.
+    const x = PAD + step / 2 + (nodes.length - 1) * step
+    notes.push({ x, y: nodes.length > 1 ? 26 : 100, text: 'back' })
+  }
+  return { items, notes, height: 112 }
+}
+
+// A linked list: nodes joined by their `next` arrows, wrapping to further rows when narrow.
+function list({ nodes, head, size }, width, { roles, names }) {
+  const perRow = Math.max(Math.min(size, Math.floor((width - 2 * PAD) / 56)), 1)
+  const step = (width - 2 * PAD) / perRow
+  const rowHeight = 84
+  const r = 17
+  const at = (i) => [PAD + step / 2 + (i % perRow) * step, 40 + Math.floor(i / perRow) * rowHeight]
+  const where = new Map(nodes.map((node, i) => [node.id, i]))
+  const items = {}
+  const notes = []
+  nodes.forEach((node, i) => {
+    const [x, y] = at(i)
+    items[node.id] = { type: 'node', x, y, r, label: String(node.value), role: roles[node.id] }
+    const text = [node.id === head ? 'head' : null, ...(names[node.id] ?? [])].filter(Boolean)
+    if (text.length > 0) notes.push({ x, y: y + r + 16, text: text.join(' ') })
+    if (node.next !== null && where.has(node.next)) {
+      const [nx, ny] = at(where.get(node.next))
+      const length = Math.hypot(nx - x, ny - y)
+      const [ux, uy] = [(nx - x) / length, (ny - y) / length]
+      const end = [nx - ux * (r + 3), ny - uy * (r + 3)]
+      // A backward arrow runs a little higher, so that it can be told from a forward one.
+      const lift = nx < x && ny === y ? -10 : 0
+      items[`${node.id}>`] = { type: 'line', from: [x + ux * (r + 3), y + uy * (r + 3) + lift], to: [end[0], end[1] + lift] }
+      for (const [side, angle] of [['a', 2.6], ['b', -2.6]]) {
+        const cos = Math.cos(angle)
+        const sin = Math.sin(angle)
+        items[`${node.id}>${side}`] = {
+          type: 'line',
+          from: [end[0], end[1] + lift],
+          to: [end[0] + 7 * (ux * cos - uy * sin), end[1] + lift + 7 * (ux * sin + uy * cos)],
+        }
+      }
+    }
+  })
+  const rows = Math.ceil(Math.max(size, 1) / perRow)
+  return { items, notes, height: rows * rowHeight }
+}
+
+const KINDS = { stack, queue, list }
+
+/**
+ * @param {{kind: string, data: object, highlights: readonly {role: string, ids: string[], label?: string}[]}} snapshot
+ * @param {number} width in pixels
+ * @returns {Layout}
+ */
+export function layoutStructure({ kind, data, highlights }, width) {
+  return KINDS[kind](data, width, marks(highlights))
+}

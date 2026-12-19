@@ -28,7 +28,7 @@ operation named in the idea. An entry that belongs to two categories is listed o
 
 | Name | Status | Level | Idea | Time | Space | Prerequisites | Practice |
 |---|---|---|---|---|---|---|---|
-| Singly linked list | planned | beginner | Nodes each point to the next; insert at the head in one step. | O(1) / O(1) / O(1) | O(n) |  | Design Linked List; Delete Node in a Linked List |
+| Singly linked list | visualized | beginner | Nodes each point to the next; insert at the head in one step. | O(1) / O(1) / O(1) | O(n) |  | Design Linked List; Delete Node in a Linked List |
 | Doubly linked list | planned | intermediate | Nodes point both ways, so a known node is removed in one step. | O(1) / O(1) / O(1) | O(n) | singly-linked-list | Design Browser History; Flatten a Multilevel Doubly Linked List |
 | Circular linked list | planned | intermediate | The last node points back to the first; insert after a node in one step. | O(1) / O(1) / O(1) | O(n) | singly-linked-list | Insert into a Sorted Circular Linked List; Josephus Problem |
 
@@ -36,14 +36,14 @@ operation named in the idea. An entry that belongs to two categories is listed o
 
 | Name | Status | Level | Idea | Time | Space | Prerequisites | Practice |
 |---|---|---|---|---|---|---|---|
-| Stack | sketch | beginner | Last in, first out; push and pop at one end. | O(1) / O(1) / O(1) | O(n) | static-array | Valid Parentheses; Baseball Game |
+| Stack | visualized | beginner | Last in, first out; push and pop at one end. | O(1) / O(1) / O(1) | O(n) | static-array | Valid Parentheses; Baseball Game |
 | Monotonic stack | sketch | intermediate | A stack kept in order, popping what can no longer be an answer; over n items. | O(n) / O(n) / O(n) | O(n) | stack | Next Greater Element; Daily Temperatures; Largest Rectangle in Histogram |
 
 ### Queue
 
 | Name | Status | Level | Idea | Time | Space | Prerequisites | Practice |
 |---|---|---|---|---|---|---|---|
-| Queue | planned | beginner | First in, first out; add at the back, take from the front. | O(1) / O(1) / O(1) | O(n) | static-array | Number of Recent Calls; Time Needed to Buy Tickets |
+| Queue | visualized | beginner | First in, first out; add at the back, take from the front. | O(1) / O(1) / O(1) | O(n) | static-array | Number of Recent Calls; Time Needed to Buy Tickets |
 | Circular queue | planned | intermediate | A queue in a fixed array whose ends wrap around. | O(1) / O(1) / O(1) | O(k) | queue | Design Circular Queue; Gas Station |
 | Deque | planned | intermediate | Add and remove at both ends. | O(1) / O(1) / O(1) | O(n) | queue | Design Circular Deque; Design Front Middle Back Queue |
 | Priority queue | planned | intermediate | Always takes the most urgent item first; usually a heap. | O(1) / O(log n) / O(log n) | O(n) | heap | Last Stone Weight; Kth Largest Element in a Stream |
