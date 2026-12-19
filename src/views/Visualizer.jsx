@@ -1,13 +1,10 @@
 import { Pencil } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import Bars from '../components/Bars.jsx'
 import InputStudio from '../components/InputStudio.jsx'
 import MetricsPanel from '../components/MetricsPanel.jsx'
 import PlaybackControls from '../components/PlaybackControls.jsx'
 import PseudocodePanel from '../components/PseudocodePanel.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
-import { presets } from '../data/presets.js'
 import { buildRun } from '../engine/buildRun.js'
 import { algorithms } from '../engine/registry.js'
 import { usePlayback } from '../playback/usePlayback.js'
@@ -33,10 +30,8 @@ function Select({ label, value, onChange, options }) {
   )
 }
 
-export default function Visualizer() {
-  const [algorithmId, setAlgorithmId] = useState(algorithms[0].id)
-  // The applied input. Input Studio replaces the object, which builds a new run.
-  const [input, setInput] = useState(presets[0])
+// `input` is the applied input. Input Studio replaces the object, which builds a new run.
+export default function Visualizer({ algorithmId, setAlgorithmId, input, setInput }) {
   const [editing, setEditing] = useState(false)
   const editButton = useRef(null)
   const studioId = useId()
@@ -56,15 +51,8 @@ export default function Visualizer() {
   useEffect(() => setSpeed(speed), [setSpeed, speed])
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-4 px-4 py-4">
-      <header className="flex items-center justify-between">
-        <Link to="/" className={`font-semibold tracking-widest ${focusRing}`}>
-          ITERA
-        </Link>
-        <ThemeToggle />
-      </header>
-
-      <main className="flex flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4">
+      <div className="flex flex-col gap-4">
         <h1 className="sr-only">Visualizer</h1>
         <div className="flex flex-wrap items-center gap-4">
           <Select label="Algorithm" value={algorithmId} onChange={setAlgorithmId} options={algorithms} />
@@ -114,7 +102,7 @@ export default function Visualizer() {
             <PseudocodePanel lines={entry.pseudocode} snapshots={snapshots} index={playback.index} />
           </div>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

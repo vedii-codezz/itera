@@ -41,11 +41,12 @@ registry (AlgorithmEntry)  +  input (values, target)
 |---|---|
 | `/` | Landing page |
 | `/visualizer` | Visualizer |
-| `/input` | Input Studio (not built: for now it is a panel on `/visualizer`, opened by "Edit input") |
+| `/input` | Input Studio (also a panel on `/visualizer`, opened by "Edit input") |
 | `/race` | Race Mode |
 | `/library` | Algorithm Library |
 
-- React Router with normal (non-hash) URLs.
+- React Router with normal (non-hash) URLs. `AppShell` is the layout route around every screen: skip link, top bar and `<main>`.
+- `App` holds the chosen algorithm and the applied input, so both survive moving between screens (not a reload).
 - Vercel needs a rewrite of all paths to `/index.html`, so that refreshing a route does not return 404.
 - TODO: how the chosen algorithm is passed to the Visualizer (path or query parameter).
 
@@ -90,7 +91,7 @@ itera/
       registry.js
       buildRun.js      drains a generator into the run cache
     playback/          playbackController.js (no React), usePlayback.js
-    components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), HeroBackground, ShaderBackground, ThemeToggle, InputStudio
+    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), HeroBackground, ShaderBackground, ThemeToggle, InputStudio
     views/             Landing, Visualizer, RaceMode, AlgorithmLibrary
     data/              presets.js, parseInput.js, randomValues.js
     styles/            index.css (theme tokens), theme.js, palette.js (hex for the shader)

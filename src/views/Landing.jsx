@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import HeroBackground from '../components/HeroBackground.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
 import { algorithms } from '../engine/registry.js'
 
 const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2'
@@ -11,20 +10,8 @@ const button = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6
 
 export default function Landing() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between px-6 py-4">
-        <Link to="/" className={`font-semibold tracking-widest ${focusRing}`}>
-          ITERA
-        </Link>
-        <div className="flex items-center gap-4">
-          <Link to="/library" className={`inline-flex min-h-10 items-center ${focusRing}`}>
-            Library
-          </Link>
-          <ThemeToggle />
-        </div>
-      </header>
-
-      <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col">
         <section className="relative flex flex-1 flex-col items-center justify-center px-6 py-20 text-center text-milky">
           <HeroBackground />
           <div className="relative z-10 flex w-full flex-col items-center gap-6">
@@ -60,7 +47,7 @@ export default function Landing() {
             </li>
           ))}
         </ul>
-      </main>
+      </div>
 
       <footer className="flex flex-col gap-2 px-6 py-4 text-sm text-text-muted sm:flex-row sm:justify-between">
         <a href="https://github.com/vedii-codezz/itera" className={focusRing}>
