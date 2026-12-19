@@ -65,14 +65,17 @@ test('a bad operation is explained, and nothing changes', async ({ page }) => {
   await expect(page.getByText('Input: Push and pop')).toBeVisible()
 })
 
-test('structure pages have no serious axe violations', async ({ page }) => {
-  await page.goto('/library/singly-linked-list')
-  await page.getByRole('button', { name: 'Open in Visualizer' }).click()
-  await page.getByRole('button', { name: 'Edit input' }).click()
-  await page.getByRole('button', { name: 'Step forward' }).click()
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id)).toEqual([])
-})
+// One of each kind of drawing.
+for (const id of ['stack', 'singly-linked-list', 'hash-chaining', 'lcs', 'tree-traversals', 'dijkstra']) {
+  test(`${id} in the Visualizer has no serious axe violations`, async ({ page }) => {
+    await page.goto(`/library/${id}`)
+    await page.getByRole('button', { name: 'Open in Visualizer' }).click()
+    await page.getByRole('button', { name: 'Edit input' }).click()
+    await page.getByRole('button', { name: 'Step forward' }).click()
+    const { violations } = await new AxeBuilder({ page }).analyze()
+    expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id)).toEqual([])
+  })
+}
 
 test('with reduced motion a structure is a still drawing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })

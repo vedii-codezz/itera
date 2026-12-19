@@ -17,6 +17,9 @@
 | Theme | One dark theme |
 | Not found | An unknown address shows "Page not found" with links to the Splash and Landing pages |
 
+## Snapshot kinds
+A run is a list of snapshots, one per step. A snapshot of an array has `array`; every other one has a `kind` (`stack`, `queue`, `list`, `hash`, `table`, `tree` or `graph`) and `data`. Highlight roles: `compare`, `swap`, `sorted`, `pivot`, `found`, and for the other kinds `visit`, `enqueue`, `push`, `pop`, `relax`, `collision`, `fill`, `path`. The shape of each kind is in [DATA_MODEL.md](DATA_MODEL.md).
+
 ## Added after the MVP
 | Feature | Includes |
 |---|---|

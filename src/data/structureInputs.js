@@ -190,12 +190,12 @@ export const structureInputs = {
   graph: graphInput(false, [
     ['basic', 'Two branches', 'A-B, A-C, B-D, C-E, D-E, E-F'],
     ['split', 'Disconnected', 'A-B, B-C, D-E'],
-    ['largest', 'Largest', 'A-B, A-C, A-D, B-E, B-F, C-G, C-H, D-I, E-J, F-J, G-K, H-K, I-L, J-L, K-L'],
+    ['largest', 'Largest', 'A-B, B-E, E-J, J-F, F-B, J-L, L-I, I-D, D-A, L-K, K-G, G-C, C-A, K-H, H-C'],
   ]),
   'weighted-graph': graphInput(true, [
     ['basic', 'Cheaper detour', 'A-B:4, A-C:1, C-B:2, B-D:5, C-D:8, D-E:3'],
     ['split', 'Disconnected', 'A-B:2, B-C:2, D-E:1'],
-    ['largest', 'Largest', 'A-B:4, A-C:2, A-D:7, B-E:3, B-F:8, C-G:5, C-H:9, D-I:1, E-J:6, F-J:2, G-K:4, H-K:3, I-L:8, J-L:5, K-L:1'],
+    ['largest', 'Largest', 'A-B:4, B-E:3, E-J:6, J-F:2, F-B:8, J-L:5, L-I:8, I-D:1, D-A:7, L-K:1, K-G:4, G-C:5, C-A:2, K-H:3, H-C:9'],
   ]),
   'tree-values': {
     fields: [{ name: 'values', label: `Values, inserted left to right, at most ${MAX_NODES}` }],

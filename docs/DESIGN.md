@@ -184,7 +184,7 @@ The hero's text sits on `bg` beside or above the field; particles cross it only 
 
 ### Page content
 - Hero, sorting, searching, array, graph and tree sections, a closing "Open visualizer" button, then the footer.
-- The first six algorithm names from the registry are links in the hero, to their Library pages. The sections below link to the Visualizer with the algorithm chosen.
+- The first six algorithm names from the registry are links in the hero, to their Library pages. The sorting, searching and array sections below link to the Visualizer (without choosing the algorithm yet: TODO); the graph and tree sections link to Library pages.
 - Footer: GitHub link. Author and license: TODO.
 - The Landing page has the same top bar as every screen. The Splash page has none.
 
