@@ -39,20 +39,21 @@ registry (AlgorithmEntry)  +  input (values, target)
 ## Routes
 | Route | Screen |
 |---|---|
-| `/` | Landing page |
+| `/` | Splash page (outside `AppShell`) |
+| `/home` | Landing page |
 | `/visualizer` | Visualizer |
 | `/input` | Input Studio (also a panel on `/visualizer`, opened by "Edit input") |
 | `/race` | Race Mode |
 | `/library` | Algorithm Library |
 | `/sketch` | Approach Sketch |
 
-- React Router with normal (non-hash) URLs. `AppShell` is the layout route around every screen: skip link, top bar and `<main>`.
+- React Router with normal (non-hash) URLs. `AppShell` is the layout route around every screen but the Splash page: skip link, top bar and `<main>`.
 - `App` holds the chosen algorithm and the applied input, so both survive moving between screens (not a reload).
 - `vercel.json` rewrites all paths to `/index.html`, so that refreshing a route does not return 404. Real files are served first.
 - TODO: how the chosen algorithm is passed to the Visualizer (path or query parameter).
 
 ## Landing page background
-- `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground`, `BarParticles` and `SketchCanvas` all use it.
+- `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground`, `BarParticles`, `SketchCanvas` and `SplashWord` all use it.
 - `BarParticles` sits behind the SVG of `Bars`, one canvas per view or lane. `barsParticles.js` (pure) takes positions from `barsLayout.js`, gives every bar a fixed share of particles, and compares two snapshots to find where a value came from. The engine and playback are unchanged.
 - Bar canvases draw only while particles travel, and not while off screen or the tab is hidden.
 - `ShaderBackground` draws on one fixed canvas.
@@ -67,6 +68,11 @@ registry (AlgorithmEntry)  +  input (values, target)
 - `SketchCanvas` draws only while particles travel after a step (and once on resize or a new pattern), with 7000 particles at most, 2800 below 640px.
 - `usePlayback` moves over the keyframes. No engine code is involved.
 
+## Splash page
+- `SplashWord` draws "Itera" in Oswald on a hidden canvas once the font has loaded, and `splashParticles.js` (pure) samples at most 7000 points from it (2800 below 640px).
+- Spring and pointer forces run on the CPU, only while particles move. The idle drift is the renderer's own, so nothing is uploaded at rest. No frames while the tab is hidden; with reduced motion, one still frame.
+- Without WebGL2, or if the font or a canvas fails, the word is plain Oswald text.
+
 ## Libraries
 | Library | Reason |
 |---|---|
@@ -78,6 +84,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 | React Router (`react-router`) | Clean, shareable URLs for each screen |
 | ShaderGradient (`@shadergradient/react`) | Unused since the Landing page has its own shader; can be removed |
 | `three`, `@react-three/fiber`, `three-stdlib`, `camera-controls` | Only needed by ShaderGradient; can be removed with it |
+| Oswald (`@fontsource-variable/oswald`, OFL-1.1) | Self-hosted wordmark font |
 | SVG | Crisp, inspectable, accessible drawing at this data size |
 | Lucide (`lucide-react`) | Consistent icon set |
 | Vitest | Unit tests that share the Vite config |
@@ -101,8 +108,8 @@ itera/
       buildRun.js      drains a generator into the run cache
       raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js, useShortcuts.js
-    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js), BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), InputStudio
-    views/             Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary
+    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js), BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), SplashWord (+ splashParticles.js), InputStudio
+    views/             Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary
     data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js
     styles/            index.css (palette and theme tokens)
     App.jsx

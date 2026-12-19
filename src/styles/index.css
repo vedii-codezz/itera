@@ -14,6 +14,8 @@
   --color-sage: #838378;
   --color-sand: #c4baa4;
   --color-wine: #6d0e13;
+  /* The wordmark. Self-hosted: see main.jsx. */
+  --font-display: 'Oswald Variable', system-ui, sans-serif;
 }
 
 /* Roles. Text is only ever fog, snow or sand; ash, sage and wine are not text colours. */

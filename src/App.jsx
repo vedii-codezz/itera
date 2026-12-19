@@ -7,6 +7,7 @@ import { algorithms } from './engine/registry.js'
 import Landing from './views/Landing.jsx'
 import RaceMode from './views/RaceMode.jsx'
 import Sketch from './views/Sketch.jsx'
+import Splash from './views/Splash.jsx'
 import Visualizer from './views/Visualizer.jsx'
 
 export default function App() {
@@ -33,8 +34,10 @@ export default function App() {
 
   return (
     <Routes>
+      {/* Outside the shell: nothing but the name is on the first screen. */}
+      <Route path="/" element={<Splash />} />
       <Route element={<AppShell />}>
-        <Route path="/" element={<Landing />} />
+        <Route path="/home" element={<Landing />} />
         <Route
           path="/visualizer"
           element={<Visualizer {...{ algorithmId, setAlgorithmId, input, setInput }} />}

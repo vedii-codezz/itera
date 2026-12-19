@@ -3,7 +3,8 @@
 ## MVP
 | Feature | Includes |
 |---|---|
-| Landing page | Shader background that morphs on scroll, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", links to the six algorithms, "Coming soon" teasers for graphs and trees, footer |
+| Splash page | Route `/`: "Itera" as particle dust that gathers on load and makes way for the pointer; "Enter" or a click anywhere opens the Landing page |
+| Landing page | Route `/home`. Shader background that morphs on scroll, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", links to the six algorithms, "Coming soon" teasers for graphs and trees, footer |
 | Algorithms | Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane |
 | Visualizer | Particle bars (solid SVG as fallback) with highlights and a one-line explanation per step |
 | Playback Controls | Play/pause, step back, step forward, restart, speed 0.25x-4x |
@@ -48,6 +49,8 @@
 | S7 | student | watch live metrics | I can reason about cost | Counts match the current step, also after stepping back |
 | S8 | student | race sorting algorithms | I can compare their work | Same input, one set of controls, final counts visible |
 | S9 | recruiter | understand the app within a minute | I can judge the project | The Landing page states what Itera is, and "Open visualizer" reaches a runnable Visualizer with a default preset in one click |
+
+Note on S9: since the Splash page was added, a visitor to `/` needs one more click before "Open visualizer". TODO: confirm this is acceptable or reword S9.
 
 ## Non-functional
 - Accessibility: keyboard operable, visible focus, highlights never color-only, respects `prefers-reduced-motion`.

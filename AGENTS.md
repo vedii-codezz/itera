@@ -24,7 +24,7 @@ Read before working: `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md
 - Snapshots are immutable.
 - `three` is pinned to 0.186.1 (ShaderGradient fails on 0.187) and `@react-three/fiber` does not support React 19.4 or later: check both before upgrading.
 - Colors come from theme tokens, never raw hex in components.
-- Use the feature and entity names from the docs exactly: Landing page, Visualizer, Playback Controls, Pseudocode Panel, Input Studio, Metrics Panel, Race Mode, Algorithm Library, Approach Sketch; `AlgorithmEntry`, `Snapshot`, `PlaybackState`, `RaceSession`, `Preset`.
+- Use the feature and entity names from the docs exactly: Splash page, Landing page, Visualizer, Playback Controls, Pseudocode Panel, Input Studio, Metrics Panel, Race Mode, Algorithm Library, Approach Sketch; `AlgorithmEntry`, `Snapshot`, `PlaybackState`, `RaceSession`, `Preset`.
 
 ## Rules for AI-assisted work
 - Never push to main. Work on a branch, push the branch, and open a pull request.

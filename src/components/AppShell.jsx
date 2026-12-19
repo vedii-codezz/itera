@@ -34,7 +34,7 @@ export default function AppShell() {
         }}
         className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-bg px-4 py-3"
       >
-        <Link to="/" onClick={close} className={`font-semibold tracking-widest ${focusRing}`}>
+        <Link to="/home" onClick={close} className={`font-display text-lg font-semibold tracking-widest ${focusRing}`}>
           ITERA
         </Link>
         <button
