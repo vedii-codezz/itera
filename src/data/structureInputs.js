@@ -1,5 +1,5 @@
 // The inputs of the algorithms that do not take a plain array: fields, presets and validation. Pure.
-import { MAX_VALUE, MIN_VALUE } from './parseInput.js'
+import { MAX_VALUE, MIN_VALUE, parseTarget, parseValues } from './parseInput.js'
 
 export const MAX_OPERATIONS = 16
 export const MAX_ITEMS = 12
@@ -56,7 +56,42 @@ const operations = (label, presets, words, sizes) => ({
   parse: ({ operations: text }) => parseOperations(text, words, sizes),
 })
 
+/** An array of at most MAX_ITEMS values and a target, with the Input Studio rules for both. */
+function parseTwoSum({ values, target }) {
+  const list = parseValues(values)
+  const wanted = parseTarget(target)
+  const errors = {}
+  if (!list.ok) errors.values = list.error
+  else if (list.values.length > MAX_ITEMS) errors.values = `Too many values: ${list.values.length}. The most is ${MAX_ITEMS}.`
+  if (!wanted.ok) errors.target = wanted.error
+  if (errors.values || errors.target) return { ok: false, errors }
+  return { ok: true, value: { values: list.values, target: wanted.target } }
+}
+
 export const structureInputs = {
+  'hash-operations': operations(
+    'Operations (insert 10, find 10, remove 10)',
+    [
+      ['basic', 'Collisions', 'insert 15, insert 8, insert 22, insert 4, find 22, remove 8, find 8'],
+      ['spread', 'No collisions', 'insert 0, insert 1, insert 2, insert 3, find 2'],
+      ['largest', 'Largest', `${times(12, (i) => `insert ${i * 7}`)}, find 77, remove 0, find 0, insert 1`],
+    ],
+    { insert: true, find: true, remove: true },
+    { adds: ['insert'], removes: ['remove'] },
+  ),
+  'two-sum': {
+    fields: [
+      { name: 'values', label: `Values, comma or space separated, at most ${MAX_ITEMS}` },
+      { name: 'target', label: 'Target' },
+    ],
+    presets: [
+      { id: 'basic', name: 'Pair found', fields: { values: '11, 2, 15, 7, 4', target: '9' } },
+      { id: 'collisions', name: 'Collisions', fields: { values: '3, 10, 17, 24, 5', target: '29' } },
+      { id: 'none', name: 'No pair', fields: { values: '1, 2, 3, 4, 5', target: '20' } },
+      { id: 'largest', name: 'Largest', fields: { values: times(12, (i) => i * 7), target: '999' } },
+    ],
+    parse: parseTwoSum,
+  },
   'stack-operations': operations(
     'Operations (push 4, pop, peek)',
     [

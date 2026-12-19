@@ -51,6 +51,7 @@ test.each(algorithms.map((a) => [a.name, a]))('lists the metrics and complexity 
     bestSum: 'Best sum',
     operations: 'Operations',
     visits: 'Visits',
+    collisions: 'Collisions',
   }
   expect(Object.keys(rows())).toEqual([...entry.metrics.map((k) => labels[k]), 'Step', 'Best', 'Average', 'Worst', 'Space'])
   expect(rows().Space).toBe(entry.complexity.space)

@@ -9,6 +9,8 @@ import { heapSort, heapSortPseudocode } from './algorithms/heapSort.js'
 import { countingSort, countingSortPseudocode } from './algorithms/countingSort.js'
 
 import { linkedList, linkedListPseudocode, queue, queuePseudocode, stack, stackPseudocode } from './algorithms/linear.js'
+import { hashTable, hashTablePseudocode, twoSum, twoSumPseudocode } from './algorithms/hashing.js'
+
 /** @type {import('./types.js').AlgorithmEntry[]} */
 export const algorithms = [
   {
@@ -207,6 +209,38 @@ export const algorithms = [
     requiresSorted: false,
     input: 'list-operations',
     run: linkedList,
+  },
+  {
+    id: 'hash-chaining',
+    name: 'Hash table (chaining)',
+    category: 'structure',
+    summary: 'Keys that land in the same bucket share a chain.',
+    about: 'A key is turned into a bucket number, here its remainder after dividing by 7. Keys that get the same number collide and are kept in a chain, which insert, find and remove walk one key at a time.',
+    useWhen: 'You need to look keys up fast and do not care about their order.',
+    avoidWhen: 'You need the keys in order, or many of them share a bucket: the chain makes lookup O(n).',
+    complexity: { best: 'O(1)', average: 'O(1)', worst: 'O(n)', space: 'O(n + buckets)' },
+    pseudocode: hashTablePseudocode,
+    metrics: ['comparisons', 'collisions'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'hash-operations',
+    run: hashTable,
+  },
+  {
+    id: 'two-sum',
+    name: 'Two Sum',
+    category: 'structure',
+    summary: 'Finds two values that add up to a target by remembering what it has seen.',
+    about: 'For each value it works out the partner that would reach the target and looks for it in a hash table of the values seen so far. If the partner is not there, the value is stored and the scan goes on.',
+    useWhen: 'You need a pair with a given sum in an unsorted array, in one pass.',
+    avoidWhen: 'Memory is tight, or the array is already sorted: two pointers need no table.',
+    complexity: { best: 'O(n)', average: 'O(n)', worst: 'O(n)', space: 'O(n)' },
+    pseudocode: twoSumPseudocode,
+    metrics: ['comparisons', 'writes'],
+    needsTarget: false,
+    requiresSorted: false,
+    input: 'two-sum',
+    run: twoSum,
   },
 ]
 

@@ -93,7 +93,33 @@ function list({ nodes, head, size }, width, { roles, names }) {
   return { items, notes, height: rows * rowHeight }
 }
 
-const KINDS = { stack, queue, list }
+// A hash table as columns: one per bucket, its chain hanging below. Two Sum adds its array on top.
+function hash({ buckets, size, row }, width, { roles }) {
+  const step = (width - 2 * PAD) / buckets.length
+  const w = Math.min(step - 6, 64)
+  const items = {}
+  const notes = []
+  const top = row ? 60 : 0
+  if (row) {
+    const rowStep = Math.min(56, (width - 2 * PAD) / Math.max(row.length, 1))
+    row.forEach((node, i) => {
+      const x = PAD + rowStep / 2 + i * rowStep
+      items[node.id] = { type: 'box', x, y: 30, w: rowStep - 4, h: 28, label: String(node.value), role: roles[node.id] }
+    })
+  }
+  buckets.forEach((chain, b) => {
+    const x = PAD + step / 2 + b * step
+    const head = `b${b}`
+    items[head] = { type: 'line', from: [x - w / 2, top + 30], to: [x + w / 2, top + 30], role: roles[head] }
+    notes.push({ x, y: top + 20, text: String(b) })
+    chain.forEach((node, i) => {
+      items[node.id] = { type: 'box', x, y: top + 50 + i * 30, w, h: 22, label: String(node.value), role: roles[node.id] }
+    })
+  })
+  return { items, notes, height: top + 40 + Math.max(size, 1) * 30 }
+}
+
+const KINDS = { stack, queue, list, hash }
 
 /**
  * @param {{kind: string, data: object, highlights: readonly {role: string, ids: string[], label?: string}[]}} snapshot

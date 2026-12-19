@@ -22,6 +22,7 @@ const VISUALIZED = [
   'bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane',
   'selection', 'heap-sort', 'counting-sort',
   'stack', 'queue', 'singly-linked-list',
+  'hash-chaining', 'two-sum',
 ]
 /** Covered by an Approach Sketch pattern (data/patterns.js). */
 const SKETCH = [
