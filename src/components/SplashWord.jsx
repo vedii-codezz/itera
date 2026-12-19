@@ -24,9 +24,10 @@ function drawWord(width, height) {
 
 /**
  * "Itera" as particle dust. The particles gather on load and make way for the pointer. With reduced
- * motion the word is still. Calls `onError` if it cannot be drawn.
+ * motion the word is still. Calls `onError` if it cannot be drawn. `positions` is a ref that gets the
+ * particles' places, for the travel into the Landing page.
  */
-export default function SplashWord({ reducedMotion, onError }) {
+export default function SplashWord({ reducedMotion, onError, positions: positionsRef }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -73,6 +74,7 @@ export default function SplashWord({ reducedMotion, onError }) {
         // Only the first word gathers; after a resize it is simply there.
         const positions = first && !reducedMotion ? scatter(count, width, height) : points.slice()
         cloud = { positions, velocities: new Float32Array(points.length), home: points }
+        if (positionsRef) positionsRef.current = positions
         buffer = new Float32Array(count * 5)
         for (let i = 0; i < count; i++) buffer.set(muted, i * 5 + 2)
         dot = Math.min(Math.max(spacing * 0.7, 1.3), 3)
@@ -147,7 +149,7 @@ export default function SplashWord({ reducedMotion, onError }) {
       cancelled = true
       cleanup()
     }
-  }, [reducedMotion, onError])
+  }, [reducedMotion, onError, positionsRef])
 
   return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
 }

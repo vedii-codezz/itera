@@ -1,6 +1,7 @@
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate } from 'react-router'
 import SplashWord from '../components/SplashWord.jsx'
+import { holdParticles } from '../components/handoff.js'
 import { hasWebGL } from '../components/particleRenderer.js'
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
@@ -16,14 +17,17 @@ export default function Splash() {
   const [failed, setFailed] = useState(() => !hasWebGL())
   const onError = useCallback(() => setFailed(true), [])
   const navigate = useNavigate()
+  const positions = useRef(null)
 
   return (
     <main
+      // Every way in (the link, a click, the keyboard) passes here. Reduced motion gets a plain cut.
+      onClickCapture={() => holdParticles(reducedMotion || failed ? null : positions.current)}
       // The link navigates by itself: doing it twice would break the Back button.
       onClick={(event) => !event.target.closest('a') && navigate('/home')}
       className="relative grid h-svh touch-none cursor-pointer place-items-center overflow-hidden bg-bg select-none"
     >
-      {!failed && <SplashWord {...{ reducedMotion, onError }} />}
+      {!failed && <SplashWord {...{ reducedMotion, onError, positions }} />}
       <h1 className={failed ? 'font-display text-[24vw] font-semibold text-muted' : 'sr-only'}>Itera</h1>
       <Link
         to="/home"

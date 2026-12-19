@@ -152,10 +152,19 @@ Text over the particles sits on opaque `surface` panels, so the ratios above app
 ### Reduced motion
 - With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
 - Otherwise a fixed pause/play button stops the time-based motion. Scrolling still morphs.
-- The canvas is decorative: `aria-hidden`, and it takes no pointer or touch input.
+- With reduced motion there is also no ripple, no pointer push, and Enter is a plain cut.
+- The canvas is decorative: `aria-hidden`. It listens on the window, so it never blocks a link or button.
+
+### Interaction
+| Item | Direction |
+|---|---|
+| Enter | The Splash particles travel into the hero field in 900 ms while the hero panel fades in |
+| Pointer and touch | Particles within 90px (55px below 640px) move away and turn `accent`; they ease back |
+| Ripple | A click or tap on the hero, outside links and buttons: an `accent` front moves out, and particles swing and settle |
+| Playground | 10 bars with "Shuffle", "Sort" (Bubble Sort), "Search" (Binary Search) and "Open visualizer", at 2x. It waits while off screen or the tab is hidden. With reduced motion the result shows at once |
 
 ### Page content
-- Hero, then one section per algorithm group, then two "Coming soon" teasers, then the footer.
+- Hero, sorting, the playground ("Try it"), searching, array, two "Coming soon" teasers, a closing "Open visualizer" button, then the footer.
 - All six algorithm names from the registry are links. Assumed: each opens the Visualizer with that algorithm.
 - Footer: GitHub link. Author and license: TODO.
 - The Landing page has the same top bar as every screen. The Splash page has none.

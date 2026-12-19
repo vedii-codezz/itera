@@ -59,6 +59,9 @@ registry (AlgorithmEntry)  +  input (values, target)
 - `BarParticles` sits behind the SVG of `Bars`, one canvas per view or lane. `barsParticles.js` (pure) takes positions from `barsLayout.js`, gives every bar a fixed share of particles, and compares two snapshots to find where a value came from. The engine and playback are unchanged.
 - Bar canvases draw only while particles travel, and not while off screen or the tab is hidden.
 - `ShaderBackground` draws on one fixed canvas.
+- Pointer push and ripple are uniforms of the same vertex shader, so nothing extra is uploaded or worked out per particle on the CPU.
+- `handoff.js` holds the Splash particles for a moment; `ShaderBackground` draws its first frame in a layout effect, so no blank frame appears between the two pages.
+- `Playground` is `Bars` and `usePlayback` over runs from the registry's generators.
 - `morphTargets.js` (pure) describes each target as 16 rounded bars, spreads a fixed number of particles over them, and reads the scroll position. Particle i is the same particle in every target; the vertex shader mixes its two positions by `uMorph`.
 - Particles are sampled again only when the shapes move. Colors come from the CSS variables.
 - Shapes are placed from the DOM: `[data-morph]` sections and their `[data-block]` elements.

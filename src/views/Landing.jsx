@@ -1,6 +1,8 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import LandingBackground from '../components/LandingBackground.jsx'
+import Playground from '../components/Playground.jsx'
+import { heldParticles } from '../components/handoff.js'
 import { hasWebGL } from '../components/particleRenderer.js'
 import { algorithms } from '../engine/registry.js'
 
@@ -38,6 +40,8 @@ export default function Landing() {
   const [shader, setShader] = useState(() => (hasWebGL() ? 'loading' : 'failed'))
   const onReady = useCallback(() => setShader('ready'), [])
   const onError = useCallback(() => setShader('failed'), [])
+  // Coming from the Splash page, the panel fades in while the name moves out from under it.
+  const [fromSplash] = useState(() => heldParticles() !== null)
   const edge = shader === 'ready' ? '' : 'border border-line'
   const stage = shader === 'failed' ? 'hidden' : 'block h-56 w-full max-w-3xl md:h-72'
 
@@ -45,8 +49,8 @@ export default function Landing() {
     <div className="flex flex-1 flex-col text-text">
       <LandingBackground {...{ reducedMotion, shader, onReady, onError }} />
 
-      <section data-morph="field" className={`${section} items-center text-center`}>
-        <div className={`${panel} flex w-full max-w-xl flex-col items-center gap-6 sm:w-auto`}>
+      <section data-morph="field" data-ripple className={`${section} items-center text-center`}>
+        <div className={`${panel} flex w-full max-w-xl flex-col items-center gap-6 sm:w-auto ${fromSplash ? 'enter-fade' : ''}`}>
           <h1 className="text-4xl font-semibold text-text md:text-5xl">Itera</h1>
           {/* TODO: final pitch copy (docs/SPEC.md) */}
           <p className="text-xl md:text-2xl">Watch algorithms run step by step, synced with pseudocode.</p>
@@ -58,6 +62,7 @@ export default function Landing() {
               Browse algorithms
             </Link>
           </div>
+          {shader === 'ready' && !reducedMotion && <p className="text-muted">Click or tap around to make waves.</p>}
         </div>
       </section>
 
@@ -84,6 +89,10 @@ export default function Landing() {
         </ul>
       </section>
 
+      <section data-morph="field" aria-labelledby="playground-title" className={`${section} items-center`}>
+        <Playground reducedMotion={reducedMotion} />
+      </section>
+
       {STAGES.map(({ morph, title, id }) => {
         const entry = algorithms.find((a) => a.id === id)
         return (
@@ -106,6 +115,12 @@ export default function Landing() {
           </section>
         )
       })}
+
+      <section aria-label="Start" className="flex justify-center px-6 py-8">
+        <Link to="/visualizer" className={`${button} ${ring} border border-accent bg-accent font-semibold text-bg`}>
+          Open visualizer
+        </Link>
+      </section>
 
       <footer className="flex flex-col gap-2 border-t border-line bg-surface px-6 py-4 pr-20 text-sm text-text sm:flex-row sm:justify-between">
         <a href="https://github.com/vedii-codezz/itera" className={ring}>
