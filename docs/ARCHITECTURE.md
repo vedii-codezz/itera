@@ -41,7 +41,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 |---|---|
 | `/` | Landing page |
 | `/visualizer` | Visualizer |
-| `/input` | Input Studio |
+| `/input` | Input Studio (not built: for now it is a panel on `/visualizer`, opened by "Edit input") |
 | `/race` | Race Mode |
 | `/library` | Algorithm Library |
 
@@ -90,9 +90,9 @@ itera/
       registry.js
       buildRun.js      drains a generator into the run cache
     playback/          playbackController.js (no React), usePlayback.js
-    components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), HeroBackground, ShaderBackground, ThemeToggle
-    views/             Landing, Visualizer, InputStudio, RaceMode, AlgorithmLibrary
-    data/              presets.js
+    components/        shared UI: PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), HeroBackground, ShaderBackground, ThemeToggle, InputStudio
+    views/             Landing, Visualizer, RaceMode, AlgorithmLibrary
+    data/              presets.js, parseInput.js, randomValues.js
     styles/            index.css (theme tokens), theme.js, palette.js (hex for the shader)
     App.jsx
     main.jsx
