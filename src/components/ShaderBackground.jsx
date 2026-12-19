@@ -1,61 +1,52 @@
 import { useEffect, useRef } from 'react'
-import { palette } from '../styles/palette.js'
-import { morphAt, SHAPES, target } from './morphTargets.js'
+import { morphAt, particles, target } from './morphTargets.js'
+
+// How many particles, and how wide each one is in CSS pixels. Phones draw fewer.
+const DESKTOP = { count: 7000, size: 2.5 }
+const PHONE = { count: 2800, size: 2.2 }
 
 const VERTEX = `#version 300 es
+layout(location = 0) in vec3 aFrom; // x, y, alpha
+layout(location = 1) in vec3 aTo;
+uniform float uMorph, uTime, uDetail, uPointSize;
+uniform vec2 uView;
+uniform vec3 uInk, uSand;
+out vec3 vColor;
+
 void main() {
-  // One triangle that covers the screen.
-  gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0, 0.0, 1.0);
+  float i = float(gl_VertexID);
+  float n = fract(i * 0.618034);
+  // With detail on, particles leave one after another; without it, all together.
+  float t = mix(uMorph, smoothstep(n * 0.35, 0.65 + n * 0.35, uMorph), uDetail);
+  vec2 p = mix(aFrom.xy, aTo.xy, t);
+  // A curved path on the way, so the travel is easy to follow.
+  vec2 way = aTo.xy - aFrom.xy;
+  p += uDetail * vec2(-way.y, way.x) * sin(t * 3.14159) * (n - 0.5) * 0.3;
+  p += 1.5 * vec2(sin(uTime * 0.9 + i), cos(uTime * 0.7 + i * 1.7));
+  gl_Position = vec4(p.x / uView.x * 2.0 - 1.0, 1.0 - p.y / uView.y * 2.0, 0.0, 1.0);
+  gl_PointSize = uPointSize;
+  // Opaque: a faint particle is mixed with the background here, so nothing adds up into a glow.
+  vColor = mix(uInk, uSand, mix(aFrom.z, aTo.z, t));
 }`
 
 const FRAGMENT = `#version 300 es
-precision highp float;
-#define SHAPES ${SHAPES}
-uniform vec4 uFromA[SHAPES], uFromB[SHAPES], uToA[SHAPES], uToB[SHAPES];
-uniform float uMorph, uSoftFrom, uSoftTo, uTime, uScale, uHeight, uDetail;
-uniform vec3 uBlack, uMint, uFlashlight;
+precision mediump float;
+in vec3 vColor;
 out vec4 color;
 
-float box(vec2 p, vec2 a, vec2 b, float half_, float radius) {
-  float len = length(b - a);
-  vec2 dir = len > 0.0 ? (b - a) / len : vec2(1.0, 0.0);
-  vec2 q = p - (a + b) * 0.5;
-  q = vec2(dot(q, dir), dot(q, vec2(-dir.y, dir.x)));
-  float r = min(radius, min(half_, len * 0.5));
-  vec2 d = abs(q) - vec2(len * 0.5, half_) + r;
-  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
-}
-
 void main() {
-  vec2 px = vec2(gl_FragCoord.x, uHeight - gl_FragCoord.y) / uScale;
-  float fill = 0.0, glow = 0.0, rim = 0.0, tones = 0.0, weight = 0.0;
-  for (int i = 0; i < SHAPES; i++) {
-    float n = float(i) / float(SHAPES);
-    // With detail on, shapes leave one after another; without it, all together.
-    float t = mix(uMorph, smoothstep(n * 0.3, 0.7 + n * 0.3, uMorph), uDetail);
-    vec4 a = mix(uFromA[i], uToA[i], t);
-    vec4 b = mix(uFromB[i], uToB[i], t);
-    float soft = mix(uSoftFrom, uSoftTo, t);
-    float crisp = 1.0 - smoothstep(2.0, 60.0, soft);
-    // Soft shapes drift and flow; both stop as they condense.
-    float loose = soft * (1.0 - crisp);
-    vec2 p = px + uDetail * loose * 0.35 * sin(px.yx * 0.006 + uTime * 0.5 + n * 6.0);
-    p += loose * 0.3 * vec2(sin(uTime * 0.3 + n * 17.0), cos(uTime * 0.23 + n * 11.0));
-    float d = box(p, a.xy, a.zw, b.x, b.y);
-    float c = (1.0 - smoothstep(-soft, soft, d)) * b.w;
-    fill = max(fill, c);
-    glow = max(glow, exp(-max(d, 0.0) / 16.0) * b.w * crisp);
-    rim = max(rim, (1.0 - smoothstep(0.5, 2.0, abs(d))) * b.w * crisp);
-    tones += b.z * c * c;
-    weight += c * c;
-  }
-  vec3 tone = mix(uMint, uFlashlight, weight > 0.0 ? tones / weight : 0.0);
-  // Fills stay at 30% of the palette, so Milky text stays readable on them.
-  vec3 col = mix(uBlack, tone, fill * 0.3) + tone * (glow * 0.18 + rim * 0.75);
-  color = vec4(col, 1.0);
+  if (length(gl_PointCoord - 0.5) > 0.5) discard; // a hard edge
+  color = vec4(vColor, 1.0);
 }`
 
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+/** A palette colour from the CSS variables, as three numbers from 0 to 1. */
+function cssColor(name) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`)
+  const context = document.createElement('canvas').getContext('2d')
+  // The canvas turns any CSS colour (the build may shorten the hex) into #rrggbb.
+  context.fillStyle = value
+  return [1, 3, 5].map((i) => parseInt(context.fillStyle.slice(i, i + 2), 16) / 255)
+}
 
 function compile(gl) {
   const program = gl.createProgram()
@@ -88,22 +79,30 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'low-power' })
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' })
     const program = gl && compile(gl)
     if (!program) return onError()
     gl.useProgram(program)
     const at = (name) => gl.getUniformLocation(program, name)
-    gl.uniform3fv(at('uBlack'), rgb(palette.black))
-    gl.uniform3fv(at('uMint'), rgb(palette.mint))
-    gl.uniform3fv(at('uFlashlight'), rgb(palette.flashlight))
+    const ink = cssColor('ink')
+    gl.uniform3fv(at('uInk'), ink)
+    gl.uniform3fv(at('uSand'), cssColor('sand'))
+    gl.clearColor(...ink, 1)
 
-    // Each target is two vec4 arrays.
-    const half = (shapes, offset) => shapes.filter((_, i) => i % 8 >= offset && i % 8 < offset + 4)
-    const upload = (prefix, { shapes, soft }, softName) => {
-      gl.uniform4fv(at(`${prefix}A`), half(shapes, 0))
-      gl.uniform4fv(at(`${prefix}B`), half(shapes, 4))
-      gl.uniform1f(at(softName), soft)
+    const vertices = gl.createVertexArray()
+    gl.bindVertexArray(vertices)
+    const buffers = [0, 1].map((location) => {
+      const buffer = gl.createBuffer()
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+      gl.enableVertexAttribArray(location)
+      gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 0, 0)
+      return buffer
+    })
+    const upload = (buffer, data) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
     }
+    let sampled = null // what the buffers hold
 
     let frame = null
     let visible = true
@@ -114,8 +113,9 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
     function draw(now) {
       frame = null
       const small = window.innerWidth < 640
-      // Phones render fewer pixels and morph without the flow or the stagger.
-      const scale = small ? 0.6 : 1
+      const { count, size } = small ? PHONE : DESKTOP
+      // Device pixels, so that the particles have sharp edges.
+      const scale = Math.min(window.devicePixelRatio || 1, 2)
       const width = Math.round(canvas.clientWidth * scale)
       const height = Math.round(canvas.clientHeight * scale)
       if (canvas.width !== width || canvas.height !== height) {
@@ -136,19 +136,26 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
       const between = morphAt(centers, window.innerHeight / 2)
       // Still shapes: jump to whichever section is nearer.
       const { from, to, morph: amount } = morph ? between : { ...between, morph: Math.round(between.morph) }
+      const view = { vw: canvas.clientWidth, vh: canvas.clientHeight }
       const read = (index) => {
         const section = sections[index]
         const rects = [...section.querySelectorAll('[data-block]')].map((el) => el.getBoundingClientRect())
-        return target(section.dataset.morph, { vw: canvas.clientWidth, vh: canvas.clientHeight, rects })
+        return { kind: section.dataset.morph, shapes: target(section.dataset.morph, { ...view, rects }) }
       }
-      upload('uFrom', read(from), 'uSoftFrom')
-      upload('uTo', read(to), 'uSoftTo')
+      const ends = [read(from), read(to)]
+      // Sample again only when something moved.
+      const key = JSON.stringify([count, ends])
+      if (key !== sampled) {
+        sampled = key
+        ends.forEach(({ kind, shapes }, i) => upload(buffers[i], particles(shapes, count, kind === 'field')))
+      }
       gl.uniform1f(at('uMorph'), amount)
       gl.uniform1f(at('uTime'), time)
-      gl.uniform1f(at('uScale'), scale)
-      gl.uniform1f(at('uHeight'), height)
+      gl.uniform1f(at('uPointSize'), size * scale)
+      gl.uniform2f(at('uView'), view.vw, view.vh)
       gl.uniform1f(at('uDetail'), small ? 0 : 1)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.drawArrays(gl.POINTS, 0, count)
       if (!ready) {
         ready = true
         onReady()
@@ -198,6 +205,8 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
       window.removeEventListener('resize', request)
       document.removeEventListener('visibilitychange', onVisibility)
       canvas.removeEventListener('webglcontextlost', onLost)
+      buffers.forEach((buffer) => gl.deleteBuffer(buffer))
+      gl.deleteVertexArray(vertices)
       gl.deleteProgram(program)
     }
   }, [onReady, onError])

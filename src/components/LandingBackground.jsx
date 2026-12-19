@@ -23,15 +23,13 @@ export default function LandingBackground({ reducedMotion, shader, onReady, onEr
             onError={onError}
           />
         )}
-        {/* The CSS gradient is bright, so it keeps its scrim (docs/DESIGN.md). */}
-        {shader !== 'ready' && <div className="absolute inset-0 bg-black/70" />}
       </div>
       {shader === 'ready' && !reducedMotion && (
         <button
           type="button"
           onClick={() => setPaused(!paused)}
           aria-label={paused ? 'Play background animation' : 'Pause background animation'}
-          className="fixed right-4 bottom-4 z-10 grid size-10 place-items-center rounded-lg border border-milky bg-black/70 text-milky focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-milky"
+          className="fixed right-4 bottom-4 z-10 grid size-10 place-items-center rounded-lg border border-fog bg-ink/70 text-fog focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-snow"
         >
           <Icon size={18} aria-hidden="true" />
         </button>

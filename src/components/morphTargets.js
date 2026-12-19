@@ -1,7 +1,7 @@
 import { presets } from '../data/presets.js'
 
-// What the landing shader draws. A target is SHAPES rounded bars, so any two can be interpolated.
-// Each shape is [ax, ay, bx, by, halfThickness, cornerRadius, tone (0 mint, 1 flashlight), alpha],
+// What the landing shader draws. A target is SHAPES rounded bars, filled with particles.
+// Each shape is [ax, ay, bx, by, halfThickness, cornerRadius, alpha],
 // in CSS pixels of the viewport.
 
 export const SHAPES = 16
@@ -13,19 +13,19 @@ function field(vw, vh) {
     const x = (((i * 0.618) % 1) * 1.1 - 0.05) * vw
     const y = ((i + 0.5) / SHAPES) * vh
     const r = size * (0.06 + 0.05 * (i % 3))
-    return [x - r, y, x + r, y, r, r, i % 2, i % 4 === 3 ? 0.4 : 1]
+    return [x - r, y, x + r, y, r, r, i % 4 === 3 ? 0.4 : 1]
   })
 }
 
-const shape = (ax, ay, bx, by, half, radius, tone = 0, alpha = 1) => [ax, ay, bx, by, half, radius, tone, alpha]
+const shape = (ax, ay, bx, by, half, radius, alpha = 1) => [ax, ay, bx, by, half, radius, alpha]
 
 /** A DOM rect as a block: a tall one grows upwards, a wide one to the right. */
-function block({ left, top, width, height }, tone) {
+function block({ left, top, width, height }) {
   const x = left + width / 2
   const y = top + height / 2
   return height > width
-    ? shape(x, top + height, x, top, width / 2, 8, tone)
-    : shape(left, y, left + width, y, height / 2, 8, tone)
+    ? shape(x, top + height, x, top, width / 2, 8)
+    : shape(left, y, left + width, y, height / 2, 8)
 }
 
 // Spare shapes repeat earlier ones, so all of them condense into what is visible.
@@ -42,14 +42,14 @@ function searchWindow({ rects: [{ left, top, width, height }] }) {
     const x = left + (i + 0.5) * step
     const inside = i >= row.length / 2
     const cellTop = bottom - (value / Math.max(...row)) * (height - 36)
-    return shape(x, bottom, x, cellTop, step * 0.32, 4, inside ? 1 : 0, inside ? 1 : 0.35)
+    return shape(x, bottom, x, cellTop, step * 0.24, 4, inside ? 1 : 0.35)
   })
   const [x0, x1, y0, y1] = [left + (row.length / 2) * step, left + width, top + 8, top + height - 2]
-  const edgeOf = (ax, ay, bx, by) => shape(ax, ay, bx, by, 1.5, 1.5, 1)
+  const edgeOf = (ax, ay, bx, by) => shape(ax, ay, bx, by, 1.5, 1.5)
   return fill([...cells, edgeOf(x0, y0, x1, y0), edgeOf(x0, y1, x1, y1), edgeOf(x0, y0, x0, y1), edgeOf(x1, y0, x1, y1)])
 }
 
-/** The running sum of an array, with the best stretch in the second color. */
+/** The running sum of an array, with the best stretch thicker and brighter. */
 function runningSum({ rects: [{ left, top, width, height }] }) {
   const sums = values('mixed-signs').reduce((list, value) => [...list, list.at(-1) + value], [0])
   const [low, high] = [Math.min(...sums), Math.max(...sums)]
@@ -63,9 +63,9 @@ function runningSum({ rects: [{ left, top, width, height }] }) {
   })
   const line = sums.slice(1).map((sum, i) => {
     const best = i >= start && i < end
-    return shape(x(i), y(sums[i]), x(i + 1), y(sum), best ? 4 : 2, 4, best ? 1 : 0)
+    return shape(x(i), y(sums[i]), x(i + 1), y(sum), best ? 4 : 1.5, 4, best ? 1 : 0.5)
   })
-  return fill([...line, shape(x(0), y(0), x(sums.length - 1), y(0), 1, 1, 0, 0.3)])
+  return fill([...line, shape(x(0), y(0), x(sums.length - 1), y(0), 1, 1, 0.3)])
 }
 
 /** Round nodes joined by edges; node positions are fractions of the stage. */
@@ -73,8 +73,8 @@ const linked = (nodes, edges) => ({ rects: [{ left, top, width, height }] }) => 
   const radius = Math.min(16, width / 20)
   const points = nodes.map(([x, y]) => [left + x * width, top + y * height])
   return fill([
-    ...points.map(([x, y], i) => shape(x - radius, y, x + radius, y, radius, radius, i % 2)),
-    ...edges.map(([a, b]) => shape(...points[a], ...points[b], 1.5, 1.5, 0, 0.7)),
+    ...points.map(([x, y]) => shape(x - radius, y, x + radius, y, radius, radius)),
+    ...edges.map(([a, b]) => shape(...points[a], ...points[b], 1.5, 1.5, 0.7)),
   ])
 }
 
@@ -89,7 +89,7 @@ const tree = linked(
 
 const TARGETS = {
   field: ({ vw, vh }) => field(vw, vh),
-  bars: ({ rects }) => fill(rects.map((rect, i) => block(rect, i % 2))),
+  bars: ({ rects }) => fill(rects.map((rect) => block(rect))),
   search: searchWindow,
   sum: runningSum,
   graph,
@@ -100,11 +100,70 @@ const TARGETS = {
  * @param {keyof TARGETS} kind
  * @param {{vw: number, vh: number, rects: {left: number, top: number, width: number, height: number}[]}} view
  *        `rects` are the section's `data-block` elements
- * @returns {{shapes: Float32Array, soft: number}} `soft` is the edge blur in pixels.
+ * @returns {number[][]} SHAPES shapes
  */
 export function target(kind, view) {
-  const shapes = TARGETS[kind](view)
-  return { shapes: Float32Array.from(shapes.flat()), soft: kind === 'field' ? Math.min(view.vw, view.vh) * 0.2 : 1 }
+  return TARGETS[kind](view)
+}
+
+/** A repeatable random number from 0 to 1 for particle i, so particles do not jitter between frames. */
+const hash = (i, k) => {
+  const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453
+  return x - Math.floor(x)
+}
+
+/**
+ * Spreads `count` particles over the shapes: [x, y, alpha] for each. Particle i is the same particle
+ * in every target, which is what makes it travel from one to the next.
+ *
+ * @param {number[][]} shapes
+ * @param {number} count
+ * @param {boolean} [cloud] a loose cloud around each shape instead of its outline and fill
+ */
+export function particles(shapes, count, cloud = false) {
+  // Bigger shapes get more particles. A shape repeated to fill the slots shares one portion.
+  const keys = shapes.map(String)
+  const weights = shapes.map(([ax, ay, bx, by, half], i) => {
+    const length = Math.hypot(bx - ax, by - ay)
+    return ((length + 2 * half) * 2 + length * half * 0.08) / keys.filter((key) => key === keys[i]).length
+  })
+  const total = weights.reduce((sum, w) => sum + w, 0)
+  const out = new Float32Array(count * 3)
+  for (let i = 0; i < count; i++) {
+    let rest = ((i + 0.5) / count) * total
+    let s = 0
+    while (s < shapes.length - 1 && rest > weights[s]) rest -= weights[s++]
+    const [ax, ay, bx, by, half, radius, alpha] = shapes[s]
+    const length = Math.hypot(bx - ax, by - ay)
+    const [u, v, onEdge] = [hash(i, 1), hash(i, 2), hash(i, 3) < 0.6]
+    let along
+    let across
+    if (cloud || (radius >= half && length <= 2 * half + 0.5)) {
+      // Round: a node, or a blob of the hero cloud.
+      const r = half * (cloud ? 2.5 * v : onEdge ? 1 : Math.sqrt(v))
+      along = r * Math.cos(2 * Math.PI * u)
+      across = r * Math.sin(2 * Math.PI * u)
+    } else if (onEdge) {
+      // Walk the outline: top, bottom, then the two ends.
+      let d = u * (2 * length + 4 * half)
+      if (d < 2 * length) {
+        along = (d % length) - length / 2
+        across = d < length ? -half : half
+      } else {
+        d -= 2 * length
+        along = d < 2 * half ? -length / 2 : length / 2
+        across = (d % (2 * half)) - half
+      }
+    } else {
+      along = (u - 0.5) * length
+      across = (v - 0.5) * 2 * half
+    }
+    const [dx, dy] = length > 0 ? [(bx - ax) / length, (by - ay) / length] : [1, 0]
+    out[i * 3] = (ax + bx) / 2 + along * dx - across * dy
+    out[i * 3 + 1] = (ay + by) / 2 + along * dy + across * dx
+    out[i * 3 + 2] = alpha
+  }
+  return out
 }
 
 /**

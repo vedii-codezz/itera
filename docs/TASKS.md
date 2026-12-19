@@ -35,6 +35,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Algorithm row, with names from the registry
 - [x] Responsive check at 360px and desktop, including touch scrolling over the hero
 - [x] One shader layer down the page that morphs into each section's shape, with graph and tree teasers
+- [x] Landing page: particle shapes without glow, and the new palette (checked for contrast)
 
 ## M3: Race Mode, library, polish
 - [x] RaceSession and shared tick, with tests

@@ -116,11 +116,27 @@ TODO: brand fonts not specified. Assumed until decided:
 
 ## Landing page
 
+### Landing palette
+Used by the Landing page now, and meant for the rest of the app later. Defined once, in `src/styles/index.css`; the shader reads the same variables. Other screens still use the palette above.
+
+| Token | Hex | Use |
+|---|---|---|
+| `ink` | `#0B0B0B` | Page background, text panels |
+| `coal` | `#1A1A1A` | Not used yet |
+| `charcoal` | `#333333` | Top-bar border |
+| `ash` | `#6B6B6B` | Not for text (3.7:1) |
+| `fog` | `#D9D9D9` | Text |
+| `snow` | `#FFFFFF` | Headings, button text, focus ring |
+| `plum`, `navy`, `spruce` | `#1C1A1E`, `#1C242A`, `#3D4D51` | CSS fallback gradient |
+| `sage` | `#838378` | Footer text, link borders; not for text over particles (2.7:1) |
+| `sand` | `#C4BAA4` | Particles, main button outline |
+| `wine` | `#6D0E13` | The single strong accent: the main button fill. Not for text, focus or particles (1.6:1 on `ink`) |
+
 ### Hero text rules
 - Order: name, one-line pitch, two buttons.
 - Heading "Itera"; pitch is one sentence, about 12 words at most. Final copy: TODO (draft in SPEC.md).
-- Text is Milky only. No Red or Flashlight text in the hero.
-- Buttons: "Open visualizer" (Mint fill, Black text), "Browse algorithms" (Milky outline and text).
+- Heading is `snow`, pitch is `fog`.
+- Buttons: "Open visualizer" (`wine` fill, `snow` text, `sand` outline), "Browse algorithms" (`fog` outline, `snow` text).
 - Heading size 40-56px on desktop, 32-40px on mobile; pitch 16-20px (assumed until fonts are chosen).
 
 ### Shader layer
@@ -128,30 +144,31 @@ One fixed canvas behind the whole page, below the top bar. The page under the ba
 
 | Section | Shape the shader forms |
 |---|---|
-| Hero | The gradient: large soft Mint and Flashlight blobs on Black |
+| Hero | A loose field of particle clusters |
 | Sorting | Four bars behind the four sort links |
 | Searching | Sorted cells with a window on one half |
-| Array | Running-sum curve; the best stretch is Flashlight |
+| Array | Running-sum curve; the best stretch is brighter and thicker |
 | Graphs, Trees | Nodes and edges, marked "Coming soon" |
 
 | Item | Direction |
 |---|---|
-| Morph | Follows scroll: the soft gradient condenses into crisp shapes, then re-forms into the next |
-| Brightness | Fills are at most 30% of the palette; edges and glow are brighter |
-| Text | Sits on a Black 70% panel, so a bright edge can pass behind it |
-| Phones (below 640px) | 0.6 resolution; no flow and no stagger |
-| Fallback without WebGL | Static CSS gradient with a Black 70% scrim; the sort links get a border |
+| Particles | Every shape is a cloud of `sand` dots on its outline and fill; 7000, or 2800 below 640px |
+| Edges | Hard-edged dots at device resolution (up to 2x). No glow, blur or additive blending |
+| Emphasis | Dimmer particles for the discarded half and outside the best stretch; the best stretch is also thicker |
+| Morph | Follows scroll: each particle travels from its place in one shape to its place in the next |
+| Phones (below 640px) | Fewer particles; no stagger or curved paths |
+| Fallback without WebGL | Static CSS gradient of `spruce`, `navy` and `plum`; the sort links get a border |
 
 ### Contrast
-Shader lighting can produce pixels brighter than the palette, so the worst case is a white pixel under a 70% Black scrim:
+The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test.js` checks the text pairs.
 
-| Foreground | Ratio | Use in hero |
+| Text | On flat `ink` | On the worst panel |
 |---|---|---|
-| Milky | 6.45:1 | Text, button outline, focus ring |
-| Silver | 4.7:1 | Secondary text |
-| Flashlight | about 2.2:1 | Not for text or focus ring |
+| `snow` | 19.7:1 | 10.4:1 |
+| `fog` | 13.9:1 | 7.4:1 |
+| `sage` (footer only) | 5.1:1 | 2.7:1, not used |
 
-The focus ring is Milky everywhere on the Landing page below the top bar.
+`snow` on `wine` is 12.2:1. The focus ring is `snow` everywhere on the Landing page. The top bar is dark there in both themes, so the theme toggle shows no change until another screen.
 
 ### Reduced motion
 - With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.

@@ -51,8 +51,9 @@ registry (AlgorithmEntry)  +  input (values, target)
 - TODO: how the chosen algorithm is passed to the Visualizer (path or query parameter).
 
 ## Landing page background
-- `ShaderBackground` is a small WebGL2 fragment shader on one fixed canvas. No library.
-- Every shape is one of 16 rounded bars, so any two targets can be interpolated (`uMorph`). `morphTargets.js` (pure) builds the targets and reads the scroll position.
+- `ShaderBackground` draws WebGL2 points on one fixed canvas. No library.
+- `morphTargets.js` (pure) describes each target as 16 rounded bars, spreads a fixed number of particles over them, and reads the scroll position. Particle i is the same particle in every target; the vertex shader mixes its two positions by `uMorph`.
+- Particles are sampled again only when the shapes move. Colors come from the CSS variables.
 - Shapes are placed from the DOM: `[data-morph]` sections and their `[data-block]` elements.
 - Frames are drawn while animating, and otherwise only on scroll or resize; never while the tab is hidden or the canvas is off screen.
 - No WebGL2, a shader that does not link, or a lost context shows the CSS gradient.
@@ -94,7 +95,7 @@ itera/
     components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js), ThemeToggle, InputStudio
     views/             Landing, Visualizer, RaceMode, AlgorithmLibrary
     data/              presets.js, parseInput.js, randomValues.js
-    styles/            index.css (theme tokens), theme.js, palette.js (hex for the shader)
+    styles/            index.css (theme tokens), theme.js
     App.jsx
     main.jsx
   e2e/                 Playwright specs
