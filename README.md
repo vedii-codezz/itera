@@ -33,6 +33,13 @@ npm run dev     # dev server
 npm run build   # production build
 npm test        # unit tests (Vitest)
 npm run lint    # lint (oxlint)
+npm run e2e     # end-to-end tests (Playwright, builds first)
+```
+
+Once, before the first `npm run e2e` (the second flag installs system packages and may ask for sudo):
+
+```sh
+npx playwright install --with-deps chromium
 ```
 
 ## Docs

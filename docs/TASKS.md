@@ -48,9 +48,9 @@ Each task fits one sitting. Do milestones in order.
 - [ ] Logo, favicon, fonts
 
 ## M4: Ship
-- [ ] Playwright: run an algorithm and step through it
-- [ ] Playwright: custom input and Race Mode
-- [ ] Performance check at 48 values and 4x
+- [x] Playwright: run an algorithm and step through it
+- [x] Playwright: custom input and Race Mode (also navigation, direct links, Library, Approach Sketch, axe and reduced motion)
+- [x] Performance check at 48 values and 4x (`e2e/performance.spec.js`, software WebGL; not yet on a real phone)
 - [ ] Deploy to Vercel, with the rewrite for app routes
 - [ ] README: screenshots, live link, license
 - [ ] Demo script for viva and interviews

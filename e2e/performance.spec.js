@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test'
+
+const STEPS = 30
+const STEP_BUDGET_MS = 500 // a step lasts 150 ms at 4x
+const LONG_TASK_MS = 200
+
+test('stays responsive with 48 values at 4x', async ({ page }, info) => {
+  await page.goto('/input')
+  const values = Array.from({ length: 48 }, (_, i) => 48 - i)
+  await page.getByRole('textbox', { name: /^Values/ }).fill(values.join(' '))
+  await page.getByRole('button', { name: 'Visualize' }).click()
+  await expect(page.locator('[data-particles]')).toBeVisible()
+  await page.getByRole('group', { name: 'Speed' }).getByText('4x').click()
+
+  // Record, in the page, when each step appears and every long task from here on.
+  await page.getByRole('slider', { name: 'Seek' }).evaluate((seek) => {
+    window.__steps = [performance.now()]
+    window.__long = []
+    new MutationObserver(() => window.__steps.push(performance.now())).observe(seek, {
+      attributeFilter: ['aria-valuetext'],
+    })
+    new PerformanceObserver((list) => window.__long.push(...list.getEntries().map((e) => e.duration))).observe({
+      type: 'longtask',
+    })
+  })
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await page.waitForFunction((n) => window.__steps.length > n, STEPS)
+
+  const { steps, long } = await page.evaluate(() => ({ steps: window.__steps, long: window.__long }))
+  const slowest = Math.max(...steps.slice(1).map((time, i) => time - steps[i]))
+  const longest = Math.max(0, ...long)
+  const summary = `slowest step ${Math.round(slowest)} ms, longest task ${Math.round(longest)} ms`
+  console.log(`${info.project.name}: ${summary}`)
+  info.annotations.push({ type: 'performance', description: summary })
+  expect(slowest).toBeLessThan(STEP_BUDGET_MS)
+  expect(longest).toBeLessThanOrEqual(LONG_TASK_MS)
+})
