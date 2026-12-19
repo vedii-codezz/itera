@@ -33,9 +33,9 @@
 - Backend, API, database, server-side rendering
 - Accounts, login, cloud sync
 - Running user-written code (the code editor is "later")
-- Non-integer input, or more than 48 values
-- Racing Binary Search or Kadane
-- Mentioning "later" features on the Landing page, except the graph and tree teasers
+- Non-integer array input, or more than 48 values (words and vertex names are input only where an algorithm needs them)
+- Racing anything but the sorts
+- Mentioning "later" features on the Landing page
 
 ## User stories
 | ID | As a | I want to | So that | Done when |
