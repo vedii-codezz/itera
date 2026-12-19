@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { catalog } from './data/catalog.js'
 import App from './App.jsx'
 
 let root
@@ -108,7 +109,16 @@ test('Input Studio hands its input to the Visualizer, which keeps it', async () 
 test('an unknown algorithm links back to the Library', async () => {
   await render('/library/nope')
   await click(byText('main a', 'Back to the Algorithm Library'))
-  expect(container.querySelectorAll('main li')).toHaveLength(6)
+  expect(container.querySelectorAll('main li h2 a')).toHaveLength(catalog.length)
+})
+
+test('a planned entry has its page, and marks the Library link', async () => {
+  await render('/library/dijkstra')
+  expect(current()).toEqual(['Library'])
+  expect(container.querySelector('main').textContent).toContain('Not built yet.')
+  expect(byText('main button', 'Open in Visualizer')).toBeUndefined()
+  await click(byText('main a', 'Weighted graph'))
+  expect(container.querySelector('main h1').textContent).toBe('Weighted graph')
 })
 
 test('"Open in Visualizer" selects the algorithm', async () => {
