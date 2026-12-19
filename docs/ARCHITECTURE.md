@@ -47,7 +47,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 
 - React Router with normal (non-hash) URLs. `AppShell` is the layout route around every screen: skip link, top bar and `<main>`.
 - `App` holds the chosen algorithm and the applied input, so both survive moving between screens (not a reload).
-- Vercel needs a rewrite of all paths to `/index.html`, so that refreshing a route does not return 404.
+- `vercel.json` rewrites all paths to `/index.html`, so that refreshing a route does not return 404. Real files are served first.
 - TODO: how the chosen algorithm is passed to the Visualizer (path or query parameter).
 
 ## Landing page background
