@@ -51,12 +51,12 @@ registry (AlgorithmEntry)  +  input (values, target)
 - TODO: how the chosen algorithm is passed to the Visualizer (path or query parameter).
 
 ## Landing page background
-- Lazy-loaded on `/` only, so other routes do not download three.js.
-- The static CSS gradient shows while it loads, and stays if WebGL is unavailable or the load fails.
-- With reduced motion, the shader chunk is not downloaded.
-- `pixelDensity={1}`.
-- Known gap: a shader that loads and then fails (compile error, lost WebGL context) is not detected, so its canvas stays over the CSS gradient.
-- `three` is pinned to 0.186.1 because ShaderGradient 2.4 does not compile its shader on 0.187; also, `@react-three/fiber` does not support React 19.4 or later.
+- `ShaderBackground` draws WebGL2 points on one fixed canvas. No library.
+- `morphTargets.js` (pure) describes each target as 16 rounded bars, spreads a fixed number of particles over them, and reads the scroll position. Particle i is the same particle in every target; the vertex shader mixes its two positions by `uMorph`.
+- Particles are sampled again only when the shapes move. Colors come from the CSS variables.
+- Shapes are placed from the DOM: `[data-morph]` sections and their `[data-block]` elements.
+- Frames are drawn while animating, and otherwise only on scroll or resize; never while the tab is hidden or the canvas is off screen.
+- No WebGL2, a shader that does not link, or a lost context shows the CSS gradient.
 
 ## Libraries
 | Library | Reason |
@@ -67,8 +67,8 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Tailwind CSS | Theme tokens and consistent spacing without custom CSS files |
 | Motion (`motion` package) | Animates bar moves and swaps |
 | React Router (`react-router`) | Clean, shareable URLs for each screen |
-| ShaderGradient (`@shadergradient/react`) | Ready-made animated gradient for the Landing page hero |
-| `three`, `@react-three/fiber`, `three-stdlib`, `camera-controls` | Required alongside ShaderGradient |
+| ShaderGradient (`@shadergradient/react`) | Unused since the Landing page has its own shader; can be removed |
+| `three`, `@react-three/fiber`, `three-stdlib`, `camera-controls` | Only needed by ShaderGradient; can be removed with it |
 | SVG | Crisp, inspectable, accessible drawing at this data size |
 | Lucide (`lucide-react`) | Consistent icon set |
 | Vitest | Unit tests that share the Vite config |
@@ -92,10 +92,10 @@ itera/
       buildRun.js      drains a generator into the run cache
       raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js
-    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), HeroBackground, ShaderBackground, ThemeToggle, InputStudio
+    components/        shared UI: AppShell, PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ShaderBackground (+ morphTargets.js), ThemeToggle, InputStudio
     views/             Landing, Visualizer, RaceMode, AlgorithmLibrary
     data/              presets.js, parseInput.js, randomValues.js
-    styles/            index.css (theme tokens), theme.js, palette.js (hex for the shader)
+    styles/            index.css (theme tokens), theme.js
     App.jsx
     main.jsx
   e2e/                 Playwright specs
@@ -106,5 +106,5 @@ itera/
 - State lives in React hooks and context; no state library.
 
 ## TODO
-- Bundle budget for the lazy shader chunk
+- Bundle budget
 - Node version and package manager (assumed: current LTS, npm)

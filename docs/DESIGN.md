@@ -5,7 +5,7 @@
 - Color carries algorithm state, not decoration.
 - Flat surfaces, thin borders, little or no shadow.
 - Motion explains change (swap, move). It never delays a step.
-- Exception: the Landing page hero has a decorative, moving shader gradient. The color and motion rules above apply to all other screens.
+- Exception: the Landing page has a decorative, moving shader behind it. The color and motion rules above apply to all other screens.
 
 ## Palette
 | Name | Hex |
@@ -116,89 +116,87 @@ TODO: brand fonts not specified. Assumed until decided:
 
 ## Landing page
 
+### Landing palette
+Used by the Landing page now, and meant for the rest of the app later. Defined once, in `src/styles/index.css`; the shader reads the same variables. Other screens still use the palette above.
+
+| Token | Hex | Use |
+|---|---|---|
+| `ink` | `#0B0B0B` | Page background, text panels |
+| `coal` | `#1A1A1A` | Not used yet |
+| `charcoal` | `#333333` | Top-bar border |
+| `ash` | `#6B6B6B` | Not for text (3.7:1) |
+| `fog` | `#D9D9D9` | Text |
+| `snow` | `#FFFFFF` | Headings, button text, focus ring |
+| `plum`, `navy`, `spruce` | `#1C1A1E`, `#1C242A`, `#3D4D51` | CSS fallback gradient |
+| `sage` | `#838378` | Link borders only (2.7:1 over particles) |
+| `sand` | `#C4BAA4` | Particles, main button outline |
+| `wine` | `#6D0E13` | The single strong accent: the main button fill. Not for text, focus or particles (1.6:1 on `ink`) |
+
 ### Hero text rules
 - Order: name, one-line pitch, two buttons.
 - Heading "Itera"; pitch is one sentence, about 12 words at most. Final copy: TODO (draft in SPEC.md).
-- Text is Milky only. No Red or Flashlight text in the hero.
-- Buttons: "Open visualizer" (Mint fill, Black text), "Browse algorithms" (Milky outline and text).
+- Heading is `snow`, pitch is `fog`.
+- Buttons: "Open visualizer" (`wine` fill, `snow` text, `sand` outline), "Browse algorithms" (`fog` outline, `snow` text).
 - Heading size 40-56px on desktop, 32-40px on mobile; pitch 16-20px (assumed until fonts are chosen).
 
-### Shader gradient
+### Shader layer
+One fixed canvas behind the whole page. The page, top bar included, is dark in both themes.
+
+| Section | Shape the shader forms |
+|---|---|
+| Hero | A loose field of particle clusters |
+| Sorting | Four bars behind the four sort links |
+| Searching | Sorted cells with a window on one half |
+| Array | Running-sum curve; the best stretch is brighter and thicker |
+| Graphs, Trees | Nodes and edges, marked "Coming soon" |
+
 | Item | Direction |
 |---|---|
-| Colors | Black base, Mint and Flashlight accents |
-| Look | `waterPlane`, slow (`uSpeed` about 0.2). TODO: tune |
-| Scrim | Black at 70% or more over the whole hero, above the gradient, below the text |
-| Fallback | Static CSS gradient of the same three colors, with the same scrim |
-| Themes | Hero keeps this dark treatment in light and dark; the rest of the page follows the theme |
+| Particles | Every shape is a cloud of `sand` dots on its outline and fill; 7000, or 2800 below 640px |
+| Edges | Hard-edged dots at device resolution (up to 2x). No glow, blur or additive blending |
+| Emphasis | Dimmer particles for the discarded half and outside the best stretch; the best stretch is also thicker |
+| Morph | Follows scroll: each particle travels from its place in one shape to its place in the next |
+| Phones (below 640px) | Fewer particles; no stagger or curved paths |
+| Fallback without WebGL | Static CSS gradient of `spruce`, `navy` and `plum`; the sort links get a border |
 
 ### Contrast
-Shader lighting can produce pixels brighter than the palette, so the worst case is a white pixel under a 70% Black scrim:
+The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test.js` checks the text pairs.
 
-| Foreground | Ratio | Use in hero |
+| Text | On flat `ink` | On the worst panel |
 |---|---|---|
-| Milky | 6.45:1 | Text, button outline, focus ring |
-| Silver | 4.7:1 | Secondary text |
-| Flashlight | about 2.2:1 | Not for text or focus ring |
+| `snow` | 19.7:1 | 10.4:1 |
+| `fog` | 13.9:1 | 7.4:1 |
 
-The `focus` token is overridden to Milky inside the hero.
+`snow` on `wine` is 12.2:1. The focus ring is `snow` everywhere on the Landing page. The top bar is dark there in both themes, so the theme toggle shows no change until another screen.
 
 ### Reduced motion
-- With `prefers-reduced-motion: reduce`, show the static CSS gradient and do not download the shader.
-- Otherwise the hero has a visible pause/play button, because the motion runs longer than 5 seconds.
+- With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
+- Otherwise a fixed pause/play button stops the time-based motion. Scrolling still morphs.
 - The canvas is decorative: `aria-hidden`, and it takes no pointer or touch input.
 
 ### Page content
-- Algorithm row: the six algorithm names from the registry. Assumed: each opens the Visualizer with that algorithm.
+- Hero, then one section per algorithm group, then two "Coming soon" teasers, then the footer.
+- All six algorithm names from the registry are links. Assumed: each opens the Visualizer with that algorithm.
 - Footer: GitHub link. Author and license: TODO.
 - The Landing page has the same top bar as every screen.
 
 ## Wireframes
 
-### Landing page (desktop)
+### Landing page
 ```
-+------------------------------------------------------------------+
-| ITERA    Visualizer  Input Studio  Race Mode  Library      (o/*) |
-+------------------------------------------------------------------+
-|::::::::::::::::: shader gradient + Black scrim ::::::::::::::::::|
-|                                                                  |
-|                              Itera                               |
-|       Watch algorithms run step by step, synced with code.       |
-|                                                                  |
-|            [ Open visualizer ]   [ Browse algorithms ]           |
-|                                                            [||]  |
-+------------------------------------------------------------------+
-| [Bubble Sort] [Insertion Sort] [Merge Sort]                      |
-| [Quick Sort]  [Binary Search]  [Kadane]                          |
-+------------------------------------------------------------------+
-| GitHub                                     Author / license TODO |
-+------------------------------------------------------------------+
-```
-
-### Landing page (mobile, 360px)
-```
-+--------------------------+
-| ITERA        [=]   (o/*) |
-+--------------------------+
-|::::: gradient + scrim :::|
-|          Itera           |
-|  Watch algorithms run    |
-|  step by step, synced    |
-|  with code.              |
-| [   Open visualizer    ] |
-| [  Browse algorithms   ] |
-|                     [||] |
-+--------------------------+
-| [Bubble Sort]            |
-| [Insertion Sort]         |
-| [Merge Sort]             |
-| [Quick Sort]             |
-| [Binary Search]          |
-| [Kadane]                 |
-+--------------------------+
-| GitHub                   |
-| Author / license TODO    |
-+--------------------------+
++--------------------------------------------+
+| ITERA   Visualizer ...               (o/*) |
++--------------------------------------------+
+|        Itera / pitch / two buttons         |  soft gradient
++--------------------------------------------+
+|                 Sorting                    |
+|   [Bubble] [Insertion] [Merge] [Quick]     |  bars (rows on phones)
++--------------------------------------------+
+|      Searching, Array: text, shape, link   |
+|      Graphs, Trees: text, shape            |
++--------------------------------------------+
+| GitHub                                [||] |
++--------------------------------------------+
 ```
 
 ### Visualizer

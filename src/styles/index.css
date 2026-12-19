@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Brand palette (docs/DESIGN.md). Keep in step with palette.js. */
+/* Brand palette of every screen except the Landing page (docs/DESIGN.md). */
 @theme static {
   --color-black: #0b0b0e;
   --color-mint: #9fd5c8;
@@ -8,6 +8,22 @@
   --color-milky: #f1ede6;
   --color-flashlight: #b76cde;
   --color-silver: #c8cdd2;
+}
+
+/* The new palette: the Landing page today, the rest of the app later. The shader reads these too. */
+@theme static {
+  --color-ink: #0b0b0b;
+  --color-coal: #1a1a1a;
+  --color-charcoal: #333333;
+  --color-ash: #6b6b6b;
+  --color-fog: #d9d9d9;
+  --color-snow: #ffffff;
+  --color-plum: #1c1a1e;
+  --color-navy: #1c242a;
+  --color-spruce: #3d4d51;
+  --color-sage: #838378;
+  --color-sand: #c4baa4;
+  --color-wine: #6d0e13;
 }
 
 /* Theme tokens. `inline` makes each utility read the variable of the current theme. */
@@ -37,6 +53,16 @@
   --focus: var(--color-flashlight);
 }
 
+/* The Landing page is dark in both themes, top bar included. No other route matches. */
+body:has([data-landing]) {
+  color-scheme: dark;
+  --bg: var(--color-ink);
+  --text: var(--color-fog);
+  --text-muted: var(--color-fog);
+  --border: var(--color-charcoal);
+  --focus: var(--color-snow);
+}
+
 @layer base {
   body {
     background: var(--bg);
@@ -47,7 +73,8 @@
 /* Shown before the shader loads, and if WebGL fails. */
 .hero-gradient {
   background:
-    radial-gradient(at 20% 25%, var(--color-mint), transparent 55%),
-    radial-gradient(at 80% 75%, var(--color-flashlight), transparent 55%),
-    var(--color-black);
+    radial-gradient(at 20% 25%, var(--color-spruce), transparent 55%),
+    radial-gradient(at 80% 75%, var(--color-plum), transparent 55%),
+    radial-gradient(at 75% 15%, var(--color-navy), transparent 45%),
+    var(--color-ink);
 }

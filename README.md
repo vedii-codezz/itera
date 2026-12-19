@@ -22,7 +22,7 @@ Status: **in progress**. Landing page done; the Visualizer works with preset or 
 - **Algorithm Library**
 
 ## Tech stack
-React, JavaScript, Vite, Tailwind CSS, Motion, SVG, Lucide, React Router, ShaderGradient, Vitest, Playwright, Vercel
+React, JavaScript, Vite, Tailwind CSS, Motion, SVG, Lucide, React Router, WebGL2, Vitest, Playwright, Vercel
 
 ## Setup
 Tested with Node 26.14 and npm 11.
