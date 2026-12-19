@@ -29,7 +29,7 @@ export default function LandingBackground({ reducedMotion, shader, onReady, onEr
           type="button"
           onClick={() => setPaused(!paused)}
           aria-label={paused ? 'Play background animation' : 'Pause background animation'}
-          className="fixed right-4 bottom-4 z-10 grid size-10 place-items-center rounded-lg border border-line bg-surface text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="fixed right-4 bottom-4 z-10 grid size-10 place-items-center rounded-lg border border-muted bg-surface text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Icon size={18} aria-hidden="true" />
         </button>

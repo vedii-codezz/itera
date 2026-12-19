@@ -44,7 +44,7 @@ export default function AppShell() {
           aria-expanded={open}
           aria-controls="main-nav"
           onClick={() => setOpen(!open)}
-          className={`ml-auto grid size-10 place-items-center rounded-lg border border-line sm:hidden ${focusRing}`}
+          className={`ml-auto grid size-10 place-items-center rounded-lg border border-muted sm:hidden ${focusRing}`}
         >
           <Icon size={18} aria-hidden="true" />
         </button>

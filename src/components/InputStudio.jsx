@@ -6,8 +6,8 @@ import { randomValues } from '../data/randomValues.js'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const button = `inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm ${focusRing}`
-const secondary = `${button} border border-line`
-const field = `rounded-lg border border-line bg-bg p-2 font-mono text-[14px] text-text aria-invalid:border-2 aria-invalid:border-text ${focusRing}`
+const secondary = `${button} border border-muted`
+const field = `rounded-lg border border-muted bg-bg p-2 font-mono text-[14px] text-text aria-invalid:border-2 aria-invalid:border-text ${focusRing}`
 
 // Always in the page, so that screen readers notice the text appearing.
 function FieldError({ id, message }) {

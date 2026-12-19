@@ -30,7 +30,7 @@ One dark theme. Colors are defined once, in `src/styles/index.css` as `--color-<
 | `muted` | 8.4:1 | 6.4:1 |
 | `line` (borders only) | 3.1:1 | 2.4:1 |
 
-`line` on `surface` is under the 3:1 wanted for control borders (buttons inside panels). Those controls also have a text label.
+`line` borders cards and dividers. Buttons and inputs that sit on `surface` (panels, top bar) use a `muted` border (6.4:1), because `line` there is under the 3:1 wanted for controls.
 
 ### Highlight roles
 Each role has a color **and** a non-color cue.
@@ -95,7 +95,7 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 ## Component styles
 | Component | Style |
 |---|---|
-| Buttons | 8px radius; primary = `accent` fill, `bg` text; secondary = `line` outline. Hover: `accent` border (primary: `text` fill). Disabled: 40% opacity. Focus: 2px `accent` ring |
+| Buttons | 8px radius; primary = `accent` fill, `bg` text; secondary = `line` outline (`muted` on `surface`). Hover: `accent` border (primary: `text` fill). Disabled: 40% opacity. Focus: 2px `accent` ring |
 | Icon buttons | Lucide icons, 40px minimum hit area, `aria-label` |
 | Cards | `surface`, 1px `line` border, 12px radius, 16px padding, no shadow. Spacing steps: 4, 8, 12, 16, 24, 32px |
 | Inputs | 1px border, visible focus ring, error text below with an icon |

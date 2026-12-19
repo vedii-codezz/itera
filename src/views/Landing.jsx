@@ -54,7 +54,7 @@ export default function Landing() {
             <Link to="/visualizer" className={`${button} ${ring} border border-accent bg-accent font-semibold text-bg`}>
               Open visualizer
             </Link>
-            <Link to="/library" className={`${button} ${ring} border border-line font-semibold text-text`}>
+            <Link to="/library" className={`${button} ${ring} border border-muted font-semibold text-text`}>
               Browse algorithms
             </Link>
           </div>
