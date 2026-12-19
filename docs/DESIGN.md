@@ -128,7 +128,7 @@ Used by the Landing page now, and meant for the rest of the app later. Defined o
 | `fog` | `#D9D9D9` | Text |
 | `snow` | `#FFFFFF` | Headings, button text, focus ring |
 | `plum`, `navy`, `spruce` | `#1C1A1E`, `#1C242A`, `#3D4D51` | CSS fallback gradient |
-| `sage` | `#838378` | Footer text, link borders; not for text over particles (2.7:1) |
+| `sage` | `#838378` | Link borders only (2.7:1 over particles) |
 | `sand` | `#C4BAA4` | Particles, main button outline |
 | `wine` | `#6D0E13` | The single strong accent: the main button fill. Not for text, focus or particles (1.6:1 on `ink`) |
 
@@ -140,7 +140,7 @@ Used by the Landing page now, and meant for the rest of the app later. Defined o
 - Heading size 40-56px on desktop, 32-40px on mobile; pitch 16-20px (assumed until fonts are chosen).
 
 ### Shader layer
-One fixed canvas behind the whole page, below the top bar. The page under the bar is dark in both themes.
+One fixed canvas behind the whole page. The page, top bar included, is dark in both themes.
 
 | Section | Shape the shader forms |
 |---|---|
@@ -166,7 +166,6 @@ The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test
 |---|---|---|
 | `snow` | 19.7:1 | 10.4:1 |
 | `fog` | 13.9:1 | 7.4:1 |
-| `sage` (footer only) | 5.1:1 | 2.7:1, not used |
 
 `snow` on `wine` is 12.2:1. The focus ring is `snow` everywhere on the Landing page. The top bar is dark there in both themes, so the theme toggle shows no change until another screen.
 

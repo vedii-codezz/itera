@@ -116,7 +116,7 @@ export default function Landing() {
         )
       })}
 
-      <footer className="flex flex-col gap-2 bg-ink px-6 py-4 pr-20 text-sm text-sage sm:flex-row sm:justify-between">
+      <footer className="flex flex-col gap-2 bg-ink px-6 py-4 pr-20 text-sm text-fog sm:flex-row sm:justify-between">
         <a href="https://github.com/vedii-codezz/itera" className={ring}>
           GitHub
         </a>

@@ -21,7 +21,6 @@ test.each([
   ['fog', 'panel'],
   ['snow', 'panel'],
   ['fog', 'ink'],
-  ['sage', 'ink'], // the footer, which has no particles behind it
   ['snow', 'wine'], // the main button
 ])('Landing text %s on %s is at least 4.5:1', (text, background) => {
   expect(ratio(rgb(text), background === 'panel' ? panel : rgb(background))).toBeGreaterThanOrEqual(4.5)

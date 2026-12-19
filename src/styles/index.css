@@ -58,7 +58,7 @@ body:has([data-landing]) {
   color-scheme: dark;
   --bg: var(--color-ink);
   --text: var(--color-fog);
-  --text-muted: var(--color-sage);
+  --text-muted: var(--color-fog);
   --border: var(--color-charcoal);
   --focus: var(--color-snow);
 }
