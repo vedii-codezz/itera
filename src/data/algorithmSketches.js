@@ -50,4 +50,31 @@ export const algorithmSketches = {
     ['b2', 'b3', 'b4', 'best'],
     'Gains above a zero line and losses below it; the run with the largest sum is marked.',
   ),
+  selection: sketch(
+    { ...bars([8, 12, 34, 22, 14, 30, 26]), pick: line([14 + 4 * 12 - 6, 57], [14 + 4 * 12 + 6, 57]) },
+    ['b4', 'pick'],
+    'Two sorted bars at the start; the smallest of the rest is marked, ready to swap into the next place.',
+  ),
+  'heap-sort': sketch(
+    {
+      a: { type: 'node', x: 50, y: 10, r: 6 },
+      b: { type: 'node', x: 30, y: 28, r: 5 },
+      c: { type: 'node', x: 70, y: 28, r: 5 },
+      d: { type: 'node', x: 20, y: 48, r: 4 },
+      e: { type: 'node', x: 40, y: 48, r: 4 },
+      f: { type: 'node', x: 60, y: 48, r: 4 },
+      ab: line([46, 14], [33, 25]),
+      ac: line([54, 14], [67, 25]),
+      bd: line([28, 33], [22, 44]),
+      be: line([32, 33], [38, 44]),
+      cf: line([68, 33], [62, 44]),
+    },
+    ['a'],
+    'A heap drawn as a tree; the largest value is at the top, ready to move to the end.',
+  ),
+  'counting-sort': sketch(
+    { ...bars([8, 24, 16, 8, 32], { x: 26, step: 12, floor: 46 }), shelf: line([18, 50], [82, 50]) },
+    ['b1', 'b4'],
+    'One column for each value in the range; a taller column means the value occurs more often.',
+  ),
 }

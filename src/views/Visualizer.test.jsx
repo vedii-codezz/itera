@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 import { presets } from '../data/presets.js'
+import { algorithms } from '../engine/registry.js'
 import { STEP_MS } from '../playback/playbackController.js'
 
 let root
@@ -58,8 +59,8 @@ const enter = (values) => {
   press('Visualize')
 }
 
-test('offers all six algorithms and draws one bar per value of the applied input', () => {
-  expect(container.querySelector('select').options).toHaveLength(6)
+test('offers every algorithm and draws one bar per value of the applied input', () => {
+  expect(container.querySelector('select').options).toHaveLength(algorithms.length)
   expect(barCount()).toBe(presets[0].values.length)
   usePreset('Small')
   expect(barCount()).toBe(5)

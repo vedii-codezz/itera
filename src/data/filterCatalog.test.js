@@ -18,6 +18,6 @@ test('filters by category, counting entries that also belong to it', () => {
 
 test('search, category and status apply together, and may match nothing', () => {
   expect(ids({ query: '  MERGE sort ' })).toContain('merge')
-  expect(ids({ category: 'Sorting', status: 'visualized' })).toEqual(['bubble', 'insertion', 'merge', 'quick'])
+  expect(ids({ category: 'Sorting', status: 'visualized' })).toEqual(['bubble', 'selection', 'insertion', 'merge', 'quick', 'heap-sort', 'counting-sort'])
   expect(ids({ query: 'pivot', category: 'Greedy' })).toEqual([])
 })

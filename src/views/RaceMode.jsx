@@ -119,7 +119,7 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
         </button>
       </div>
       <p className="text-sm text-muted">
-        Pick at least {MIN_LANES}. Binary Search and Kadane are not offered: Race Mode compares sorting algorithms only.
+        Pick at least {MIN_LANES}. Only the sorting algorithms are offered: Race Mode compares sorts.
       </p>
       <div id={studioId} hidden={!editing}>
         {editing && (

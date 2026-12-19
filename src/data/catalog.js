@@ -18,7 +18,10 @@ export const STATUSES = ['visualized', 'sketch', 'planned']
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced']
 
 /** Has a generator in the registry. */
-const VISUALIZED = ['bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane']
+const VISUALIZED = [
+  'bubble', 'insertion', 'merge', 'quick', 'binary-search', 'kadane',
+  'selection', 'heap-sort', 'counting-sort',
+]
 /** Covered by an Approach Sketch pattern (data/patterns.js). */
 const SKETCH = [
   'two-pointers', 'sliding-window', 'sliding-window-fixed', 'sliding-window-variable',
