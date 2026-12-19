@@ -29,10 +29,9 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
       },
     })
     if (!renderer) return onError()
-    const ink = cssColor('ink')
-    const sand = cssColor('sand')
-    // A faint particle is mixed with the background here, so it stays opaque.
-    const paint = (shapes) => shapes.map((s) => [...s.slice(0, 6), ...ink.map((c, i) => c + (sand[i] - c) * s[6])])
+    const [line, muted, accent] = ['line', 'muted', 'accent'].map(cssColor)
+    // A shape's last number is its emphasis: below 1 inactive, 1 at rest, above 1 highlighted.
+    const paint = (shapes) => shapes.map((s) => [...s.slice(0, 6), ...(s[6] > 1 ? accent : s[6] < 1 ? line : muted)])
     let sampled = null // what the buffers hold
 
     let frame = null

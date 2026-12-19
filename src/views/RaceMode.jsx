@@ -7,7 +7,7 @@ import PlaybackControls from '../components/PlaybackControls.jsx'
 import { createRaceSession, laneAt, MIN_LANES, racers, winners } from '../engine/raceSession.js'
 import { usePlayback } from '../playback/usePlayback.js'
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 // Particles for all lanes together; each lane gets an equal share, so four lanes draw fewer each.
 const RACE_PARTICLES = 24000
 
@@ -24,7 +24,7 @@ function Lane({ lane, tick, won, hasAux, speed, budget }) {
     <section
       aria-labelledby={titleId}
       data-winner={won || undefined}
-      className={`flex min-w-0 flex-col gap-2 rounded-xl border-2 p-3 ${won ? 'border-text' : 'border-border'}`}
+      className={`flex min-w-0 flex-col gap-2 rounded-xl border bg-surface p-4 ${won ? 'border-accent' : 'border-line'}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={titleId} className="font-semibold">
@@ -37,11 +37,14 @@ function Lane({ lane, tick, won, hasAux, speed, budget }) {
           </p>
         )}
       </div>
-      <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} budget={budget} />
+      {/* The particle canvas is opaque in the page colour, so the plot gets that background. */}
+      <div className="rounded-lg bg-bg">
+        <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} budget={budget} />
+      </div>
       <dl className="mt-auto text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
-            <dt className="text-text-muted">{label}</dt>
+            <dt className="text-muted">{label}</dt>
             <dd className="font-mono text-[14px] tabular-nums">{value}</dd>
           </div>
         ))}
@@ -96,7 +99,7 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
                 checked={ids.includes(id)}
                 disabled={ids.includes(id) && ids.length === MIN_LANES}
                 onChange={() => toggle(id)}
-                className={`size-4 accent-text ${focusRing}`}
+                className={`size-4 accent-accent ${focusRing}`}
               />
               {name}
             </label>
@@ -109,13 +112,13 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
           aria-expanded={editing}
           aria-controls={studioId}
           onClick={() => setEditing(!editing)}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm ${focusRing}`}
+          className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-sm ${focusRing}`}
         >
           <Pencil size={16} aria-hidden="true" />
           Edit input
         </button>
       </div>
-      <p className="text-sm text-text-muted">
+      <p className="text-sm text-muted">
         Pick at least {MIN_LANES}. Binary Search and Kadane are not offered: Race Mode compares sorting algorithms only.
       </p>
       <div id={studioId} hidden={!editing}>
@@ -147,7 +150,7 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
       <p aria-live="polite" className="min-h-6 font-semibold">
         {won.length > 0 && `${won.length > 1 ? 'Tie' : 'Winner'}: ${wonNames.join(' and ')}, with the fewest steps.`}
       </p>
-      <p className="text-sm text-text-muted">
+      <p className="text-sm text-muted">
         A step is one snapshot, not equal CPU time: compare the counts, not only who finishes first.
       </p>
       <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} />

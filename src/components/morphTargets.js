@@ -6,7 +6,7 @@ import { presets } from '../data/presets.js'
 
 export const SHAPES = 16
 
-/** The hero gradient: large soft blobs spread over the screen. */
+/** The hero field: large soft blobs spread over the screen. */
 function field(vw, vh) {
   const size = Math.min(vw, vh)
   return Array.from({ length: SHAPES }, (_, i) => {
@@ -49,7 +49,7 @@ function searchWindow({ rects: [{ left, top, width, height }] }) {
   return fill([...cells, edgeOf(x0, y0, x1, y0), edgeOf(x0, y1, x1, y1), edgeOf(x0, y0, x0, y1), edgeOf(x1, y0, x1, y1)])
 }
 
-/** The running sum of an array, with the best stretch thicker and brighter. */
+/** The running sum of an array, with the best stretch thicker and highlighted. */
 function runningSum({ rects: [{ left, top, width, height }] }) {
   const sums = values('mixed-signs').reduce((list, value) => [...list, list.at(-1) + value], [0])
   const [low, high] = [Math.min(...sums), Math.max(...sums)]
@@ -63,7 +63,7 @@ function runningSum({ rects: [{ left, top, width, height }] }) {
   })
   const line = sums.slice(1).map((sum, i) => {
     const best = i >= start && i < end
-    return shape(x(i), y(sums[i]), x(i + 1), y(sum), best ? 4 : 1.5, 4, best ? 1 : 0.5)
+    return shape(x(i), y(sums[i]), x(i + 1), y(sum), best ? 4 : 1.5, 4, best ? 2 : 0.5)
   })
   return fill([...line, shape(x(0), y(0), x(sums.length - 1), y(0), 1, 1, 0.3)])
 }

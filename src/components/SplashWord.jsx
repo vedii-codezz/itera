@@ -41,7 +41,7 @@ export default function SplashWord({ reducedMotion, onError }) {
       if (!faces?.length) return onError()
       const renderer = createParticleRenderer(canvas, { onLost: onError })
       if (!renderer) return onError()
-      const sand = cssColor('sand')
+      const muted = cssColor('muted')
 
       let cloud // {positions, velocities, home}
       let buffer
@@ -74,7 +74,7 @@ export default function SplashWord({ reducedMotion, onError }) {
         const positions = first && !reducedMotion ? scatter(count, width, height) : points.slice()
         cloud = { positions, velocities: new Float32Array(points.length), home: points }
         buffer = new Float32Array(count * 5)
-        for (let i = 0; i < count; i++) buffer.set(sand, i * 5 + 2)
+        for (let i = 0; i < count; i++) buffer.set(muted, i * 5 + 2)
         dot = Math.min(Math.max(spacing * 0.7, 1.3), 3)
         radius = size.radius
         upload()

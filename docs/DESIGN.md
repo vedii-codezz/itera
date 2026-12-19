@@ -5,55 +5,46 @@
 - Color carries algorithm state, not decoration.
 - Flat surfaces, thin borders, little or no shadow.
 - Motion explains change (swap, move). It never delays a step.
-- One look everywhere: hard-edged particles on `ink`. No glow, bloom or blur.
+- One look everywhere: hard-edged particles on `bg`. No glow, bloom, blur or gradients.
 - Exception: the Landing page's particles are decoration. The color and motion rules above apply to all other screens.
 
 ## Palette
-One dark theme. Colors are defined once, in `src/styles/index.css`; the particle renderer reads the same variables. There is no light theme or toggle.
+One dark theme. Colors are defined once, in `src/styles/index.css` as `--color-<name>`; the particle renderer reads the same variables. There is no light theme or toggle.
 
 | Name | Hex | Use |
 |---|---|---|
-| `ink` | `#0B0B0B` | Page background, text panels |
-| `coal` | `#1A1A1A` | Card hover in the Algorithm Library |
-| `charcoal` | `#333333` | Active code line, chart range band, decorative lines |
-| `ash` | `#6B6B6B` | Used values in a buffer. Never text |
-| `fog` | `#D9D9D9` | Text |
-| `snow` | `#FFFFFF` | Headings, button text, focus ring, compared bars |
-| `plum`, `navy`, `spruce` | `#1C1A1E`, `#1C242A`, `#3D4D51` | Landing CSS fallback gradient |
-| `sage` | `#838378` | Borders and default bars. Never text |
-| `sand` | `#C4BAA4` | Muted text, sorted bars, Landing particles |
-| `wine` | `#6D0E13` | The single strong accent: main button fill, swap and write bars. Never text or focus (1.6:1 on `ink`) |
+| `bg` | `#010101` | Page, inputs, plot areas, text on accent |
+| `surface` | `#162329` (Deep Signal) | Cards, top bar, panels |
+| `line` | `#3D616D` (Cognitive Slate) | Borders, dividers, inactive particles. Never text |
+| `muted` | `#8DA9AD` (Neural Mist) | Secondary text, particles at rest, default bars |
+| `text` | `#DBEAE5` (Synapse White) | Primary text and headings |
+| `accent` | `#C8C793` | The single highlight: highlighted roles, active step, focus ring, primary buttons |
 
-### Theme tokens
-| Token | Color |
-|---|---|
-| `bg` | `ink` |
-| `text` | `fog` |
-| `text-muted` | `sand` |
-| `border` | `sage` |
-| `focus` | `snow` |
+### Contrast
+`contrast.test.js` checks the text pairs, `line`, `muted` and `accent` at 3:1 on `bg`, and that `line` is never a text color.
 
-### Contrast rules
-`contrast.test.js` checks these, and that `ash`, `sage` and `wine` are never a text color.
+| Color | On `bg` | On `surface` |
+|---|---|---|
+| `text` | 16.8:1 | 12.9:1 |
+| `accent` | 12.0:1 | 9.2:1 |
+| `muted` | 8.4:1 | 6.4:1 |
+| `line` (borders only) | 3.1:1 | 2.4:1 |
 
-| Pair | Needs |
-|---|---|
-| `fog` on `ink`, `charcoal`; `snow` on `wine`; `sand` on `ink`, `charcoal`; `ink` on `fog` | 4.5:1 (text) |
-| `ash`, `sage`, `sand`, `fog`, `snow` on `ink` | 3:1 (particles, borders) |
+`line` on `surface` is under the 3:1 wanted for control borders (buttons inside panels). Those controls also have a text label.
 
 ### Highlight roles
 Each role has a color **and** a non-color cue.
 
 | Role | Color | Sideways spread | Cue (in the `text` token) |
 |---|---|---|---|
-| default | `sage` | none | plain bar |
-| compare | `snow` | 1.5px | triangle above |
-| swap / write | `wine` | 3px | double arrow / down arrow, and an outline |
-| pivot | `fog` | 2px | "P" label |
-| pointer (low/mid/high) | `fog` | none | tick and text label under bar |
-| range (active window) | `sage` particle frame, `fog` bracket | none | bracket under bars |
-| sorted / found | `sand` | 0.5px / 2px | check marker |
-| best (Kadane) | `sand` | none | second bracket labelled "best" |
+| default | `muted` | none | plain bar |
+| compare | `accent` | 1.5px | triangle above |
+| swap / write | `accent` | 3px | double arrow / down arrow, and an outline |
+| pivot | `accent` | 2px | "P" label |
+| pointer (low/mid/high) | `accent` | none | tick and text label under bar |
+| range (active window) | `line` particle frame, `muted` bracket | none | bracket under bars |
+| sorted / found | `accent` | 0.5px / 2px | check marker |
+| best (Kadane) | `accent` | none | second bracket labelled "best" |
 | target (Binary Search) | none | none | dashed outline and a label "target"; when absent, a dashed line and caret between bars |
 
 ### Visualizer bars
@@ -65,7 +56,7 @@ Each role has a color **and** a non-color cue.
 | Cues | All stack: compare triangle, swap double arrow, write down arrow, "P", check, dashed target outline |
 | Pointers | Tick and a text label; `low`, `mid`, `high` each have their own row |
 | Gap | Dashed `text` line and caret between bars, labelled "target"; also before the first and after the last bar |
-| `aux` | Band above the array on the same scale; used values are `ash`; the next Merge Sort value is `snow` with a triangle |
+| `aux` | Band above the array on the same scale; used values are `line`; the next Merge Sort value is `accent` with a triangle |
 | Narrow bars | Value labels are hidden when they do not fit |
 | Labels | Always the `text` token, never a role color |
 | Travel | On a swap or write, particles move from the old place to the new one in 0.6 of a step; at 4x, and on a seek or restart, they jump |
@@ -92,21 +83,21 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 ## Key screens
 | Screen | Purpose |
 |---|---|
-| Splash page | The name alone, as `sand` particles on `ink`, and an "Enter" link (route `/`) |
+| Splash page | The name alone, as `muted` particles on `bg`, and an "Enter" link (route `/`) |
 | Landing page | Introduce Itera and lead into the app (route `/home`) |
 | Visualizer | Run one algorithm |
 | Input Studio | Build or pick input |
 | Race Mode | Compare sorting algorithms |
 | Algorithm Library | Browse and choose |
 | Approach Sketch | See a pattern's approach as particles; layout in APPROACH_SKETCH.md |
-| Not found | Unknown address: an Oswald heading in `snow`, one line, links to `/` and `/home` |
+| Not found | Unknown address: an Oswald heading in `text`, one line, links to `/` and `/home` |
 
 ## Component styles
 | Component | Style |
 |---|---|
-| Buttons | 8px radius; primary = `wine` fill, `snow` text, `sand` outline; secondary = outline |
+| Buttons | 8px radius; primary = `accent` fill, `bg` text; secondary = `line` outline. Hover: `accent` border (primary: `text` fill). Disabled: 40% opacity. Focus: 2px `accent` ring |
 | Icon buttons | Lucide icons, 40px minimum hit area, `aria-label` |
-| Cards | 1px border, 12px radius, no shadow |
+| Cards | `surface`, 1px `line` border, 12px radius, 16px padding, no shadow. Spacing steps: 4, 8, 12, 16, 24, 32px |
 | Inputs | 1px border, visible focus ring, error text below with an icon |
 | Speed control | Segmented: 0.25x, 0.5x, 1x, 2x, 4x; the chosen one is filled and bold |
 | Seek | Slider next to a "Step 12 / 48" counter |
@@ -120,7 +111,7 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 - Values may be separated by commas, spaces or new lines; extra separators are ignored. Enter submits.
 - The target field shows only for algorithms with `needsTarget`.
 - For algorithms with `requiresSorted`, unsorted values show "This input will be sorted".
-- Errors appear on submit, under the field, in the `text` token with an alert icon (never `wine` text), and are announced. Editing the field clears its error.
+- Errors appear on submit, under the field, in the `text` token with an alert icon (never `accent` text), and are announced. Editing the field clears its error.
 - "Reset" discards the draft and returns to the applied input.
 
 ## Metrics Panel
@@ -132,8 +123,8 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 ### Hero text rules
 - Order: name, one-line pitch, two buttons.
 - Heading "Itera"; pitch is one sentence, about 12 words at most. Final copy: TODO (draft in SPEC.md).
-- Heading is `snow`, pitch is `fog`.
-- Buttons: "Open visualizer" (`wine` fill, `snow` text, `sand` outline), "Browse algorithms" (`fog` outline, `snow` text).
+- Heading and pitch are `text`.
+- Buttons: "Open visualizer" (primary), "Browse algorithms" (secondary).
 - Heading size 40-56px on desktop, 32-40px on mobile; pitch 16-20px (assumed until fonts are chosen).
 
 ### Shader layer
@@ -144,27 +135,19 @@ One fixed canvas behind the whole page.
 | Hero | A loose field of particle clusters |
 | Sorting | Four bars behind the four sort links |
 | Searching | Sorted cells with a window on one half |
-| Array | Running-sum curve; the best stretch is brighter and thicker |
+| Array | Running-sum curve; the best stretch is `accent` and thicker |
 | Graphs, Trees | Nodes and edges, marked "Coming soon" |
 
 | Item | Direction |
 |---|---|
-| Particles | Every shape is a cloud of `sand` dots on its outline and fill; 7000, or 2800 below 640px |
+| Particles | Every shape is a cloud of `muted` dots on its outline and fill; 7000, or 2800 below 640px |
 | Edges | Hard-edged dots at device resolution (up to 2x). No glow, blur or additive blending |
-| Emphasis | Dimmer particles for the discarded half and outside the best stretch; the best stretch is also thicker |
+| Emphasis | `line` particles for the discarded half and outside the best stretch; the best stretch is `accent` and thicker |
 | Morph | Follows scroll: each particle travels from its place in one shape to its place in the next |
 | Phones (below 640px) | Fewer particles; no stagger or curved paths |
-| Fallback without WebGL | Static CSS gradient of `spruce`, `navy` and `plum`; the sort links get a border |
+| Fallback without WebGL | Plain `bg`; the sort links get a border |
 
-### Contrast
-The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test.js` checks the text pairs.
-
-| Text | On flat `ink` | On the worst panel |
-|---|---|---|
-| `snow` | 19.7:1 | 10.4:1 |
-| `fog` | 13.9:1 | 7.4:1 |
-
-`snow` on `wine` is 12.2:1. The focus ring is `snow` everywhere.
+Text over the particles sits on opaque `surface` panels, so the ratios above apply.
 
 ### Reduced motion
 - With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
@@ -184,7 +167,7 @@ The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test
 +--------------------------------------------+
 | ITERA   Visualizer ...                     |
 +--------------------------------------------+
-|        Itera / pitch / two buttons         |  soft gradient
+|        Itera / pitch / two buttons         |  particle field
 +--------------------------------------------+
 |                 Sorting                    |
 |   [Bubble] [Insertion] [Merge] [Quick]     |  bars (rows on phones)

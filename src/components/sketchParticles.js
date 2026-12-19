@@ -2,8 +2,6 @@
 // moves from one slot to another, however the shapes change size.
 import { particles } from './morphTargets.js'
 
-const DIM = 0.55
-const AREA = 0.4
 
 /** One item as a shape for the particle generator, in pixels. `scale` is pixels per stage unit. */
 export function toShape(item, strong, scale) {
@@ -64,18 +62,19 @@ export function shares(keyframes, budget) {
  *
  * @param {object|null} previous the keyframe travelled from, or null to show `next` at once
  * @param {object} next
- * @param {{slots: Array<[string, number]>, scale: number, ink: number[], sand: number[]}} options
+ * @param {{slots: Array<[string, number]>, scale: number, bg: number[], line: number[],
+ *         muted: number[], accent: number[]}} options
  */
-export function sketchFrame(previous, next, { slots, scale, ink, sand }) {
+export function sketchFrame(previous, next, { slots, scale, bg, line, muted, accent }) {
   const total = slots.reduce((sum, [, count]) => sum + count, 0)
   // A slot that is not in the keyframe is parked off the canvas.
   const from = new Float32Array(total * 5).fill(-100)
   const to = new Float32Array(total * 5).fill(-100)
-  const sample = (keyframe, id, count, seed, alpha) => {
+  const sample = (keyframe, id, count, seed, hidden) => {
     const strong = keyframe.highlight?.includes(id)
     const item = keyframe.items[id]
-    const rest = item.type === 'area' ? AREA : DIM
-    const color = ink.map((c, i) => c + (sand[i] - c) * (alpha ?? (strong ? 1 : rest)))
+    const rest = item.type === 'area' ? line : muted
+    const color = hidden ? bg : strong ? accent : rest
     const shapes = toShapes(item, strong, scale).map((shape) => [...shape, ...color])
     return particles(shapes, count, false, seed)
   }
@@ -89,7 +88,7 @@ export function sketchFrame(previous, next, { slots, scale, ink, sand }) {
         ? end
         : previous.items[id]
           ? sample(previous, id, count, slot * 1000)
-          : sample(next, id, count, slot * 1000, 0)
+          : sample(next, id, count, slot * 1000, true)
       from.set(start, offset)
     }
     offset += count * 5

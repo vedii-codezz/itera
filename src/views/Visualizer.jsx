@@ -9,7 +9,7 @@ import { buildRun } from '../engine/buildRun.js'
 import { algorithms } from '../engine/registry.js'
 import { usePlayback } from '../playback/usePlayback.js'
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 function Select({ label, value, onChange, options }) {
   return (
@@ -18,7 +18,7 @@ function Select({ label, value, onChange, options }) {
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`h-10 rounded-lg border border-border bg-bg px-2 text-text ${focusRing}`}
+        className={`h-10 rounded-lg border border-line bg-bg px-2 text-text ${focusRing}`}
       >
         {options.map(({ id, name }) => (
           <option key={id} value={id}>
@@ -63,7 +63,7 @@ export default function Visualizer({ algorithmId, setAlgorithmId, input, setInpu
             aria-expanded={editing}
             aria-controls={studioId}
             onClick={() => setEditing(!editing)}
-            className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm ${focusRing}`}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-sm ${focusRing}`}
           >
             <Pencil size={16} aria-hidden="true" />
             Edit input

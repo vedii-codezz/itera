@@ -5,14 +5,14 @@ import { layoutBars } from './barsLayout.js'
 
 // Written out in full so Tailwind can find the class names.
 const FILL = {
-  default: 'fill-sage',
-  swap: 'fill-wine',
-  write: 'fill-wine',
-  compare: 'fill-snow',
-  pivot: 'fill-fog',
-  pointer: 'fill-fog',
-  sorted: 'fill-sand',
-  found: 'fill-sand',
+  default: 'fill-muted',
+  swap: 'fill-accent',
+  write: 'fill-accent',
+  compare: 'fill-accent',
+  pivot: 'fill-accent',
+  pointer: 'fill-accent',
+  sorted: 'fill-accent',
+  found: 'fill-accent',
 }
 
 // Shapes drawn in a 10x10 box. Each role keeps its own shape, so color is never the only cue.
@@ -97,11 +97,11 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
               y={view.plotTop}
               width={s.width}
               height={under - view.plotTop}
-              className={drawn ? 'fill-transparent' : 'fill-charcoal'}
+              className={drawn ? 'fill-transparent' : 'fill-surface'}
             />
           ))}
 
-        <line x1={0} x2={width} y1={view.baseline} y2={view.baseline} className="stroke-border" />
+        <line x1={0} x2={width} y1={view.baseline} y2={view.baseline} className="stroke-line" />
 
         {view.bars.map((bar) => {
           const centre = bar.x + bar.width / 2
@@ -117,7 +117,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
                 initial={false}
                 animate={{ attrY: bar.y, height: bar.height }}
                 transition={transition}
-                // Wine is faint on its own, so a swap or write keeps its outline.
+                // A swap or write keeps its outline: a cue besides colour and marker.
                 className={
                   !drawn
                     ? `${FILL[bar.fill]} stroke-text`
@@ -155,7 +155,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
                 const row = under + 24 + ['low', 'mid', 'high'].indexOf(name) * 15
                 return (
                   <g key={name} data-cue={`pointer-${name}`}>
-                    <rect x={bar.x} y={row - 4} width={bar.width} height={3} className="fill-fog stroke-text" />
+                    <rect x={bar.x} y={row - 4} width={bar.width} height={3} className="fill-accent stroke-text" />
                     <text x={clamp(centre)} y={row + 8} textAnchor="middle" className={LABEL}>
                       {name}
                     </text>
@@ -177,7 +177,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
               )}
               {s.role === 'best' && (
                 <>
-                  {!drawn && <path d={bracket} strokeWidth={2} className="fill-none stroke-sand" />}
+                  {!drawn && <path d={bracket} strokeWidth={2} className="fill-none stroke-accent" />}
                   <text x={clamp(s.x + s.width / 2)} y={y + 14} textAnchor="middle" className={LABEL}>
                     best
                   </text>
@@ -225,7 +225,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
                     y={bar.y}
                     width={bar.width}
                     height={bar.height}
-                    className={drawn ? 'fill-transparent' : `${moving ? 'fill-snow' : 'fill-sage'} stroke-text`}
+                    className={drawn ? 'fill-transparent' : `${moving ? 'fill-accent' : 'fill-muted'} stroke-text`}
                   />
                   {moving && <Marker role="compare" x={bar.x + bar.width / 2} y={bar.y - 12} />}
                   {view.showValues && (

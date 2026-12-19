@@ -89,7 +89,7 @@ export function createParticleRenderer(canvas, { onLost }) {
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
   gl.useProgram(program)
-  gl.clearColor(...cssColor('ink'), 1)
+  gl.clearColor(...cssColor('bg'), 1)
   const at = (name) => gl.getUniformLocation(program, name)
 
   const vertices = gl.createVertexArray()

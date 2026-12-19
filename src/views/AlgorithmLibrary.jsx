@@ -7,7 +7,7 @@ import { filterAlgorithms } from '../data/filterAlgorithms.js'
 import { algorithms } from '../engine/registry.js'
 import NotFound from './NotFound.jsx'
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const page = 'mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4'
 const filters = [
   ['all', 'All'],
@@ -42,7 +42,7 @@ export default function AlgorithmLibrary() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className={`h-10 min-w-0 flex-1 rounded-lg border border-border bg-bg px-3 text-text sm:w-64 ${focusRing}`}
+            className={`h-10 min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 text-text sm:w-64 ${focusRing}`}
           />
         </label>
         <fieldset className="flex flex-wrap gap-2">
@@ -57,14 +57,14 @@ export default function AlgorithmLibrary() {
                 onChange={() => setCategory(value)}
                 className="peer sr-only"
               />
-              <span className="flex min-h-10 cursor-pointer items-center rounded-full border border-border px-4 text-sm peer-checked:bg-text peer-checked:font-bold peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
+              <span className="flex min-h-10 cursor-pointer items-center rounded-full border border-line px-4 text-sm peer-checked:bg-text peer-checked:font-bold peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
                 {name}
               </span>
             </label>
           ))}
         </fieldset>
       </div>
-      <p role="status" className="text-sm text-text-muted">
+      <p role="status" className="text-sm text-muted">
         {shown.length === 0
           ? 'No algorithm matches. Try another word or filter.'
           : `Showing ${shown.length} of ${algorithms.length}`}
@@ -73,7 +73,7 @@ export default function AlgorithmLibrary() {
         {shown.map((entry) => (
           <li
             key={entry.id}
-            className="relative flex flex-col gap-2 rounded-xl border border-border p-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus hover:bg-coal"
+            className="relative flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent hover:border-accent"
           >
             <h2 className="font-semibold">
               {/* The link covers the whole card. */}
@@ -85,7 +85,7 @@ export default function AlgorithmLibrary() {
             <dl className="mt-auto text-sm">
               {facts(entry).map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-4">
-                  <dt className="text-text-muted">{label}</dt>
+                  <dt className="text-muted">{label}</dt>
                   <dd className="text-right font-mono text-[14px]">{value}</dd>
                 </div>
               ))}
@@ -110,7 +110,7 @@ function Sketch({ id }) {
   return (
     <figure className="w-full max-w-xl">
       <SketchCanvas keyframes={keyframes} index={0} reducedMotion label={sketch.label} />
-      <figcaption className="mt-2 text-sm text-text-muted">{sketch.label}</figcaption>
+      <figcaption className="mt-2 text-sm text-muted">{sketch.label}</figcaption>
     </figure>
   )
 }
@@ -130,18 +130,18 @@ export function AlgorithmDetail({ onVisualize, onRace }) {
     )
   }
 
-  const button = `min-h-11 rounded-lg border px-5 font-semibold text-snow ${focusRing}`
+  const button = `min-h-11 rounded-lg border px-6 font-semibold ${focusRing}`
   return (
     <div className={page}>
       {back}
-      <h1 className="text-2xl font-semibold text-snow">{entry.name}</h1>
+      <h1 className="text-2xl font-semibold text-text">{entry.name}</h1>
       <p className="max-w-3xl">{entry.about}</p>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={() => onVisualize(entry.id)} className={`${button} border-sand bg-wine`}>
+        <button type="button" onClick={() => onVisualize(entry.id)} className={`${button} border-accent bg-accent text-bg`}>
           Open in Visualizer
         </button>
         {entry.category === 'sorting' && (
-          <button type="button" onClick={() => onRace(entry.id)} className={`${button} border-border`}>
+          <button type="button" onClick={() => onRace(entry.id)} className={`${button} border-line text-text`}>
             Add to Race
           </button>
         )}
@@ -164,8 +164,8 @@ export function AlgorithmDetail({ onVisualize, onRace }) {
             <caption className="mb-2 text-left font-semibold">Complexity</caption>
             <tbody>
               {facts(entry).map(([label, value]) => (
-                <tr key={label} className="border-t border-border">
-                  <th scope="row" className="py-1 pr-4 text-left font-normal text-text-muted">
+                <tr key={label} className="border-t border-line">
+                  <th scope="row" className="py-1 pr-4 text-left font-normal text-muted">
                     {label}
                   </th>
                   <td className="py-1 text-right font-mono text-[14px]">{value}</td>

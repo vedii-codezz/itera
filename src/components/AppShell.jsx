@@ -2,7 +2,7 @@ import { Menu, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const links = [
   ['/visualizer', 'Visualizer'],
   ['/input', 'Input Studio'],
@@ -22,7 +22,7 @@ export default function AppShell() {
     <div className="flex min-h-screen flex-col">
       <a
         href="#main"
-        className={`sr-only rounded-lg bg-bg focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:px-4 focus:py-2 ${focusRing}`}
+        className={`sr-only rounded-lg bg-surface focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:px-4 focus:py-2 ${focusRing}`}
       >
         Skip to content
       </a>
@@ -32,7 +32,7 @@ export default function AppShell() {
           close()
           menuButton.current.focus()
         }}
-        className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-bg px-4 py-3"
+        className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-surface px-4 py-3"
       >
         <Link to="/home" onClick={close} className={`font-display text-lg font-semibold tracking-widest ${focusRing}`}>
           ITERA
@@ -44,7 +44,7 @@ export default function AppShell() {
           aria-expanded={open}
           aria-controls="main-nav"
           onClick={() => setOpen(!open)}
-          className={`ml-auto grid size-10 place-items-center rounded-lg border border-border sm:hidden ${focusRing}`}
+          className={`ml-auto grid size-10 place-items-center rounded-lg border border-line sm:hidden ${focusRing}`}
         >
           <Icon size={18} aria-hidden="true" />
         </button>
