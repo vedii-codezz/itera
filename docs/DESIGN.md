@@ -74,6 +74,7 @@ TODO: brand fonts not specified. Assumed until decided:
 ## Layout
 - Top bar: logo, Visualizer, Input Studio, Race Mode, Library, theme toggle.
 - The nav label "Library" means the Algorithm Library.
+- The active link is underlined and semibold. Below 640px the links collapse behind a menu button; Escape or choosing a link closes it.
 - Desktop: Visualizer left (about 2/3), Pseudocode Panel and Metrics Panel right.
 - Below about 900px: single column (Visualizer, Playback Controls, Metrics Panel, Pseudocode Panel).
 - 4/8px spacing scale.
@@ -101,7 +102,7 @@ TODO: brand fonts not specified. Assumed until decided:
 | Code line | Active line: background tint, `text` left bar, ">" marker and bold. Long lines wrap. A step without a valid line keeps the previous one |
 
 ## Input Studio
-- A panel on the Visualizer, opened by "Edit input". Nothing changes until "Visualize" accepts the draft.
+- Its own screen (`/input`), and also a panel on the Visualizer, opened by "Edit input". Nothing changes until "Visualize" accepts the draft; on `/input` that also opens the Visualizer.
 - Presets and "Randomize" (12 values, 1 to 49) fill the fields. A preset brings its target; Randomize keeps the current one.
 - Values may be separated by commas, spaces or new lines; extra separators are ignored. Enter submits.
 - The target field shows only for algorithms with `needsTarget`.
@@ -150,14 +151,14 @@ The `focus` token is overridden to Milky inside the hero.
 ### Page content
 - Algorithm row: the six algorithm names from the registry. Assumed: each opens the Visualizer with that algorithm.
 - Footer: GitHub link. Author and license: TODO.
-- Assumed: the Landing page top bar has only the logo, "Library" and the theme toggle.
+- The Landing page has the same top bar as every screen.
 
 ## Wireframes
 
 ### Landing page (desktop)
 ```
 +------------------------------------------------------------------+
-| ITERA                                       Library        (o/*) |
+| ITERA    Visualizer  Input Studio  Race Mode  Library      (o/*) |
 +------------------------------------------------------------------+
 |::::::::::::::::: shader gradient + Black scrim ::::::::::::::::::|
 |                                                                  |
@@ -177,7 +178,7 @@ The `focus` token is overridden to Milky inside the hero.
 ### Landing page (mobile, 360px)
 ```
 +--------------------------+
-| ITERA     Library  (o/*) |
+| ITERA        [=]   (o/*) |
 +--------------------------+
 |::::: gradient + scrim :::|
 |          Itera           |
@@ -222,7 +223,7 @@ The `focus` token is overridden to Milky inside the hero.
 ```
 
 ### Input Studio
-The wireframe shows the planned `/input` screen. For now the same content is a panel on `/visualizer`.
+The wireframe shows the `/input` screen. The same content is also a panel on `/visualizer`.
 ```
 +------------------------------------------------------------------+
 | ITERA    Visualizer [Input Studio] Race Mode  Library      (o/*) |
