@@ -122,7 +122,7 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 | Item | Direction |
 |---|---|
 | Colours | Pill `accent` with `bg` text; inactive `muted`; hover and focus text `text`; hover highlight `line`; frame edge `line`; focus ring `accent` |
-| Motion | The pill travels as droplets, 500 ms. With reduced motion it jumps. Nothing draws while at rest or in a hidden tab |
+| Motion | The pill travels as droplets, 500 ms. With reduced motion, or without hardware WebGL, it jumps. Nothing draws while at rest or in a hidden tab |
 | No item | On `/home` and unknown addresses no item is marked and there is no pill |
 | Phones (below 640px) | Behind the Menu button; the items wrap. Tap targets 44px |
 | No WebGL2 | A plain `accent` pill behind the current item |

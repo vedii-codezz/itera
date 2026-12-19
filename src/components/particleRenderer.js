@@ -59,8 +59,14 @@ export function hasWebGL() {
   }
 }
 
-/** False when WebGL would run in software: too slow for a full-screen animation. */
+let fast
+/** False when WebGL would run in software: too slow for the heavier animations. */
 export function hasFastWebGL() {
+  // Asked once: every probe is a new WebGL context, and a browser allows only a few.
+  return (fast ??= probe())
+}
+
+function probe() {
   try {
     const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
     if (!gl) return false

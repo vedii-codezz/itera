@@ -68,9 +68,26 @@ test('the links are at least 44px tall and nothing overflows', async ({ page }) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
 
-for (const reducedMotion of ['no-preference', 'reduce']) {
-  test(`the pill moves, then stops drawing (motion: ${reducedMotion})`, async ({ page }) => {
+/** Makes the software renderer of the tests pass for a graphics card. */
+const pretendGpu = (page) =>
+  page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype
+    const get = gl.getParameter
+    gl.getParameter = function (name) {
+      return name === 0x9246 ? 'A graphics card' : get.call(this, name) // UNMASKED_RENDERER_WEBGL
+    }
+  })
+
+for (const [gpu, reducedMotion, travels] of [
+  [true, 'no-preference', true],
+  [true, 'reduce', false],
+  [false, 'no-preference', false],
+]) {
+  test(`the pill ${travels ? 'travels' : 'jumps'}, then stops drawing (GPU: ${gpu}, motion: ${reducedMotion})`, async ({
+    page,
+  }) => {
     await countNavDraws(page)
+    if (gpu) await pretendGpu(page)
     await page.emulateMedia({ reducedMotion })
     await page.goto('/visualizer')
     await openMenu(page)
@@ -81,12 +98,12 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     await nav(page).getByRole('link', { name: 'Library' }).focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL('/library')
-    // Reduced motion: one jump. Otherwise many frames of droplets.
-    if (reducedMotion === 'reduce') {
+    // A jump is one drawing; droplets take many.
+    if (travels) {
+      await expect.poll(async () => (await navDraws(page)) - before).toBeGreaterThan(5)
+    } else {
       await frames(page, 20)
       expect((await navDraws(page)) - before).toBeLessThanOrEqual(3)
-    } else {
-      await expect.poll(async () => (await navDraws(page)) - before).toBeGreaterThan(5)
     }
   })
 }
