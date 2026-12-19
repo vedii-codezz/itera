@@ -8,8 +8,10 @@ import { createRaceSession, laneAt, MIN_LANES, racers, winners } from '../engine
 import { usePlayback } from '../playback/usePlayback.js'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+// Particles for all lanes together; each lane gets an equal share, so four lanes draw fewer each.
+const RACE_PARTICLES = 20000
 
-function Lane({ lane, tick, won, hasAux }) {
+function Lane({ lane, tick, won, hasAux, speed, budget }) {
   const titleId = useId()
   const entry = racers.find((a) => a.id === lane.algorithmId)
   const { index, snapshot, finished } = laneAt(lane, tick)
@@ -35,7 +37,7 @@ function Lane({ lane, tick, won, hasAux }) {
           </p>
         )}
       </div>
-      <Bars snapshot={snapshot} hasAux={hasAux} />
+      <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} budget={budget} />
       <dl className="mt-auto text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
@@ -133,7 +135,11 @@ export default function RaceMode({ input, setInput }) {
 
       <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(17rem,100%),1fr))]">
         {session.lanes.map((lane) => (
-          <Lane key={lane.algorithmId} lane={lane} tick={playback.index} won={won.includes(lane.algorithmId)} hasAux={hasAux} />
+          <Lane key={lane.algorithmId} lane={lane} tick={playback.index} won={won.includes(lane.algorithmId)}
+            hasAux={hasAux}
+            speed={speed}
+            budget={Math.floor(RACE_PARTICLES / session.lanes.length)}
+          />
         ))}
       </div>
 

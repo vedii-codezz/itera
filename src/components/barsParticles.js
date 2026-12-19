@@ -1,0 +1,113 @@
+// Pure: turns a bar layout into particles, and works out where each bar came from on a step.
+import { STEP_MS } from '../playback/playbackController.js'
+import { particles } from './morphTargets.js'
+
+/** How long particles travel for one step. At 4x they jump to the end state rather than lag. */
+export const travelMs = (speed) => (speed >= 4 ? 0 : (STEP_MS / speed) * 0.6)
+
+/**
+ * Which bar each bar's value came from, comparing two neighbouring snapshots in either direction.
+ *
+ * @returns {Map<number, ['bar'|'aux', number]>} array index to the place it travels from
+ */
+export function stepMotion(previous, next) {
+  const from = new Map()
+  if (!previous || previous.array.length !== next.array.length) return from
+  const [a, b] = [previous.array, next.array]
+  const changed = b.flatMap((value, i) => (value === a[i] ? [] : [i]))
+  if (changed.length === 2) {
+    const [i, j] = changed
+    if (b[i] === a[j] && b[j] === a[i]) from.set(i, ['bar', j]).set(j, ['bar', i])
+  } else if (changed.length === 1) {
+    // A write: from the buffer that held the value, or else from a neighbour.
+    const [k] = changed
+    const buffer = previous.aux?.find((aux) => aux.values[aux.next] === b[k])
+    const neighbour = [k - 1, k + 1].find((i) => a[i] === b[k])
+    if (buffer) from.set(k, ['aux', buffer.start + buffer.next])
+    else if (neighbour !== undefined) from.set(k, ['bar', neighbour])
+  }
+  return from
+}
+
+const COLOR = { default: 'sage', compare: 'snow', pivot: 'fog', pointer: 'fog', swap: 'wine', write: 'wine', sorted: 'sand', found: 'sand' }
+// Highlighted bars spread sideways; never up or down, which would change the value read.
+const SPREAD = { compare: 1.5, swap: 3, write: 3, pivot: 2, found: 2, sorted: 0.5 }
+
+const column = ({ x, y, width, height }, paint, spread = 0) => ({
+  shape: [x + width / 2, y + height, x + width / 2, y, width / 2, 0, ...paint],
+  spread,
+})
+const line = (ax, ay, bx, by, half, paint) => ({ shape: [ax, ay, bx, by, half, 0, ...paint], spread: 0 })
+
+/** Every place particles can be, keyed so that the same key is the same bar on every step. */
+function places(view, snapshot, color) {
+  const found = new Map()
+  view.bars.forEach((bar) => found.set(`bar${bar.i}`, column(bar, color(COLOR[bar.fill]), SPREAD[bar.fill])))
+  view.buffers.forEach((buffer, n) => {
+    const { start } = snapshot.aux[n]
+    buffer.bars.forEach((bar, i) => {
+      const name = bar.used ? 'ash' : bar.next && buffer.label !== 'key' ? 'snow' : 'sage'
+      found.set(`aux${start + i}`, column(bar, color(name)))
+    })
+  })
+  const under = view.plotBottom
+  view.spans.forEach(({ role, x, width }) => {
+    if (role === 'range') {
+      // The search window or active range: a frame, and the bracket under it.
+      const [left, right, top, sage] = [x + 1, x + width - 1, view.plotTop, color('sage')]
+      found.set('window-top', line(left, top, right, top, 1, sage))
+      found.set('window-left', line(left, top, left, under, 1, sage))
+      found.set('window-right', line(right, top, right, under, 1, sage))
+      found.set('range', line(left, under + 68, right, under + 68, 1, color('fog')))
+    } else {
+      found.set('best', line(x + 1, under + 76, x + width - 1, under + 76, 2, color('sand')))
+    }
+  })
+  return found
+}
+
+const EXTRAS = ['window-top', 'window-left', 'window-right', 'range', 'best']
+
+function sample(place, count, seed) {
+  if (!place) {
+    // Not there: parked off the canvas.
+    return new Float32Array(count * 5).fill(-100)
+  }
+  const points = particles([place.shape], count, false, seed)
+  if (place.spread) for (let i = 0; i < count; i++) points[i * 5] += i % 2 ? place.spread : -place.spread
+  return points
+}
+
+/**
+ * Particles for one step: where they start and where they end. Every place has a fixed share of the
+ * budget, so a particle stays with its bar while the heights change.
+ *
+ * @param {{view: object, snapshot: object}|null} previous laid out at the same width as `next`
+ * @param {{view: object, snapshot: object}} next
+ * @param {{budget: number, hasAux: boolean, color: (name: string) => number[]}} options
+ */
+export function barFrame(previous, next, { budget, hasAux, color }) {
+  const before = previous && places(previous.view, previous.snapshot, color)
+  const after = places(next.view, next.snapshot, color)
+  const motion = stepMotion(previous?.snapshot, next.snapshot)
+  const size = next.snapshot.array.length
+  const each = (share) => Math.max(Math.floor((budget * share) / size), 1)
+  const slots = [
+    ...Array.from({ length: size }, (_, i) => [`bar${i}`, each(0.8), motion.get(i)?.join('')]),
+    ...(hasAux ? Array.from({ length: size }, (_, i) => [`aux${i}`, each(0.15)]) : []),
+    ...EXTRAS.map((key) => [key, Math.floor(budget * 0.01)]),
+  ]
+  const total = slots.reduce((sum, [, count]) => sum + count, 0)
+  const from = new Float32Array(total * 5)
+  const to = new Float32Array(total * 5)
+  let offset = 0
+  slots.forEach(([key, count, source = key], seed) => {
+    const end = after.get(key)
+    // What appears or disappears does so in place.
+    const start = end && (before?.get(source) ?? end)
+    from.set(sample(start, count, seed * 1000), offset)
+    to.set(sample(end, count, seed * 1000), offset)
+    offset += count * 5
+  })
+  return { from, to }
+}

@@ -86,7 +86,7 @@ export default function Visualizer({ algorithmId, setAlgorithmId, input, setInpu
         {/* DOM order is the mobile order in docs/DESIGN.md; wide screens place the panels on the right. */}
         <div className="grid gap-4 min-[900px]:grid-cols-[2fr_1fr] min-[900px]:grid-rows-[auto_1fr_auto]">
           <div className="min-w-0 min-[900px]:row-span-2">
-            <Bars snapshot={snapshot} hasAux={hasAux} />
+            <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} />
             {/* Announced when stepping, not on every tick of playback. */}
             <p aria-live={playback.isPlaying ? 'off' : 'polite'} className="mt-2 min-h-12 font-mono text-sm">
               {snapshot.explanation}
