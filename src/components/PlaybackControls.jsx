@@ -43,7 +43,7 @@ export default function PlaybackControls({ playback, speed, onSpeedChange }) {
       </div>
 
       <div className="flex min-w-64 flex-1 items-center gap-3">
-        <span className="font-mono text-sm whitespace-nowrap tabular-nums">{position}</span>
+        <span className="font-mono text-[14px] whitespace-nowrap tabular-nums">{position}</span>
         <input
           type="range"
           min="0"
@@ -61,7 +61,7 @@ export default function PlaybackControls({ playback, speed, onSpeedChange }) {
         {SPEEDS.map((value) => (
           <label
             key={value}
-            className="grid h-10 min-w-11 cursor-pointer place-items-center rounded-lg px-2 font-mono text-sm has-checked:bg-text has-checked:font-bold has-checked:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
+            className="grid h-10 min-w-11 cursor-pointer place-items-center rounded-lg px-2 font-mono text-[14px] has-checked:bg-text has-checked:font-bold has-checked:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
           >
             <input
               type="radio"

@@ -42,7 +42,7 @@ function Lane({ lane, tick, won, hasAux, speed, budget }) {
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
             <dt className="text-text-muted">{label}</dt>
-            <dd className="font-mono tabular-nums">{value}</dd>
+            <dd className="font-mono text-[14px] tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>

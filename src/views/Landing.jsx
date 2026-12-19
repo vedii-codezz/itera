@@ -50,7 +50,7 @@ export default function Landing() {
         <div className={`${panel} flex w-full max-w-xl flex-col items-center gap-6 sm:w-auto`}>
           <h1 className="text-4xl font-semibold text-snow md:text-5xl">Itera</h1>
           {/* TODO: final pitch copy (docs/SPEC.md) */}
-          <p className="text-lg md:text-xl">Watch algorithms run step by step, synced with pseudocode.</p>
+          <p className="text-xl md:text-2xl">Watch algorithms run step by step, synced with pseudocode.</p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Link to="/visualizer" className={`${button} ${ring} border border-sand bg-wine font-semibold text-snow`}>
               Open visualizer

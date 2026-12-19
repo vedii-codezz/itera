@@ -16,6 +16,15 @@
   --color-wine: #6d0e13;
   /* The wordmark. Self-hosted: see main.jsx. */
   --font-display: 'Oswald Variable', system-ui, sans-serif;
+
+  /* Body text: Harmattan, self-hosted (see main.jsx). It draws small, so the small sizes are raised. */
+  --font-body: 'Harmattan', system-ui, sans-serif;
+  --text-xs: 0.9375rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 1.0625rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.6;
 }
 
 /* Roles. Text is only ever fog, snow or sand; ash, sage and wine are not text colours. */
@@ -35,6 +44,16 @@
   body {
     background: var(--color-ink);
     color: var(--color-fog);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  /* Headings keep the system font. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-sans);
   }
 }
 

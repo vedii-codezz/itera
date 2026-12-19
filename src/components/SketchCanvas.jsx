@@ -94,7 +94,7 @@ export default function SketchCanvas({ keyframes, index, reducedMotion, label })
               <span
                 key={id}
                 data-label={id}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded bg-ink px-1 font-mono text-xs sm:text-sm ${highlight.includes(id) ? 'font-bold text-snow underline' : 'text-fog'}`}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded bg-ink px-1 font-mono text-[12px] leading-4 sm:text-[14px] sm:leading-5 ${highlight.includes(id) ? 'font-bold text-snow underline' : 'text-fog'}`}
                 style={{ left: `${x}%`, top: `${(y / 60) * 100}%` }}
               >
                 {item.label}

@@ -7,7 +7,7 @@ import { randomValues } from '../data/randomValues.js'
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 const button = `inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm ${focusRing}`
 const secondary = `${button} border border-border`
-const field = `rounded-lg border border-border bg-bg p-2 font-mono text-sm text-text aria-invalid:border-2 aria-invalid:border-text ${focusRing}`
+const field = `rounded-lg border border-border bg-bg p-2 font-mono text-[14px] text-text aria-invalid:border-2 aria-invalid:border-text ${focusRing}`
 
 // Always in the page, so that screen readers notice the text appearing.
 function FieldError({ id, message }) {
@@ -100,7 +100,7 @@ export default function InputStudio({ applied, entry, onApply }) {
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap justify-between gap-x-4 text-sm">
           <label htmlFor={`${id}-values`}>Values (integers, comma or space separated)</label>
-          <span className="font-mono tabular-nums">
+          <span className="font-mono text-[14px] tabular-nums">
             {splitValues(draft.text).length} / {MAX_VALUES}
           </span>
         </div>
