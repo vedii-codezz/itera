@@ -47,7 +47,9 @@ test.each([
   ['/input', 'Values (integers', ['Input Studio']],
   ['/race', 'Binary Search and Kadane are not offered', ['Race Mode']],
   ['/sketch', 'Pattern', ['Approach Sketch']],
-  ['/library', 'Algorithm Library: coming soon', ['Library']],
+  ['/library', 'Algorithm Library', ['Library']],
+  ['/library/bubble', 'When not to use it', ['Library']],
+  ['/library/nope', 'Algorithm not found', ['Library']],
 ])('%s renders its screen and marks its link', async (path, text, active) => {
   await render(path)
   expect(container.querySelector('main').textContent).toContain(text)
@@ -100,4 +102,24 @@ test('Input Studio hands its input to the Visualizer, which keeps it', async () 
   click(byText('nav a', 'Race Mode'))
   click(byText('nav a', 'Visualizer'))
   check()
+})
+
+test('an unknown algorithm links back to the Library', async () => {
+  await render('/library/nope')
+  await click(byText('main a', 'Back to the Algorithm Library'))
+  expect(container.querySelectorAll('main li')).toHaveLength(6)
+})
+
+test('"Open in Visualizer" selects the algorithm', async () => {
+  await render('/library/kadane')
+  expect(byText('main button', 'Add to Race')).toBeUndefined()
+  await click(byText('main button', 'Open in Visualizer'))
+  expect(container.querySelector('main select').value).toBe('kadane')
+})
+
+test('"Add to Race" adds the sort to the lanes', async () => {
+  await render('/library/insertion')
+  await click(byText('main button', 'Add to Race'))
+  const checked = [...container.querySelector('main fieldset').querySelectorAll('label')].filter((l) => l.firstChild.checked)
+  expect(checked.map((l) => l.textContent)).toEqual(['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort'])
 })

@@ -14,7 +14,7 @@ One dark theme. Colors are defined once, in `src/styles/index.css`; the particle
 | Name | Hex | Use |
 |---|---|---|
 | `ink` | `#0B0B0B` | Page background, text panels |
-| `coal` | `#1A1A1A` | Not used yet |
+| `coal` | `#1A1A1A` | Card hover in the Algorithm Library |
 | `charcoal` | `#333333` | Active code line, chart range band, decorative lines |
 | `ash` | `#6B6B6B` | Used values in a buffer. Never text |
 | `fog` | `#D9D9D9` | Text |
@@ -258,23 +258,21 @@ The wireframe shows the `/input` screen. The same content is also a panel on `/v
 ```
 
 ### Algorithm Library
+- `/library`: a search box, then chips (All, Sorting, Searching, Array problems; radios, so arrow keys move between them), a result count, and the cards. The whole card is a link.
+- A card shows the name, summary, best, average and worst time, space, and for sorts stable and in place.
+- `/library/:id`: back link, name, explanation, "Open in Visualizer" and (sorts) "Add to Race", a still particle sketch with a caption, when to use it and when not, pseudocode and a complexity table. One column below 900px.
 ```
 +------------------------------------------------------------------+
-| ITERA    Visualizer  Input Studio  Race Mode [Library]     (o/*) |
+| ITERA    Visualizer  Input Studio  Race Mode [Library]           |
 +------------------------------------------------------------------+
-| Filter: [All] [Sorting] [Searching] [Array]                      |
+| Search [          ]  (All) (Sorting) (Searching) (Array problems) |
 +---------------------+---------------------+----------------------+
 | Bubble Sort         | Insertion Sort      | Merge Sort           |
 | short summary       | short summary       | short summary        |
-| O(n^2) / O(1)       | O(n^2) / O(1)       | O(n log n) / O(n)    |
-| [Visualize]         | [Visualize]         | [Visualize]          |
+| complexity rows     | complexity rows     | complexity rows      |
 +---------------------+---------------------+----------------------+
 | Quick Sort          | Binary Search       | Kadane               |
-| short summary       | short summary       | short summary        |
-| O(n log n)*/O(log n)| O(log n) / O(1)     | O(n) / O(1)          |
-| [Visualize]         | [Visualize]         | [Visualize]          |
 +---------------------+---------------------+----------------------+
-  * average; worst case O(n^2) time. Space: O(log n) average, O(n) worst case
 ```
 
 ## TODO

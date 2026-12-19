@@ -16,6 +16,13 @@ test('lists the six algorithms in SPEC order', () => {
 })
 
 describe.each(algorithms)('registry entry $id', (entry) => {
+  test('has the Algorithm Library text, and stable and in-place for sorts only', () => {
+    for (const key of ['about', 'useWhen', 'avoidWhen']) expect(entry[key]).toMatch(/\S/)
+    const type = entry.category === 'sorting' ? 'boolean' : 'undefined'
+    expect(typeof entry.stable).toBe(type)
+    expect(typeof entry.inPlace).toBe(type)
+  })
+
   test('has a name, category, summary, complexity, pseudocode, metrics and input rules', () => {
     expect(entry.name).toEqual(expect.any(String))
     expect(['sorting', 'searching', 'array']).toContain(entry.category)

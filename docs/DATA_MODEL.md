@@ -18,7 +18,10 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, played by 1 PlaybackSt
 | `id` | string | `bubble`, `insertion`, `merge`, `quick`, `binary-search`, `kadane` |
 | `name` | string | Display name |
 | `category` | `'sorting' \| 'searching' \| 'array'` | Race Mode accepts `sorting` only |
-| `summary` | string | For the Algorithm Library |
+| `summary` | string | One-line idea, for the Algorithm Library |
+| `about` | string | Plain-language explanation, for the detail page |
+| `useWhen`, `avoidWhen` | string | When to use it, and when not to |
+| `stable`, `inPlace` | boolean | Sorts only. Quick Sort counts as in place: only its call stack grows |
 | `complexity` | `{ best, average, worst, space }` | Strings |
 | `pseudocode` | string[] | `Snapshot.line` indexes into this |
 | `metrics` | string[] | Keys this algorithm reports |
@@ -138,6 +141,7 @@ The 8 presets (fixed values, so runs are repeatable):
  *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean,
  *             aux?: readonly AuxBuffer[]}} Snapshot */
 /** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array', summary: string,
+ *             about: string, useWhen: string, avoidWhen: string, stable?: boolean, inPlace?: boolean,
  *             complexity: {best: string, average: string, worst: string, space: string},
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,
  *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */

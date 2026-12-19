@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from 'react'
+import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { presets } from '../data/presets.js'
@@ -12,7 +12,11 @@ beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   container = document.body.appendChild(document.createElement('div'))
   root = createRoot(container)
-  act(() => root.render(<RaceMode input={presets[0]} setInput={() => {}} />))
+  const Harness = () => {
+    const [ids, setIds] = useState(['bubble', 'merge', 'quick'])
+    return <RaceMode input={presets[0]} setInput={() => {}} {...{ ids, setIds }} />
+  }
+  act(() => root.render(<Harness />))
 })
 afterEach(() => {
   act(() => root.unmount())
