@@ -32,7 +32,7 @@ export default function AppShell() {
           close()
           menuButton.current.focus()
         }}
-        className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border px-4 py-3"
+        className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-bg px-4 py-3"
       >
         <Link to="/" onClick={close} className={`font-semibold tracking-widest ${focusRing}`}>
           ITERA

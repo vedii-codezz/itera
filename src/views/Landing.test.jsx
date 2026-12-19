@@ -5,13 +5,24 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 
-vi.mock('../components/ShaderBackground.jsx', () => ({ default: () => <div data-testid="shader" /> }))
+// Stands in for the WebGL canvas: it reports success or failure like the real one.
+let shaderWorks
+vi.mock('../components/ShaderBackground.jsx', async () => {
+  const { useEffect } = await import('react')
+  return {
+    default: function Shader({ animate, onReady, onError }) {
+      useEffect(() => (shaderWorks ? onReady() : onError()), [onReady, onError])
+      return <div data-testid="shader" data-animate={String(animate)} />
+    },
+  }
+})
 
 let container
 let root
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  shaderWorks = true
   // jsdom has no WebGL: pretend it does, so only the motion setting decides.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({})
   container = document.body.appendChild(document.createElement('div'))
@@ -60,9 +71,17 @@ test('the landing route renders its heading, both buttons and the shader', async
   expect(pauseButton()).not.toBeNull()
 })
 
-test('with reduced motion, shows only the CSS gradient', async () => {
+test('with reduced motion, draws still shapes with no pause button', async () => {
   await renderLanding({ reducedMotion: true })
-  expect(container.querySelector('.hero-gradient')).not.toBeNull()
-  expect(shader()).toBeNull()
+  expect(shader().dataset.animate).toBe('false')
   expect(pauseButton()).toBeNull()
+})
+
+test('a shader that fails leaves the CSS gradient and bordered links', async () => {
+  shaderWorks = false
+  await renderLanding({ reducedMotion: false })
+  expect(shader()).toBeNull()
+  expect(container.querySelector('.hero-gradient')).not.toBeNull()
+  expect(pauseButton()).toBeNull()
+  expect(container.querySelector('ul[aria-label="Algorithms"] a').className).toContain('border')
 })
