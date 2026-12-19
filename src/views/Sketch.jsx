@@ -131,7 +131,7 @@ export default function Sketch() {
                   type="button"
                   onClick={() => seek(i)}
                   aria-current={i === index ? 'step' : undefined}
-                  className={`flex min-h-10 w-full gap-2 rounded-lg border border-transparent p-2 text-left aria-[current=step]:border-accent aria-[current=step]:font-semibold ${ring}`}
+                  className={`flex min-h-10 w-full gap-2 rounded-lg border border-transparent p-2 text-left hover:bg-surface aria-[current=step]:border-accent aria-[current=step]:font-semibold ${ring}`}
                 >
                   <span className="font-mono text-[14px] leading-[1.8]">{i + 1}.</span>
                   {caption}

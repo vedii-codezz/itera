@@ -53,7 +53,7 @@
 button:not(:disabled) {
   cursor: pointer;
 }
-button:not(:disabled):hover,
+button:not(:disabled, .border-transparent):hover,
 input[type='radio']:not(:checked) + span:hover {
   border-color: var(--color-accent);
 }

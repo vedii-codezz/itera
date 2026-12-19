@@ -39,7 +39,8 @@ export default function MetricsPanel({ entry, snapshot, index, length }) {
         </dl>
       </div>
       <h3 className="mt-3 mb-1 font-semibold">Complexity</h3>
-      <dl className="px-2.5">
+      {/* The clear side borders line these rows up with the boxed ones above. */}
+      <dl className="border-x-2 border-transparent px-2">
         {Object.entries(COMPLEXITY).map(([key, label]) => (
           <Row key={key} label={label} value={entry.complexity[key]} />
         ))}
