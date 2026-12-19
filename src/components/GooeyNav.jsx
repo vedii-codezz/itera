@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { hasFastWebGL } from './particleRenderer.js';
 import './GooeyNav.css';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -239,7 +240,8 @@ const GooeyNav = ({
     // jsdom has no ResizeObserver; every browser with WebGL2 does.
     if (!stage || !canvas || !list || !overlay || !fallback || typeof ResizeObserver === 'undefined') return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The pill also jumps without a GPU, where droplets are slow enough to stall the screen behind them.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !hasFastWebGL();
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
     let pipeline = gl ? build(gl) : null;
     fallback.style.display = pipeline ? 'none' : 'block';
