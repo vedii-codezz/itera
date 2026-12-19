@@ -267,21 +267,20 @@ The wireframe shows the `/input` screen. The same content is also a panel on `/v
 ```
 
 ### Algorithm Library
-- `/library`: a search box, then chips (All, Sorting, Searching, Array problems; radios, so arrow keys move between them), a result count, and the cards. The whole card is a link.
-- A card shows the name, summary, best, average and worst time, space, and for sorts stable and in place.
-- `/library/:id`: back link, name, explanation, "Open in Visualizer" and (sorts) "Add to Race", a still particle sketch with a caption, when to use it and when not, pseudocode and a complexity table. One column below 900px.
+- `/library`: a category tree, a search box, status chips (All, Visualized, Sketch, Planned; radios, so arrow keys move between them), a result count, and the cards. The whole card is a link. Visualized entries come first.
+- The tree is a column from 900px and sits behind a "Category: …" button below it. Its buttons are toggles; a category with subcategories shows them when chosen.
+- A card shows the name, status badge (accent border, muted border or line border, always with the word), idea, times, space, and for sorts stable and in place.
+- `/library/:id`: back link, name, badge, category and level, prerequisites (links) and practice problems. A visualized entry also has the explanation, "Open in Visualizer" and (sorts) "Add to Race", a still particle sketch with a caption, when to use it and when not, and pseudocode. Others have the idea and complexity; "planned" says "Not built yet", "sketch" links to Approach Sketch. One column below 900px.
 ```
 +------------------------------------------------------------------+
 | ITERA    Visualizer  Input Studio  Race Mode [Library]           |
-+------------------------------------------------------------------+
-| Search [          ]  (All) (Sorting) (Searching) (Array problems) |
-+---------------------+---------------------+----------------------+
-| Bubble Sort         | Insertion Sort      | Merge Sort           |
-| short summary       | short summary       | short summary        |
-| complexity rows     | complexity rows     | complexity rows      |
-+---------------------+---------------------+----------------------+
-| Quick Sort          | Binary Search       | Kadane               |
-+---------------------+---------------------+----------------------+
++--------------+---------------------------------------------------+
+| All          | Search [        ] (All)(Visualized)(Sketch)(...)  |
+| Linear data  | Showing 195 of 195                                |
+| Sorting      | +---------------+ +---------------+               |
+| Searching    | | Bubble Sort   | | Insertion ... |               |
+| ...          | +---------------+ +---------------+               |
++--------------+---------------------------------------------------+
 ```
 
 ## TODO

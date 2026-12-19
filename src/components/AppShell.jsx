@@ -1,7 +1,7 @@
 import { Menu, X } from 'lucide-react'
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
-import { algorithms } from '../engine/registry.js'
+import { catalog } from '../data/catalog.js'
 import GooeyNav from './GooeyNav.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -13,10 +13,10 @@ const items = [
   { label: 'Library', href: '/library' },
 ]
 
-/** The item for an address, or -1. An algorithm's own page belongs to "Library"; an unknown one does not. */
+/** The item for an address, or -1. A catalog entry's page belongs to "Library"; an unknown one does not. */
 function activeItem(pathname) {
   const path = pathname.replace(/(.)\/$/, '$1')
-  const page = algorithms.some((a) => path === `/library/${a.id}`) ? '/library' : path
+  const page = catalog.some((e) => path === `/library/${e.id}`) ? '/library' : path
   return items.findIndex((item) => item.href === page)
 }
 

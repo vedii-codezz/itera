@@ -29,6 +29,21 @@ RaceSession: 1 input, 2-4 AlgorithmEntry, 1 run per lane, played by 1 PlaybackSt
 | `requiresSorted` | boolean | True for Binary Search; its generator sorts its own copy if needed |
 | `run` | `function*(values, target?)` | Yields Snapshot; works on a copy of `values` |
 
+## CatalogEntry (static, `data/catalog.js`)
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | Unique; a visualized entry has its `AlgorithmEntry` id |
+| `name`, `idea` | string | Display name and one line |
+| `category`, `subcategory` | string | From the taxonomy; subcategory equals category where it is not divided |
+| `alsoIn` | string[] | Other categories that list it |
+| `time` | `{ best, average, worst }` | Strings |
+| `space` | string | |
+| `difficulty` | `'beginner' \| 'intermediate' \| 'advanced'` | |
+| `prerequisites` | string[] | Catalog ids; no loops |
+| `status` | `'visualized' \| 'sketch' \| 'planned'` | `visualized` is exactly the registry |
+| `problems` | string[] | 2 to 4 names, no problem text |
+| `stable`, `inPlace` | boolean | Sorts only |
+
 ## Snapshot (immutable, one per step)
 | Field | Type | Notes |
 |---|---|---|

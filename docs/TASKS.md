@@ -83,6 +83,9 @@ Each task fits one sitting. Do milestones in order.
 ## Body font
 - [x] Harmattan for body text, self-hosted and preloaded; sizes checked at 360px and 1280px
 
+## DSA catalog
+- [x] Catalog data and CATALOG.md, Library category tree, status filter, badges and detail pages, with tests
+
 ## Later (not MVP)
 - [ ] Graphs
 - [ ] Trees
