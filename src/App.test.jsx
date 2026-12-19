@@ -49,7 +49,7 @@ test.each([
   ['/sketch', 'Pattern', ['Approach Sketch']],
   ['/library', 'Algorithm Library', ['Library']],
   ['/library/bubble', 'When not to use it', ['Library']],
-  ['/library/nope', 'Algorithm not found', ['Library']],
+  ['/library/nope', 'Algorithm not found', []],
   ['/nope', 'Page not found', []],
 ])('%s renders its screen and marks its link', async (path, text, active) => {
   await render(path)

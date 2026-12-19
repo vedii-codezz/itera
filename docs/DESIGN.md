@@ -5,7 +5,7 @@
 - Color carries algorithm state, not decoration.
 - Flat surfaces, thin borders, little or no shadow.
 - Motion explains change (swap, move). It never delays a step.
-- One look everywhere: hard-edged particles on `bg`. No glow, bloom, blur or gradients.
+- One look everywhere: hard-edged particles on `bg`. No glow or bloom. No gradients, except the dark ShaderGradient behind the Landing page. No blur, with one deliberate exception: the frame of the top bar's links (`.gooey-nav--framed`, `blur(20px) saturate(1.6)`, `surface` at 86%, solid `surface` where `backdrop-filter` is unsupported).
 - Exception: the Landing page's particles are decoration. The color and motion rules above apply to all other screens.
 
 ## Palette
@@ -75,7 +75,7 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 ## Layout
 - Top bar: logo, Visualizer, Input Studio, Race Mode, Approach Sketch, Library.
 - The nav label "Library" means the Algorithm Library.
-- The active link is underlined and semibold. Below 640px the links collapse behind a menu button; Escape or choosing a link closes it.
+- The links are a `GooeyNav` (below): the current one sits on an `accent` pill. Below 640px the links collapse behind a menu button; Escape or choosing a link closes it.
 - Desktop: Visualizer left (about 2/3), Pseudocode Panel and Metrics Panel right.
 - Below about 900px: single column (Visualizer, Playback Controls, Metrics Panel, Pseudocode Panel).
 - 4/8px spacing scale.
@@ -117,6 +117,15 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 ## Metrics Panel
 - One row per key in the algorithm's `metrics`, then the step count, then best, average, worst and space complexity.
 - On the last step: a "Final totals" heading with a check icon, a `text` border and larger bold numbers.
+
+## Top bar links (GooeyNav)
+| Item | Direction |
+|---|---|
+| Colours | Pill `accent` with `bg` text; inactive `muted`; hover and focus text `text`; hover highlight `line`; frame edge `line`; focus ring `accent` |
+| Motion | The pill travels as droplets, 500 ms. With reduced motion it jumps. Nothing draws while at rest or in a hidden tab |
+| No item | On `/home` and unknown addresses no item is marked and there is no pill |
+| Phones (below 640px) | Behind the Menu button; the items wrap. Tap targets 44px |
+| No WebGL2 | A plain `accent` pill behind the current item |
 
 ## Landing page
 
