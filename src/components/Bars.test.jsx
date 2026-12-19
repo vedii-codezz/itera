@@ -38,17 +38,17 @@ test('draws one bar per value, up to 48', () => {
 })
 
 test.each([
-  ['compare', 'fill-flashlight', 'compare'],
-  ['swap', 'fill-red', 'swap'],
-  ['write', 'fill-red', 'write'],
-  ['pivot', 'fill-flashlight', 'pivot'],
-  ['sorted', 'fill-mint', 'check'],
-  ['found', 'fill-mint', 'check'],
+  ['compare', 'fill-snow', 'compare'],
+  ['swap', 'fill-wine', 'swap'],
+  ['write', 'fill-wine', 'write'],
+  ['pivot', 'fill-fog', 'pivot'],
+  ['sorted', 'fill-sand', 'check'],
+  ['found', 'fill-sand', 'check'],
 ])('shows %s with its color and a non-color cue', (role, color, cue) => {
   draw([3, 1], [{ role, indices: [0] }])
   expect(rect(0).getAttribute('class')).toContain(color)
   expect(bar(0).querySelector(`[data-cue="${cue}"]`)).not.toBeNull()
-  expect(rect(1).getAttribute('class')).toContain('fill-silver')
+  expect(rect(1).getAttribute('class')).toContain('fill-sage')
   expect(bar(1).querySelector('[data-cue]')).toBeNull()
 })
 

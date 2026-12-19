@@ -24,7 +24,7 @@ export default function PseudocodePanel({ lines, snapshots, index }) {
             key={i}
             aria-current={i === active ? 'step' : undefined}
             className={`flex gap-2 border-l-4 py-0.5 pr-1 ${
-              i === active ? 'border-text bg-mint/20 font-bold' : 'border-transparent'
+              i === active ? 'border-text bg-charcoal font-bold' : 'border-transparent'
             }`}
           >
             <span aria-hidden="true" className="w-2 shrink-0 pl-0.5">

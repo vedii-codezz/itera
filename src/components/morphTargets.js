@@ -113,14 +113,16 @@ const hash = (i, k) => {
 }
 
 /**
- * Spreads `count` particles over the shapes: [x, y, alpha] for each. Particle i is the same particle
+ * Spreads `count` particles over the shapes: [x, y, ...paint] for each, where `paint` is whatever follows
+ * the shape's radius (here its alpha). Particle i is the same particle
  * in every target, which is what makes it travel from one to the next.
  *
  * @param {number[][]} shapes
  * @param {number} count
  * @param {boolean} [cloud] a loose cloud around each shape instead of its outline and fill
+ * @param {number} [seed] gives another pattern of particles
  */
-export function particles(shapes, count, cloud = false) {
+export function particles(shapes, count, cloud = false, seed = 0) {
   // Bigger shapes get more particles. A shape repeated to fill the slots shares one portion.
   const keys = shapes.map(String)
   const weights = shapes.map(([ax, ay, bx, by, half], i) => {
@@ -128,14 +130,15 @@ export function particles(shapes, count, cloud = false) {
     return ((length + 2 * half) * 2 + length * half * 0.08) / keys.filter((key) => key === keys[i]).length
   })
   const total = weights.reduce((sum, w) => sum + w, 0)
-  const out = new Float32Array(count * 3)
+  const stride = shapes[0].length - 4
+  const out = new Float32Array(count * stride)
   for (let i = 0; i < count; i++) {
     let rest = ((i + 0.5) / count) * total
     let s = 0
     while (s < shapes.length - 1 && rest > weights[s]) rest -= weights[s++]
-    const [ax, ay, bx, by, half, radius, alpha] = shapes[s]
+    const [ax, ay, bx, by, half, radius, ...paint] = shapes[s]
     const length = Math.hypot(bx - ax, by - ay)
-    const [u, v, onEdge] = [hash(i, 1), hash(i, 2), hash(i, 3) < 0.6]
+    const [u, v, onEdge] = [hash(i + seed, 1), hash(i + seed, 2), hash(i + seed, 3) < 0.6]
     let along
     let across
     if (cloud || (radius >= half && length <= 2 * half + 0.5)) {
@@ -159,9 +162,9 @@ export function particles(shapes, count, cloud = false) {
       across = (v - 0.5) * 2 * half
     }
     const [dx, dy] = length > 0 ? [(bx - ax) / length, (by - ay) / length] : [1, 0]
-    out[i * 3] = (ax + bx) / 2 + along * dx - across * dy
-    out[i * 3 + 1] = (ay + by) / 2 + along * dy + across * dx
-    out[i * 3 + 2] = alpha
+    out[i * stride] = (ax + bx) / 2 + along * dx - across * dy
+    out[i * stride + 1] = (ay + by) / 2 + along * dy + across * dx
+    out.set(paint, i * stride + 2)
   }
   return out
 }

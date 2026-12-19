@@ -16,7 +16,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Add the 8 presets from DATA_MODEL.md to `presets.js`, with a validity test
 
 ## M2: Playback and core UI
-- [x] Add light/dark theme tokens (Tailwind already installed)
+- [x] Add light/dark theme tokens (Tailwind already installed); later replaced by one dark theme
 - [x] React Router with the ARCHITECTURE.md routes, app shell and top bar with the nav links (`/input` is its own route; the Visualizer panel stays)
 - [x] `usePlayback`: play, pause, step, restart, speed, with tests
 - [x] SVG bars with highlight roles, negative values and `aux` values
@@ -26,7 +26,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Assemble the Visualizer screen (top-bar nav and "Edit input" are in the app-shell and Input Studio tasks)
 - [x] Input Studio: parsing, validation, tests
 - [x] Input Studio: presets, target, preview, hand-off to Visualizer; the Visualizer's "Edit input" button replaces its temporary preset select; the studio passes the Binary Search target to the engine and the Visualizer highlights it
-- [ ] Add Motion transitions and reduced-motion handling (bar heights done; bars do not yet travel on a swap, which needs element identity from the engine)
+- [x] Add Motion transitions and reduced-motion handling (particles travel on a swap or write, found by comparing snapshots)
 
 ## Landing page (after M2, before M3)
 - [x] Route setup: `/` shows the Landing page, with placeholders for `/visualizer` and `/library`
@@ -36,6 +36,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Responsive check at 360px and desktop, including touch scrolling over the hero
 - [x] One shader layer down the page that morphs into each section's shape, with graph and tree teasers
 - [x] Landing page: particle shapes without glow, and the new palette (checked for contrast)
+- [x] Particle bars and the new palette on every screen; light theme removed
 
 ## M3: Race Mode, library, polish
 - [x] RaceSession and shared tick, with tests

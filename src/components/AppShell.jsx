@@ -1,7 +1,6 @@
 import { Menu, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
-import ThemeToggle from './ThemeToggle.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 const links = [
@@ -68,9 +67,6 @@ export default function AppShell() {
             ))}
           </ul>
         </nav>
-        <div className="sm:ml-auto">
-          <ThemeToggle />
-        </div>
       </header>
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
         <Outlet />

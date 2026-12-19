@@ -1,17 +1,18 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import BarParticles from './BarParticles.jsx'
 import { layoutBars } from './barsLayout.js'
 
 // Written out in full so Tailwind can find the class names.
 const FILL = {
-  default: 'fill-silver',
-  swap: 'fill-red',
-  write: 'fill-red',
-  compare: 'fill-flashlight',
-  pivot: 'fill-flashlight',
-  pointer: 'fill-flashlight',
-  sorted: 'fill-mint',
-  found: 'fill-mint',
+  default: 'fill-sage',
+  swap: 'fill-wine',
+  write: 'fill-wine',
+  compare: 'fill-snow',
+  pivot: 'fill-fog',
+  pointer: 'fill-fog',
+  sorted: 'fill-sand',
+  found: 'fill-sand',
 }
 
 // Shapes drawn in a 10x10 box. Each role keeps its own shape, so color is never the only cue.
@@ -54,18 +55,30 @@ function Marker({ role, x, y }) {
 /**
  * Draws one snapshot. A view only: it knows nothing about algorithms or playback.
  *
- * @param {{snapshot: import('../engine/types.js').Snapshot, hasAux?: boolean}} props
+ * With WebGL2 and motion allowed, the bars are particles and the SVG keeps the cues, labels and outlines.
+ *
+ * @param {{snapshot: import('../engine/types.js').Snapshot, hasAux?: boolean, speed?: number,
+ *          budget?: number}} props `budget` caps the particles
  */
-export default function Bars({ snapshot, hasAux = false }) {
+export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 16000 }) {
   const [ref, width] = useWidth()
   const reducedMotion = useReducedMotion()
   const transition = { duration: reducedMotion ? 0 : 0.12 } // shorter than a step at 4x
   const view = layoutBars(snapshot, width, { hasAux })
   const clamp = (x) => Math.min(Math.max(x, 22), width - 22)
   const under = view.plotBottom
+  const [renderer, setRenderer] = useState(() => (window.WebGL2RenderingContext ? 'loading' : 'failed'))
+  const onReady = useCallback(() => setRenderer((now) => (now === 'failed' ? now : 'ready')), [])
+  const onError = useCallback(() => setRenderer('failed'), [])
+  const useParticles = !reducedMotion && renderer !== 'failed'
+  // The SVG shapes stay solid until the particles are on screen.
+  const drawn = useParticles && renderer === 'ready'
 
   return (
-    <div ref={ref} className="w-full">
+    <div ref={ref} className="relative w-full" data-particles={drawn || undefined}>
+      {useParticles && (
+        <BarParticles {...{ snapshot, width, hasAux, speed, budget, onReady, onError }} height={view.height} />
+      )}
       <svg
         role="img"
         aria-label={`Array values: ${snapshot.array.join(', ')}`}
@@ -73,7 +86,7 @@ export default function Bars({ snapshot, hasAux = false }) {
         height={view.height}
         viewBox={`0 0 ${width} ${view.height}`}
         data-motion={reducedMotion ? 'off' : 'on'}
-        className="block max-w-full"
+        className="relative block max-w-full"
       >
         {view.spans
           .filter((s) => s.role === 'range')
@@ -84,7 +97,7 @@ export default function Bars({ snapshot, hasAux = false }) {
               y={view.plotTop}
               width={s.width}
               height={under - view.plotTop}
-              className="fill-silver/20"
+              className={drawn ? 'fill-transparent' : 'fill-charcoal'}
             />
           ))}
 
@@ -104,7 +117,14 @@ export default function Bars({ snapshot, hasAux = false }) {
                 initial={false}
                 animate={{ attrY: bar.y, height: bar.height }}
                 transition={transition}
-                className={`${FILL[bar.fill]} stroke-text`}
+                // Wine is faint on its own, so a swap or write keeps its outline.
+                className={
+                  !drawn
+                    ? `${FILL[bar.fill]} stroke-text`
+                    : bar.fill === 'swap' || bar.fill === 'write'
+                      ? 'fill-transparent stroke-text'
+                      : 'fill-transparent stroke-transparent'
+                }
               />
               {isTarget && (
                 <rect
@@ -135,7 +155,7 @@ export default function Bars({ snapshot, hasAux = false }) {
                 const row = under + 24 + ['low', 'mid', 'high'].indexOf(name) * 15
                 return (
                   <g key={name} data-cue={`pointer-${name}`}>
-                    <rect x={bar.x} y={row - 4} width={bar.width} height={3} className="fill-flashlight stroke-text" />
+                    <rect x={bar.x} y={row - 4} width={bar.width} height={3} className="fill-fog stroke-text" />
                     <text x={clamp(centre)} y={row + 8} textAnchor="middle" className={LABEL}>
                       {name}
                     </text>
@@ -152,10 +172,12 @@ export default function Bars({ snapshot, hasAux = false }) {
           return (
             <g key={s.role} data-cue={s.role}>
               {/* Text-colored edge, so the bracket also reads on the light background. */}
-              <path d={bracket} strokeWidth={s.role === 'best' ? 4 : 1.5} className="fill-none stroke-text" />
+              {!drawn && (
+                <path d={bracket} strokeWidth={s.role === 'best' ? 4 : 1.5} className="fill-none stroke-text" />
+              )}
               {s.role === 'best' && (
                 <>
-                  <path d={bracket} strokeWidth={2} className="fill-none stroke-mint" />
+                  {!drawn && <path d={bracket} strokeWidth={2} className="fill-none stroke-sand" />}
                   <text x={clamp(s.x + s.width / 2)} y={y + 14} textAnchor="middle" className={LABEL}>
                     best
                   </text>
@@ -203,7 +225,7 @@ export default function Bars({ snapshot, hasAux = false }) {
                     y={bar.y}
                     width={bar.width}
                     height={bar.height}
-                    className={`${moving ? 'fill-flashlight' : 'fill-silver'} stroke-text`}
+                    className={drawn ? 'fill-transparent' : `${moving ? 'fill-snow' : 'fill-sage'} stroke-text`}
                   />
                   {moving && <Marker role="compare" x={bar.x + bar.width / 2} y={bar.y - 12} />}
                   {view.showValues && (

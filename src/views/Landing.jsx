@@ -1,6 +1,7 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import LandingBackground from '../components/LandingBackground.jsx'
+import { hasWebGL } from '../components/particleRenderer.js'
 import { algorithms } from '../engine/registry.js'
 
 // The page is dark in both themes, so it uses the palette directly.
@@ -29,29 +30,20 @@ function subscribeToMotion(onChange) {
   return () => media.removeEventListener('change', onChange)
 }
 
-// WebGL2 missing: start on the CSS fallback.
-function initialShader() {
-  try {
-    return document.createElement('canvas').getContext('webgl2') ? 'loading' : 'failed'
-  } catch {
-    return 'failed'
-  }
-}
-
 export default function Landing() {
   const reducedMotion = useSyncExternalStore(
     subscribeToMotion,
     () => window.matchMedia(reducedMotionQuery).matches,
     () => true,
   )
-  const [shader, setShader] = useState(initialShader)
+  const [shader, setShader] = useState(() => (hasWebGL() ? 'loading' : 'failed'))
   const onReady = useCallback(() => setShader('ready'), [])
   const onError = useCallback(() => setShader('failed'), [])
   const edge = shader === 'ready' ? '' : 'border border-sage'
   const stage = shader === 'failed' ? 'hidden' : 'block h-56 w-full max-w-3xl md:h-72'
 
   return (
-    <div data-landing className="flex flex-1 flex-col text-fog">
+    <div className="flex flex-1 flex-col text-fog">
       <LandingBackground {...{ reducedMotion, shader, onReady, onError }} />
 
       <section data-morph="field" className={`${section} items-center text-center`}>

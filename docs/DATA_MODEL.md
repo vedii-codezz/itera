@@ -1,6 +1,6 @@
 # Itera: Data Model
 
-Client-side only. All data is in memory; only the theme is stored (`localStorage`, assumption).
+Client-side only. All data is in memory; nothing is stored.
 
 ## Relationships
 ```

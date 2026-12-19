@@ -5,14 +5,14 @@
 |---|---|
 | Landing page | Shader background that morphs on scroll, one-line pitch, primary button "Open visualizer", secondary button "Browse algorithms", links to the six algorithms, "Coming soon" teasers for graphs and trees, footer |
 | Algorithms | Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane |
-| Visualizer | SVG bars with highlights and a one-line explanation per step |
+| Visualizer | Particle bars (solid SVG as fallback) with highlights and a one-line explanation per step |
 | Playback Controls | Play/pause, step back, step forward, restart, speed 0.25x-4x |
 | Pseudocode Panel | Current line highlighted, in sync with the step |
 | Input Studio | Up to 48 integers, 8 presets, target value for Binary Search |
 | Metrics Panel | Live counts, only those the algorithm declares |
 | Race Mode | Sorting algorithms side by side on identical input |
 | Algorithm Library | One card per algorithm with summary and complexity; opens the Visualizer |
-| Themes | Light and dark |
+| Theme | One dark theme |
 
 ## Later (not MVP)
 - Graphs
@@ -43,7 +43,6 @@
 | S7 | student | watch live metrics | I can reason about cost | Counts match the current step, also after stepping back |
 | S8 | student | race sorting algorithms | I can compare their work | Same input, one set of controls, final counts visible |
 | S9 | recruiter | understand the app within a minute | I can judge the project | The Landing page states what Itera is, and "Open visualizer" reaches a runnable Visualizer with a default preset in one click |
-| S10 | any user | switch light/dark | it is comfortable to read | Both themes meet the contrast rules in DESIGN.md |
 
 ## Non-functional
 - Accessibility: keyboard operable, visible focus, highlights never color-only, respects `prefers-reduced-motion`.
@@ -55,7 +54,7 @@
 - Binary Search sorts unsorted input first and shows a notice; already-sorted input shows none.
 - Race Mode compares sorting algorithms only, with 2-4 lanes.
 - Speed has five fixed steps: 0.25x, 0.5x, 1x, 2x, 4x.
-- The theme follows the system until the user toggles it; the choice is then saved in `localStorage`.
+- One dark theme everywhere; the light theme and its toggle were removed (2026-12-19).
 
 ## Assumptions (please confirm)
 - Binary Search with duplicates may stop at any matching index.

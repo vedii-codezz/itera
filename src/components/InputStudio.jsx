@@ -164,7 +164,7 @@ export default function InputStudio({ applied, entry, onApply }) {
         <button type="button" onClick={() => load(toDraft(applied))} className={secondary}>
           Reset
         </button>
-        <button type="submit" className={`${button} border border-black bg-mint font-semibold text-black`}>
+        <button type="submit" className={`${button} border border-sand bg-wine font-semibold text-snow`}>
           Visualize
         </button>
       </div>
