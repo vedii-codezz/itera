@@ -151,7 +151,7 @@ Shader lighting can produce pixels brighter than the palette, so the worst case 
 | Silver | 4.7:1 | Secondary text |
 | Flashlight | about 2.2:1 | Not for text or focus ring |
 
-The `focus` token is overridden to Milky inside the hero.
+The focus ring is Milky everywhere on the Landing page below the top bar.
 
 ### Reduced motion
 - With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
