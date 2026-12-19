@@ -23,8 +23,10 @@ test('an unknown algorithm shows a not-found state', async ({ page }) => {
 })
 
 test('an unknown route shows a not-found state', async ({ page }) => {
-  // Known gap: App.jsx has no catch-all route, so the page is blank. Remove this line once it has one.
-  test.fail()
   await page.goto('/nope')
-  await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible({ timeout: 2000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
+  await expect(page).toHaveTitle('Not found')
+  await expect(page.getByRole('link', { name: 'Back to the start' })).toHaveAttribute('href', '/')
+  await page.getByRole('link', { name: 'Go to the home page' }).click()
+  await expect(page).toHaveURL('/home')
 })

@@ -99,6 +99,7 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 | Race Mode | Compare sorting algorithms |
 | Algorithm Library | Browse and choose |
 | Approach Sketch | See a pattern's approach as particles; layout in APPROACH_SKETCH.md |
+| Not found | Unknown address: an Oswald heading in `snow`, one line, links to `/` and `/home` |
 
 ## Component styles
 | Component | Style |

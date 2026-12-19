@@ -14,6 +14,7 @@
 | Race Mode | Sorting algorithms side by side on identical input |
 | Algorithm Library | One card per algorithm with summary, complexity and (sorts) stable and in-place, with search and filter. A card opens a detail page, which opens the Visualizer or (sorts) adds to Race Mode |
 | Theme | One dark theme |
+| Not found | An unknown address shows "Page not found" with links to the Splash and Landing pages |
 
 ## Added after the MVP
 | Feature | Includes |
