@@ -1,0 +1,47 @@
+import { expect, test } from 'vitest'
+import { shares, sketchFrame, toShape } from '../components/sketchParticles.js'
+import { patterns } from './patterns.js'
+
+const colors = { ink: [0, 0, 0], sand: [1, 1, 1] }
+
+test('ids are unique', () => {
+  expect(new Set(patterns.map((p) => p.id)).size).toBe(patterns.length)
+})
+
+test.each(patterns)('$id has a name, a use, keywords and keyframes that fit the stage', (p) => {
+  expect(p.name && p.when).toBeTruthy()
+  expect(p.keywords.length).toBeGreaterThan(0)
+  expect(p.keyframes.length).toBeGreaterThan(1)
+  const slots = shares(p.keyframes, 7000)
+  expect(slots.length).toBeLessThanOrEqual(16)
+  for (const { caption, items, highlight = [] } of p.keyframes) {
+    // Captions describe the approach, never code.
+    expect(caption).not.toMatch(/[;{}[\]]|\+\+|--|==|<=|>=|\w\(/)
+    for (const id of highlight) expect(items).toHaveProperty(id)
+    for (const item of Object.values(items)) {
+      const shape = toShape(item, true, 1)
+      expect(shape.every(Number.isFinite)).toBe(true)
+      for (const x of [shape[0], shape[2]]) expect(x >= 0 && x <= 100).toBe(true)
+      for (const y of [shape[1], shape[3]]) expect(y >= 0 && y <= 60).toBe(true)
+    }
+  }
+})
+
+test.each(patterns)('$id keeps each slot on the same particles, under the cap', (p) => {
+  for (const budget of [7000, 2800]) {
+    const slots = shares(p.keyframes, budget)
+    const total = slots.reduce((sum, [, count]) => sum + count, 0)
+    expect(total).toBeLessThanOrEqual(budget)
+    for (const keyframe of p.keyframes) {
+      const { to } = sketchFrame(null, keyframe, { slots, scale: 6, ...colors })
+      expect(to).toHaveLength(total * 5)
+      expect(to.every(Number.isFinite)).toBe(true)
+      let offset = 0
+      for (const [id, count] of slots) {
+        // Present slots are drawn on the stage, absent ones are parked off it.
+        expect(to[offset * 5] > -100).toBe(id in keyframe.items)
+        offset += count
+      }
+    }
+  }
+})
