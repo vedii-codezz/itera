@@ -16,7 +16,12 @@ export default function LandingBackground({ reducedMotion, shader, onReady, onEr
     <>
       <div aria-hidden="true" className="hero-gradient pointer-events-none fixed inset-0 -z-10">
         {shader !== 'failed' && (
-          <ShaderBackground animate={!paused && !reducedMotion} onReady={onReady} onError={onError} />
+          <ShaderBackground
+            animate={!paused && !reducedMotion}
+            morph={!reducedMotion}
+            onReady={onReady}
+            onError={onError}
+          />
         )}
         {/* The CSS gradient is bright, so it keeps its scrim (docs/DESIGN.md). */}
         {shader !== 'ready' && <div className="absolute inset-0 bg-black/70" />}

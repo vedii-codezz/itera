@@ -57,7 +57,7 @@ const pauseButton = () => container.querySelector('button[aria-label*="backgroun
 
 test('the algorithm row shows all six', async () => {
   await renderLanding({ reducedMotion: true })
-  const names = [...container.querySelectorAll('ul[aria-label="Algorithms"] li')].map((li) => li.textContent)
+  const names = [...container.querySelectorAll('ul[aria-label$="lgorithms"] li')].map((li) => li.textContent)
   expect(names).toEqual(['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Binary Search', 'Kadane'])
 })
 
@@ -83,5 +83,5 @@ test('a shader that fails leaves the CSS gradient and bordered links', async () 
   expect(shader()).toBeNull()
   expect(container.querySelector('.hero-gradient')).not.toBeNull()
   expect(pauseButton()).toBeNull()
-  expect(container.querySelector('ul[aria-label="Algorithms"] a').className).toContain('border')
+  expect(container.querySelector('[data-block]').className).toContain('border')
 })

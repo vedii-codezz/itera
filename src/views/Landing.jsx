@@ -10,6 +10,9 @@ const button = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6
 const panel = 'rounded-xl bg-black/70 p-4'
 const section = 'flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-6 px-6 py-12'
 
+// The sorts stand as bars: the heights (wide screens) and widths (phones) of their blocks.
+const BARS = ['w-3/5 md:h-44', 'w-5/6 md:h-72', 'w-2/3 md:h-56', 'w-full md:h-80']
+
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 
 function subscribeToMotion(onChange) {
@@ -36,6 +39,7 @@ export default function Landing() {
   const [shader, setShader] = useState(initialShader)
   const onReady = useCallback(() => setShader('ready'), [])
   const onError = useCallback(() => setShader('failed'), [])
+  const edge = shader === 'ready' ? '' : 'border border-milky/40'
 
   return (
     <div className="flex flex-1 flex-col text-milky">
@@ -57,15 +61,39 @@ export default function Landing() {
         </div>
       </section>
 
-      <ul aria-label="Algorithms" className={`${section} items-center`}>
-        {algorithms.map(({ id, name }) => (
-          <li key={id} className="w-full max-w-sm">
-            {/* TODO: pass the chosen algorithm once the Visualizer exists */}
-            <Link to="/visualizer" className={`${button} ${ring} w-full border border-milky/40 bg-black/70`}>
-              {name}
-            </Link>
-          </li>
-        ))}
+      <section data-morph="bars" aria-labelledby="sorting-title" className={`${section} items-center`}>
+        <h2 id="sorting-title" className={`${panel} text-3xl font-semibold`}>
+          Sorting
+        </h2>
+        <ul aria-label="Sorting algorithms" className="flex w-full max-w-3xl flex-col gap-4 md:flex-row md:items-end">
+          {algorithms
+            .filter((a) => a.category === 'sorting')
+            .map(({ id, name }, i) => (
+              <li key={id} className="md:flex-1">
+                {/* TODO: pass the chosen algorithm once the Visualizer exists */}
+                {/* The shader draws the block; the border stands in until it does. */}
+                <Link
+                  to="/visualizer"
+                  data-block
+                  className={`flex min-h-14 items-center rounded-lg p-2 md:w-full md:items-end md:justify-center ${BARS[i]} ${ring} ${edge}`}
+                >
+                  <span className="rounded-md bg-black/70 px-3 py-1 text-center">{name}</span>
+                </Link>
+              </li>
+            ))}
+        </ul>
+      </section>
+
+      <ul aria-label="Other algorithms" className="flex flex-col items-center gap-3 px-6 py-12">
+        {algorithms
+          .filter((a) => a.category !== 'sorting')
+          .map(({ id, name }) => (
+            <li key={id}>
+              <Link to="/visualizer" className={`${button} ${ring} border border-milky/40 bg-black/70`}>
+                {name}
+              </Link>
+            </li>
+          ))}
       </ul>
 
       <footer className="flex flex-col gap-2 bg-black px-6 py-4 pr-20 text-sm text-silver sm:flex-row sm:justify-between">

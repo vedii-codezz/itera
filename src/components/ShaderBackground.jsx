@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { palette } from '../styles/palette.js'
-import { SHAPES, target } from './morphTargets.js'
+import { morphAt, SHAPES, target } from './morphTargets.js'
 
 const VERTEX = `#version 300 es
 void main() {
@@ -72,16 +72,19 @@ function compile(gl) {
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
 }
 
-/** Draws the landing background. `animate` moves it with time; scrolling always redraws it. */
-export default function ShaderBackground({ animate, onReady, onError }) {
+/**
+ * Draws the landing background from the page's `[data-morph]` sections. `animate` moves it with time,
+ * `morph` blends between sections; without it each shape is still. Scrolling always redraws.
+ */
+export default function ShaderBackground({ animate, morph, onReady, onError }) {
   const canvasRef = useRef(null)
-  const animateRef = useRef(animate)
+  const settings = useRef({ animate, morph })
   const redraw = useRef(() => {})
 
   useEffect(() => {
-    animateRef.current = animate
+    settings.current = { animate, morph }
     redraw.current()
-  }, [animate])
+  }, [animate, morph])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -120,13 +123,27 @@ export default function ShaderBackground({ animate, onReady, onError }) {
         canvas.height = height
         gl.viewport(0, 0, width, height)
       }
-      if (animateRef.current && last !== null) time += Math.min(now - last, 100) / 1000
-      last = animateRef.current ? now : null
+      const { animate, morph } = settings.current
+      if (animate && last !== null) time += Math.min(now - last, 100) / 1000
+      last = animate ? now : null
 
-      const view = { vw: canvas.clientWidth, vh: canvas.clientHeight }
-      upload('uFrom', target('field', view), 'uSoftFrom')
-      upload('uTo', target('field', view), 'uSoftTo')
-      gl.uniform1f(at('uMorph'), 0)
+      const sections = [...document.querySelectorAll('[data-morph]')]
+      if (sections.length === 0) return
+      const centers = sections.map((section) => {
+        const { top, height } = section.getBoundingClientRect()
+        return top + height / 2
+      })
+      const between = morphAt(centers, window.innerHeight / 2)
+      // Still shapes: jump to whichever section is nearer.
+      const { from, to, morph: amount } = morph ? between : { ...between, morph: Math.round(between.morph) }
+      const read = (index) => {
+        const section = sections[index]
+        const rects = [...section.querySelectorAll('[data-block]')].map((el) => el.getBoundingClientRect())
+        return target(section.dataset.morph, { vw: canvas.clientWidth, vh: canvas.clientHeight, rects })
+      }
+      upload('uFrom', read(from), 'uSoftFrom')
+      upload('uTo', read(to), 'uSoftTo')
+      gl.uniform1f(at('uMorph'), amount)
       gl.uniform1f(at('uTime'), time)
       gl.uniform1f(at('uScale'), scale)
       gl.uniform1f(at('uHeight'), height)
@@ -136,7 +153,7 @@ export default function ShaderBackground({ animate, onReady, onError }) {
         ready = true
         onReady()
       }
-      if (animateRef.current) request()
+      if (settings.current.animate) request()
     }
 
     function request() {
