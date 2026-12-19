@@ -44,7 +44,7 @@ async function renderLanding({ reducedMotion }) {
   }))
   await act(async () => {
     root.render(
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={['/home']}>
         <App />
       </MemoryRouter>,
     )

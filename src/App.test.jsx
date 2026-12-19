@@ -41,7 +41,8 @@ const current = () => [...container.querySelectorAll('nav a[aria-current="page"]
 const menu = () => container.querySelector('button[aria-label="Menu"]')
 
 test.each([
-  ['/', 'Watch algorithms run', []],
+  ['/', 'IteraEnter', []],
+  ['/home', 'Watch algorithms run', []],
   ['/visualizer', 'Edit input', ['Visualizer']],
   ['/input', 'Values (integers', ['Input Studio']],
   ['/race', 'Binary Search and Kadane are not offered', ['Race Mode']],
@@ -62,7 +63,7 @@ test('the skip link points at the main content', async () => {
 })
 
 test('the menu opens, and closes on a link or Escape', async () => {
-  await render('/')
+  await render('/home')
   click(menu())
   expect(menu().getAttribute('aria-expanded')).toBe('true')
   click(byText('nav a', 'Race Mode'))

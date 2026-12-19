@@ -65,6 +65,11 @@ Each task fits one sitting. Do milestones in order.
 - [x] Weighted keyword hints, examples per pattern, container with most water
 - [x] A problem example for each of the other seven patterns, matched by keyword count
 
+## Splash page
+- [x] "Itera" as particles at `/`, with gather, hover, touch and fallbacks; Landing page moved to `/home`
+- [x] Self-hosted Oswald for the wordmark
+- [x] Tests for sampling and forces; browser check and fps at 360px and 1280px
+
 ## Later (not MVP)
 - [ ] Graphs
 - [ ] Trees

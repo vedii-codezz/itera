@@ -76,6 +76,7 @@ Each role has a color **and** a non-color cue.
 TODO: brand fonts not specified. Assumed until decided:
 | Use | Font | Size |
 |---|---|---|
+| Wordmark (Splash page, top bar) | Oswald, self-hosted (`--font-display`) | Splash: fitted to the screen |
 | UI text | system sans stack | 14-16px |
 | Headings | system sans, semibold | 20-32px |
 | Pseudocode, values, metrics | system monospace, tabular numbers | 13-15px |
@@ -91,7 +92,8 @@ TODO: brand fonts not specified. Assumed until decided:
 ## Key screens
 | Screen | Purpose |
 |---|---|
-| Landing page | Introduce Itera and lead into the app (route `/`) |
+| Splash page | The name alone, as `sand` particles on `ink`, and an "Enter" link (route `/`) |
+| Landing page | Introduce Itera and lead into the app (route `/home`) |
 | Visualizer | Run one algorithm |
 | Input Studio | Build or pick input |
 | Race Mode | Compare sorting algorithms |
@@ -172,7 +174,7 @@ The worst case is a `sand` particle under a 70% `ink` text panel. `contrast.test
 - Hero, then one section per algorithm group, then two "Coming soon" teasers, then the footer.
 - All six algorithm names from the registry are links. Assumed: each opens the Visualizer with that algorithm.
 - Footer: GitHub link. Author and license: TODO.
-- The Landing page has the same top bar as every screen.
+- The Landing page has the same top bar as every screen. The Splash page has none.
 
 ## Wireframes
 
