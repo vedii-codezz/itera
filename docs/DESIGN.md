@@ -302,25 +302,12 @@ The wireframe shows the `/input` screen. The same content is also a panel on `/v
 ```
 
 ### Race Mode
-- Sorting algorithms only, 2-4 lanes; a note says why Binary Search and Kadane are missing.
-- "Edit input" opens the Input Studio panel; the input is the same one the Visualizer uses.
-- One set of Playback Controls. A lane shows its counts, then "Finished in n steps".
-- When all lanes finish, the fewest steps get a `text` border, a trophy and "Fewest steps" (every lane on a tie).
-```
-+------------------------------------------------------------------+
-| ITERA    Visualizer  Input Studio [Race Mode] Library            |
-+------------------------------------------------------------------+
-| Lanes: [x] Bubble [ ] Insertion [x] Merge [x] Quick [Edit input] |
-+--------------------+----------------------+----------------------+
-| Bubble Sort        | Merge Sort           | Quick Sort           |
-|   # ## # ### ##    |   # # ## ## ### ###  |   # # ## ### ## ###  |
-| comparisons     18 | comparisons       11 | comparisons       14 |
-| writes          18 | writes            12 | writes            12 |
-| running            | done (step 40)       | running              |
-+--------------------+----------------------+----------------------+
-| [|<] [<] [ > / || ] [>]     tick 40/120 ===o------      [1x]     |
-+------------------------------------------------------------------+
-```
+- Two or three of the six comparison sorts (Counting Sort never compares, so it is left out). "Choose algorithms" and "Edit input" are dialogs; a wrong number of lanes is refused with the reason.
+- A lane: name and total steps, "Finished", the chart, the action sentence, then comparisons, writes and steps so far. All lanes share one scale and zero line.
+- One player under the group. A finished lane stays on its last frame; seeking back restores it.
+- At the end the sorts tied for the fewest comparisons and for the fewest writes are named. "Steps are animation events, not CPU time."
+- Up to 720px the lanes stack and the player stays at the foot of the screen.
+- "Add to Race" in the Library replaces the last lane when three are taken.
 
 ### Algorithm Library
 - `/library`: a category tree, a search box, status chips (All, Visualized, Sketch, Planned; radios, so arrow keys move between them), a result count, and the cards. The whole card is a link. Visualized entries come first.

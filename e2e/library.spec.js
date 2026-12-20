@@ -61,6 +61,5 @@ test('"Add to Race" opens Race Mode with the sort picked', async ({ page }) => {
   await page.goto('/library/insertion')
   await page.getByRole('button', { name: 'Add to Race' }).click()
   await expect(page).toHaveURL('/race')
-  await expect(page.getByRole('checkbox', { name: 'Insertion Sort' })).toBeChecked()
   await expect(page.getByRole('region', { name: 'Insertion Sort' })).toBeVisible()
 })

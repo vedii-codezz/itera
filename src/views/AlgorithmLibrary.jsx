@@ -6,6 +6,7 @@ import SketchCanvas from '../components/SketchCanvas.jsx'
 import { algorithmSketches } from '../data/algorithmSketches.js'
 import { catalog, findEntry } from '../data/catalog.js'
 import { filterCatalog } from '../data/filterCatalog.js'
+import { racers } from '../engine/raceSession.js'
 import { algorithms } from '../engine/registry.js'
 import NotFound from './NotFound.jsx'
 import MetallicButton from '../components/MetallicButton.jsx'
@@ -257,7 +258,7 @@ export function AlgorithmDetail({ onVisualize, onRace }) {
         <MetallicButton onClick={() => onVisualize(entry.id)} size="lg">
           Open in Visualizer
         </MetallicButton>
-        {entry.category === 'sorting' && (
+        {racers.some((a) => a.id === entry.id) && (
           <MetallicButton onClick={() => onRace(entry.id)} size="lg">
             Add to Race
           </MetallicButton>

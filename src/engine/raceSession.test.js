@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { presets } from '../data/presets.js'
 import { fakeScheduler } from '../playback/fakeScheduler.js'
 import { createPlayback, STEP_MS } from '../playback/playbackController.js'
-import { createRaceSession, laneAt, winners } from './raceSession.js'
+import { createRaceSession, fewest, laneAt, racers } from './raceSession.js'
 
 const input = presets.find((p) => p.id === 'reversed').values
 const session = createRaceSession(input, ['bubble', 'merge', 'quick'])
@@ -36,21 +36,31 @@ test('a shorter lane finishes first and waits on its last snapshot', () => {
   scheduler.advance(STEP_MS * short.run.length)
   expect(laneAt(short, tick())).toMatchObject({ index: short.run.length - 1, finished: true })
   expect(laneAt(long, tick()).finished).toBe(false)
-  expect(winners(session, tick())).toEqual([])
+  expect(fewest(session, tick())).toBeNull()
 })
 
-test('the winner is the lane with the fewest steps, once all have finished', () => {
-  const { scheduler, playback, tick } = start()
-  playback.play()
-  scheduler.advance(STEP_MS * session.timeline.length)
-  expect(playback.getState()).toMatchObject({ done: true, isPlaying: false })
-  const fewest = [...session.lanes].sort((a, b) => a.run.length - b.run.length)[0]
-  expect(winners(session, tick())).toEqual([fewest.algorithmId])
+// The counts of the engine for 9, 4, 17, 2, 12: comparisons, writes, steps.
+test.each([
+  ['bubble', 10, 10, 20],
+  ['merge', 8, 12, 29],
+  ['quick', 7, 6, 18],
+  ['insertion', 7, 8, 21],
+  ['selection', 10, 6, 19],
+  ['heap-sort', 10, 18, 22],
+])('%s counts %i comparisons, %i writes, %i steps', (id, comparisons, writes, steps) => {
+  const [{ run }] = createRaceSession([9, 4, 17, 2, 12], [id, id === 'bubble' ? 'merge' : 'bubble']).lanes
+  expect(run).toHaveLength(steps)
+  expect(run.at(-1).array).toEqual([2, 4, 9, 12, 17])
+  expect(run.at(-1).metrics).toMatchObject({ comparisons, writes })
 })
 
-test('lanes with the same number of steps all win', () => {
-  const tie = createRaceSession([1, 2], ['bubble', 'bubble'])
-  expect(winners(tie, tie.timeline.length - 1)).toEqual(['bubble', 'bubble'])
+test('names every lane tied for the fewest, only once all have finished', () => {
+  const race = createRaceSession([9, 4, 17, 2, 12], ['quick', 'insertion', 'selection'])
+  expect(fewest(race, race.timeline.length - 2)).toBeNull()
+  expect(fewest(race, race.timeline.length - 1)).toEqual({
+    comparisons: { count: 7, ids: ['quick', 'insertion'] },
+    writes: { count: 6, ids: ['quick', 'selection'] },
+  })
 })
 
 test('restart puts every lane back on the first step, with no winner', () => {
@@ -58,10 +68,13 @@ test('restart puts every lane back on the first step, with no winner', () => {
   playback.seek(session.timeline.length - 1)
   playback.restart()
   expect(session.lanes.map((lane) => laneAt(lane, tick()).index)).toEqual([0, 0, 0])
-  expect(winners(session, tick())).toEqual([])
+  expect(fewest(session, tick())).toBeNull()
 })
 
-test('takes 2 to 4 sorting algorithms', () => {
-  expect(() => createRaceSession(input, ['bubble'])).toThrow('lanes')
-  expect(() => createRaceSession(input, ['bubble', 'kadane'])).toThrow('kadane')
+test('takes two or three different sorts', () => {
+  expect(racers.map((a) => a.id)).toEqual(['bubble', 'insertion', 'merge', 'quick', 'selection', 'heap-sort'])
+  for (const ids of [['bubble'], ['bubble', 'bubble'], ['bubble', 'merge', 'quick', 'insertion']]) {
+    expect(() => createRaceSession(input, ids)).toThrow('lanes')
+  }
+  for (const id of ['kadane', 'counting-sort']) expect(() => createRaceSession(input, ['bubble', id])).toThrow(id)
 })
