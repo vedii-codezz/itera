@@ -671,6 +671,8 @@ const GooeyNav = ({
     });
     resizeObserver.observe(stage);
     resizeObserver.observe(list);
+    // A late web font changes the links' widths without changing the list's.
+    for (const item of list.children) resizeObserver.observe(item);
 
     // A hidden tab: stop, and finish any move at once.
     const onVisibility = () => {

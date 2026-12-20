@@ -13,20 +13,11 @@ for (const [gpu, reducedMotion, state] of [
   test(`the reflection is ${state} (GPU: ${gpu}, motion: ${reducedMotion})`, async ({ page }) => {
     if (gpu) await pretendGpu(page)
     await page.emulateMedia({ reducedMotion })
-    await page.goto('/home')
-    const button = page.getByRole('link', { name: 'Open visualizer' }).first()
+    await page.goto('/')
+    const button = page.getByRole('link', { name: 'Enter' })
     await expect.poll(() => drift(button)).toBe(state)
   })
 }
-
-test('the reflection pauses off screen', async ({ page }) => {
-  await pretendGpu(page)
-  await page.goto('/home')
-  const button = page.getByRole('link', { name: 'Open visualizer' }).first()
-  await expect.poll(() => drift(button)).toBe('running')
-  await page.locator('footer').scrollIntoViewIfNeeded()
-  await expect.poll(() => drift(button)).toBe('paused')
-})
 
 test('a disabled button is dimmed, not see-through', async ({ page }) => {
   await page.goto('/sketch')
@@ -38,15 +29,15 @@ test('a disabled button is dimmed, not see-through', async ({ page }) => {
 })
 
 test('the links are real links, 44px tall, and follow without a reload', async ({ page }) => {
-  await page.goto('/home')
+  await page.goto('/')
   await page.evaluate(() => (window.__same = true))
-  const link = page.getByRole('link', { name: 'Open visualizer' }).first()
-  await expect(link).toHaveAttribute('href', '/visualizer')
+  const link = page.getByRole('link', { name: 'Enter' })
+  await expect(link).toHaveAttribute('href', '/home')
   expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44)
   await link.focus()
   await expect(link).toHaveCSS('outline-style', 'solid')
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL('/visualizer')
-  expect((await page.getByRole('button', { name: 'Play', exact: true }).boundingBox()).height).toBeGreaterThanOrEqual(44)
+  await expect(page).toHaveURL('/home')
+  expect((await page.getByRole('link', { name: 'Open Visualizer' }).first().boundingBox()).height).toBe(52)
   expect(await page.evaluate(() => window.__same)).toBe(true)
 })

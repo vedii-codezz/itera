@@ -62,7 +62,7 @@ test('without WebGL there is the plain name and no orb', async ({ page }) => {
     HTMLCanvasElement.prototype.getContext = () => null
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Itera' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Itera' })).toHaveCSS('opacity', '1')
   await expect(orb(page)).toHaveCount(0)
 })
 

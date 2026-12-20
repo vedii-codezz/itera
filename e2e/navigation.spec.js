@@ -6,11 +6,11 @@ test('the Splash page leads to the Landing page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Itera' })).toBeAttached()
   await page.getByRole('link', { name: 'Enter' }).click()
   await expect(page).toHaveURL('/home')
-  await expect(page.getByRole('link', { name: 'Open visualizer' }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open Visualizer' }).first()).toBeVisible()
 })
 
 test('the top bar reaches every screen', async ({ page }) => {
-  await page.goto('/home')
+  await page.goto('/visualizer')
   const screens = [
     ['Visualizer', '/visualizer', 'Visualizer'],
     ['Input Studio', '/input', 'Input Studio'],

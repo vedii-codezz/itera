@@ -5,30 +5,14 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 
-// Stands in for the WebGL canvas: it reports success or failure like the real one.
-vi.mock('../components/GradientBackground.jsx', () => ({
-  default: ({ animate }) => <div data-testid="gradient" data-animate={String(animate)} />,
-}))
-
-let shaderWorks
-vi.mock('../components/ShaderBackground.jsx', async () => {
-  const { useEffect } = await import('react')
-  return {
-    default: function Shader({ animate, onReady, onError }) {
-      useEffect(() => (shaderWorks ? onReady() : onError()), [onReady, onError])
-      return <div data-testid="shader" data-animate={String(animate)} />
-    },
-  }
-})
+// jsdom has no canvas to draw on; e2e/landing.spec.js tests the real one.
+vi.mock('../components/ParticleStage.jsx', () => ({ default: () => null }))
 
 let container
 let root
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
-  shaderWorks = true
-  // jsdom has no WebGL: pretend it does, so only the motion setting decides.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({})
   container = document.body.appendChild(document.createElement('div'))
   root = createRoot(container)
 })
@@ -36,15 +20,19 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   container.remove()
+  vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
-async function renderLanding({ reducedMotion }) {
+async function renderLanding({ reducedMotion = false } = {}) {
   vi.stubGlobal('matchMedia', (query) => ({
     matches: reducedMotion && query === '(prefers-reduced-motion: reduce)',
+    media: query,
     addEventListener() {},
     removeEventListener() {},
+    addListener() {},
+    removeListener() {},
   }))
   await act(async () => {
     root.render(
@@ -53,117 +41,82 @@ async function renderLanding({ reducedMotion }) {
       </MemoryRouter>,
     )
   })
-  await act(() => vi.dynamicImportSettled())
 }
 
-const shader = () => container.querySelector('[data-testid="shader"]')
-const pauseButton = () => container.querySelector('button[aria-label*="background animation"]')
+const $ = (selector) => container.querySelector(selector)
+const demo = () => $('[data-items]')
+const items = () => JSON.parse(demo().dataset.items)
+const caption = () => $('[data-caption]').textContent
+const button = (name) => [...container.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent) === name)
+const click = (element) => act(() => element.click())
+const wait = (ms) => act(() => vi.advanceTimersByTimeAsync(ms))
 
-test('the sections link to all six algorithms', async () => {
-  await renderLanding({ reducedMotion: true })
-  const names = [...container.querySelectorAll('section a[href="/visualizer"]')]
-    .map((a) => a.textContent)
-    .filter((name) => name !== 'Open visualizer')
-  expect(names).toEqual(['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Binary Search', 'Kadane'])
-})
-
-test('the landing route renders its heading, both buttons and the shader', async () => {
-  await renderLanding({ reducedMotion: false })
-  expect(container.querySelector('h1').textContent).toBe('See algorithms think.')
+test("has the guide's headline, description, actions and nav", async () => {
+  await renderLanding()
+  expect($('h1').textContent).toBe('See algorithms think.')
+  expect(container.textContent).toContain('Watch each comparison and swap as it happens.')
   const links = [...container.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])
-  expect(links).toContainEqual(['Open visualizer', '/visualizer'])
-  expect(links).toContainEqual(['Browse algorithms', '/library'])
-  expect(shader()).not.toBeNull()
-  expect(pauseButton()).not.toBeNull()
+  expect(links).toContainEqual(['Open Visualizer', '/visualizer'])
+  expect(links).toContainEqual(['Explore', '#sorting'])
+  expect(links).toContainEqual(['Algorithms', '#sorting'])
+  expect(links).toContainEqual(['Library', '/library'])
+  expect(links).toContainEqual(['Open lab', '/visualizer'])
 })
 
-test('links graphs and trees to their Library pages', async () => {
+test("has the guide's sections in order, each with its words", async () => {
   await renderLanding({ reducedMotion: true })
-  for (const [kind, id] of [['graph', 'bfs'], ['tree', 'tree-traversals']]) {
-    expect(container.querySelector(`[data-morph="${kind}"] a`).getAttribute('href')).toBe(`/library/${id}`)
-  }
+  expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([
+    'Order from chaos.',
+    'Find what matters.',
+    'Discover the pattern.',
+    'Follow the connections.',
+    'Explore every branch.',
+    'Now, make it think.',
+  ])
 })
 
-const gradient = () => container.querySelector('[data-testid="gradient"]')
-
-test('the gradient sits behind the page, and is still with reduced motion', async () => {
-  await renderLanding({ reducedMotion: true })
-  await act(() => vi.dynamicImportSettled())
-  expect(gradient().dataset.animate).toBe('false')
-})
-
-test('with reduced motion, draws still shapes with no pause button', async () => {
-  await renderLanding({ reducedMotion: true })
-  expect(shader().dataset.animate).toBe('false')
-  expect(pauseButton()).toBeNull()
-})
-
-test('a shader that fails leaves the plain page and bordered links', async () => {
-  shaderWorks = false
-  await renderLanding({ reducedMotion: false })
-  expect(shader()).toBeNull()
-  expect(gradient()).toBeNull()
-  expect(container.querySelector('.bg-bg[aria-hidden]')).not.toBeNull()
-  expect(pauseButton()).toBeNull()
-  expect(container.querySelector('[data-morph="bars"] [data-block]').className).toContain('border')
-  // No field to shuffle without WebGL: the hero is its text.
-  expect(container.querySelector('[data-values]').parentElement.className).toContain('hidden')
-})
-
-const field = () => container.querySelector('[data-values]')
-const caption = () => container.querySelector('[data-caption]').textContent
-
-test('the hero sorts by itself, and shuffles and starts again when done', async () => {
+test('the demo starts on Bubble Sort, steps by itself and can be paused', async () => {
   vi.useFakeTimers()
-  await renderLanding({ reducedMotion: false })
-  const first = field().dataset.values
-  expect(first.split(',').map(Number).sort((a, b) => a - b)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1))
-  expect(caption()).toMatch(/^Compare/)
-  const seen = new Set([caption()])
-  for (let i = 0; i < 400 && caption() !== 'The array is sorted.'; i++) {
-    await act(() => vi.advanceTimersByTimeAsync(150))
-    seen.add(caption())
-  }
-  expect(caption()).toBe('The array is sorted.')
-  expect(seen.size).toBeGreaterThan(20)
-  await act(() => vi.advanceTimersByTimeAsync(1600))
-  expect(caption()).toMatch(/^Compare/)
-  vi.useRealTimers()
+  await renderLanding()
+  expect(items().map((i) => i.value)).toEqual([12, 27, 18, 46, 31, 40, 21, 53, 9, 60, 34, 47])
+  const first = caption()
+  await wait(1300)
+  expect(caption()).not.toBe(first)
+  await click(button('Pause'))
+  const held = caption()
+  await wait(3000)
+  expect(caption()).toBe(held)
+  await click(button('Replay'))
+  expect(caption()).toBe(first)
 })
 
-test('with reduced motion the hero is one still frame', async () => {
+test('Shuffle rearranges the same values', async () => {
+  await renderLanding()
+  const before = items().map((i) => i.value)
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  await click(button('Shuffle'))
+  const after = items().map((i) => i.value)
+  expect(after).not.toEqual(before)
+  expect([...after].sort()).toEqual([...before].sort())
+})
+
+test('the selector switches to Binary Search with its target, and to the tree', async () => {
+  await renderLanding()
+  await click(button('Binary Search'))
+  expect(container.textContent).toContain('target 46')
+  expect(items().map((i) => i.value)).toEqual([9, 12, 18, 21, 27, 31, 34, 40, 46, 47, 53, 60])
+  await click(button('Tree Traversal'))
+  expect(demo().dataset.kind).toBe('tree')
+  expect(items()).toHaveLength(7)
+})
+
+test('with reduced motion nothing moves until Play is pressed', async () => {
   vi.useFakeTimers()
   await renderLanding({ reducedMotion: true })
-  const before = [field().dataset.values, caption()]
-  await act(() => vi.advanceTimersByTimeAsync(5000))
-  expect([field().dataset.values, caption()]).toEqual(before)
-  vi.useRealTimers()
-})
-
-test('focusing an algorithm name shows its shape, and leaving brings back the sort', async () => {
-  await renderLanding({ reducedMotion: true })
-  const link = container.querySelector('a[href="/library/kadane"]')
-  await act(() => link.focus())
-  expect(field().dataset.shape).toBe('kadane')
-  expect(caption()).toContain('Kadane:')
-  await act(() => link.blur())
-  expect(field().dataset.shape).toBeUndefined()
-})
-
-test('the hero sort waits while the tab is hidden', async () => {
-  vi.useFakeTimers()
-  await renderLanding({ reducedMotion: false })
-  const hide = async (hidden) => {
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
-    await act(() => document.dispatchEvent(new Event('visibilitychange')))
-  }
-  await hide(true)
   const before = caption()
-  await act(() => vi.advanceTimersByTimeAsync(3000))
+  await wait(5000)
   expect(caption()).toBe(before)
-  await hide(false)
-  await act(() => vi.advanceTimersByTimeAsync(600))
+  await click(button('Play'))
+  await wait(1300)
   expect(caption()).not.toBe(before)
-  delete document.hidden
-  vi.useRealTimers()
 })

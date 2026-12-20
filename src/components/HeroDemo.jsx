@@ -101,7 +101,7 @@ export default function HeroDemo({ reducedMotion, startDelay }) {
               key={item.id}
               data-label={item.id}
               data-role={item.role}
-              className={`absolute -translate-x-1/2 ${item.role === 'champagne' ? 'text-champagne' : ''}`}
+              className={`absolute -translate-x-1/2 ${tree ? 'rounded bg-obsidian px-1 text-ivory' : ''} ${item.role === 'champagne' ? 'text-champagne!' : ''}`}
               style={{ left: at.x, top: tree ? at.y - height - 22 : 0 }}
             >
               {item.value}

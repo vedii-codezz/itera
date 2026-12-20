@@ -11,7 +11,7 @@ let container
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
-  // Reduced motion, so that the Landing page does not load the shader.
+  // Reduced motion, and no WebGL: the pages are still and have no canvas.
   vi.stubGlobal('matchMedia', (query) => ({
     matches: query.includes('reduced-motion'),
     addEventListener() {},
@@ -42,8 +42,8 @@ const current = () => [...container.querySelectorAll('nav a[aria-current="page"]
 const menu = () => container.querySelector('button[aria-label="Menu"]')
 
 test.each([
-  ['/', 'IteraEnter', []],
-  ['/home', 'Watch algorithms run', []],
+  ['/', 'IteraEnterOpen lab', []],
+  ['/home', 'Watch each comparison', []],
   ['/visualizer', 'Edit input', ['Visualizer']],
   ['/input', 'Values (integers', ['Input Studio']],
   ['/race', 'Only the sorting algorithms are offered', ['Race Mode']],
@@ -67,7 +67,7 @@ test('the skip link points at the main content', async () => {
 })
 
 test('the menu opens, and closes on a link or Escape', async () => {
-  await render('/home')
+  await render('/library')
   click(menu())
   expect(menu().getAttribute('aria-expanded')).toBe('true')
   click(byText('nav a', 'Race Mode'))
