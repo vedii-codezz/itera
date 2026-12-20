@@ -10,6 +10,9 @@ vi.mock('../components/GradientBackground.jsx', () => ({
   default: ({ animate }) => <div data-testid="gradient" data-animate={String(animate)} />,
 }))
 
+// jsdom has no canvas to draw it on; e2e/landing.spec.js tests the real one.
+vi.mock('../components/ParticleOrb.jsx', () => ({ default: () => null }))
+
 let shaderWorks
 vi.mock('../components/ShaderBackground.jsx', async () => {
   const { useEffect } = await import('react')

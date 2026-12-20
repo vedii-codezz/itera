@@ -167,7 +167,14 @@ One fixed layer behind the whole page: a slow ShaderGradient water plane in `bg`
 | Phones (below 640px) | Fewer particles; no stagger or curved paths |
 | Fallback without WebGL | Plain `bg`; the sort links get a border |
 
-The hero's text sits on `bg` beside or above the field; particles cross it only while travelling or rippling. Elsewhere, text over the particles sits on opaque `surface` panels. So the ratios above apply.
+The hero's text sits on `bg` beside or above the field; particles cross it only while travelling or rippling, apart from the faint orb behind it (see Particle orb; `orbPoints.test.js` checks its contrast). Elsewhere, text over the particles sits on opaque `surface` panels. So the ratios above apply.
+
+### Particle orb
+- Behind the headline and pitch, slightly left, as tall as they are: it never reaches the buttons or the bars.
+- A shell of `muted` points on a Fibonacci sphere (700, or 320 below 640px) around an `accent` "I" (260, or 120). At 35% opacity, so text over it keeps at least 4.5:1.
+- It appears particle by particle, turns and sways slowly, leans towards a mouse over it, and a click or tap squeezes it before it springs back.
+- Its own canvas; it takes no pointer events. It waits while paused, off screen or in a hidden tab. No orb with reduced motion, without WebGL2 or in software rendering.
+- Written for Itera from scratch.
 
 ### Reduced motion
 - With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
