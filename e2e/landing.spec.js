@@ -46,27 +46,33 @@ test('with reduced motion, Enter is a plain cut', async ({ page }) => {
   expect(await page.evaluate(() => window.__entering)).toBe(false)
 })
 
-/** Notes whether the shader was ever told of a pointer push, or of a ripple. */
+/** Notes the strongest push, the widest light and the ripple draws the shader was told of. */
 const watchEffects = (page) =>
   page.addInitScript(() => {
-    window.__push = 0
-    window.__ripple = 0
+    window.__effects = { push: 0, light: 0, ripple: 0 }
+    const names = new WeakMap()
     const gl = WebGL2RenderingContext.prototype
-    const { uniform3f, uniform4f } = gl
+    const { getUniformLocation, uniform3f, uniform4f } = gl
+    gl.getUniformLocation = function (program, name) {
+      const at = getUniformLocation.call(this, program, name)
+      if (at) names.set(at, name)
+      return at
+    }
     gl.uniform4f = function (at, x, y, radius, strength) {
-      window.__push = Math.max(window.__push, strength)
+      if (names.get(at) === 'uPointer') window.__effects.push = Math.max(window.__effects.push, strength)
       return uniform4f.call(this, at, x, y, radius, strength)
     }
-    // Of the three-number uniforms, only a ripple's place is in pixels.
-    gl.uniform3f = function (at, x, y, age) {
-      if (x > 1) window.__ripple++
-      return uniform3f.call(this, at, x, y, age)
+    gl.uniform3f = function (at, x, y, z) {
+      if (names.get(at) === 'uLight') window.__effects.light = Math.max(window.__effects.light, z)
+      // A ripple's age is below 0 when there is none.
+      if (names.get(at) === 'uRipple' && z >= 0) window.__effects.ripple++
+      return uniform3f.call(this, at, x, y, z)
     }
   })
-const effects = (page) => page.evaluate(() => ({ push: window.__push, ripple: window.__ripple }))
+const effects = (page) => page.evaluate(() => window.__effects)
 
 for (const reducedMotion of ['no-preference', 'reduce']) {
-  test(`the hero answers the pointer and a click (motion: ${reducedMotion})`, async ({ page }) => {
+  test(`a mouse brightens the hero without pushing it (motion: ${reducedMotion})`, async ({ page }) => {
     await watchEffects(page)
     await page.emulateMedia({ reducedMotion })
     await page.goto('/home')
@@ -75,13 +81,37 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.mouse.click(20, 300)
     if (reducedMotion === 'reduce') {
       await frames(page)
-      expect(await effects(page)).toEqual({ push: 0, ripple: 0 })
+      expect(await effects(page)).toEqual({ push: 0, light: 0, ripple: 0 })
     } else {
-      await expect.poll(async () => (await effects(page)).push).toBeGreaterThan(0.9)
+      await expect.poll(async () => (await effects(page)).light).toBe(60)
       await expect.poll(async () => (await effects(page)).ripple).toBeGreaterThan(5)
+      await frames(page)
+      expect((await effects(page)).push).toBe(0)
     }
   })
 }
+
+test('a touch has no pointer effect on the hero', async ({ page }) => {
+  await watchEffects(page)
+  await page.goto('/home')
+  await expect.poll(() => draws(page)).toBeGreaterThan(0)
+  await page.evaluate(() => {
+    const touch = { bubbles: true, pointerType: 'touch', clientX: 100, clientY: 200 }
+    for (const type of ['pointerdown', 'pointermove']) document.body.dispatchEvent(new PointerEvent(type, touch))
+  })
+  await frames(page)
+  expect(await effects(page)).toEqual({ push: 0, light: 0, ripple: 0 })
+})
+
+test('the sections below the hero still make way for the pointer', async ({ page }) => {
+  await watchEffects(page)
+  await page.goto('/home')
+  await expect.poll(() => draws(page)).toBeGreaterThan(0)
+  await page.getByRole('heading', { level: 2, name: 'Sorting' }).scrollIntoViewIfNeeded()
+  await page.locator('[data-morph="bars"]').evaluate((el) => el.scrollIntoView())
+  await page.mouse.move(20, 200)
+  await expect.poll(async () => (await effects(page)).push).toBeGreaterThan(0.9)
+})
 
 test('the hero sorts by itself, a click reshuffles, and a name morphs the field', async ({ page }) => {
   await page.goto('/home')

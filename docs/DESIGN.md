@@ -167,19 +167,20 @@ One fixed layer behind the whole page: a slow ShaderGradient water plane in `bg`
 | Phones (below 640px) | Fewer particles; no stagger or curved paths |
 | Fallback without WebGL | Plain `bg`; the sort links get a border |
 
-The hero's text sits on `bg` beside or above the field; particles cross it only while travelling or pushed. Elsewhere, text over the particles sits on opaque `surface` panels. So the ratios above apply.
+The hero's text sits on `bg` beside or above the field; particles cross it only while travelling or rippling. Elsewhere, text over the particles sits on opaque `surface` panels. So the ratios above apply.
 
 ### Reduced motion
 - With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
 - Otherwise a fixed pause/play button stops the time-based motion. Scrolling still morphs.
-- With reduced motion there is also no ripple, no pointer push, and Enter is a plain cut.
+- With reduced motion there is also no ripple, no pointer effect, and Enter is a plain cut.
 - The canvas is decorative: `aria-hidden`. It listens on the window, so it never blocks a link or button.
 
 ### Interaction
 | Item | Direction |
 |---|---|
 | Enter | The Splash particles travel into the hero bars in 900 ms while the hero text fades in |
-| Pointer and touch | Particles within 90px (55px below 640px) move away and turn `accent`; they spring back |
+| Mouse on the hero | `muted` particles within 60px turn towards `text`, without moving. The compared pair stays `accent`. Touch has no effect |
+| Pointer and touch below the hero | Particles within 90px (55px below 640px) move away and turn `accent`; they spring back |
 | Ripple | A click or tap on the hero (the field also reshuffles), outside links and buttons: an `accent` front moves out, and particles swing and settle |
 
 ### Page content
