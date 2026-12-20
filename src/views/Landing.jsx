@@ -1,128 +1,168 @@
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ArrowDown } from 'lucide-react'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
-import LandingBackground from '../components/LandingBackground.jsx'
-import HeroSort from '../components/HeroSort.jsx'
-import MetallicButton from '../components/MetallicButton.jsx'
-import { heldParticles } from '../components/handoff.js'
-import { hasWebGL } from '../components/particleRenderer.js'
-import { algorithms as all, featured as algorithms } from '../engine/registry.js'
+import { isEntering, SKIP_EVENT } from '../components/handoff.js'
+import HeroDemo from '../components/HeroDemo.jsx'
+import { SECTION_SCENES } from '../components/heroScenes.js'
+import LabButton from '../components/LabButton.jsx'
+import StageDiagram from '../components/StageDiagram.jsx'
+import { useWidth } from '../components/useWidth.js'
 
-const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
-const button = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6'
-// Keeps text readable whatever the shader draws behind it.
-const panel = 'rounded-xl border border-line bg-surface p-4'
-const section = 'flex min-h-[calc(100svh-4rem)] flex-col justify-center gap-6 px-6 py-8'
-
-// The sorts stand as bars: the heights (wide screens) and widths (phones) of their blocks.
-const BARS = ['w-3/5 md:h-44', 'w-5/6 md:h-72', 'w-2/3 md:h-56', 'w-full md:h-80']
-
-// One section after the sorts for each shape the shader forms.
-const STAGES = [
-  { morph: 'search', title: 'Searching', id: 'binary-search' },
-  { morph: 'sum', title: 'Array', id: 'kadane' },
-  { morph: 'graph', title: 'Graphs', id: 'bfs' },
-  { morph: 'tree', title: 'Trees', id: 'tree-traversals' },
-]
-
+const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint'
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
-
-function subscribeToMotion(onChange) {
+const subscribe = (onChange) => {
   const media = window.matchMedia(reducedMotionQuery)
   media.addEventListener('change', onChange)
   return () => media.removeEventListener('change', onChange)
 }
 
-export default function Landing() {
-  const reducedMotion = useSyncExternalStore(
-    subscribeToMotion,
-    () => window.matchMedia(reducedMotionQuery).matches,
-    () => true,
+// The design guide's walkthrough, in its order and words.
+const SECTIONS = [
+  { scene: 'sorting', label: 'Sorting', title: 'Order from chaos.', links: [['Bubble Sort', 'bubble'], ['Insertion Sort', 'insertion'], ['Merge Sort', 'merge'], ['Quick Sort', 'quick']] },
+  { scene: 'searching', label: 'Searching', title: 'Find what matters.', links: [['Binary Search', 'binary-search']] },
+  { scene: 'arrays', label: 'Arrays', title: 'Discover the pattern.', links: [['Kadane', 'kadane']] },
+  { scene: 'graphs', label: 'Graphs', title: 'Follow the connections.', links: [['Breadth-first search', 'bfs']] },
+  { scene: 'trees', label: 'Trees', title: 'Explore every branch.', links: [['Tree traversals', 'tree-traversals']] },
+]
+const DIAGRAM = 260 // px
+
+function Walkthrough({ scene, label, title, links, reducedMotion }) {
+  const [measure, width] = useWidth()
+  return (
+    <section
+      id={scene}
+      data-scene={scene}
+      data-progress={reducedMotion ? 1 : 0}
+      aria-labelledby={`${scene}-title`}
+      className="flex min-h-svh flex-col justify-center gap-8 px-[6vw] py-16"
+    >
+      <div className="relative z-10">
+        <p className="font-mono text-xs tracking-widest text-mint uppercase">{label}</p>
+        <h2 id={`${scene}-title`} className="mt-2 font-serif text-4xl text-ivory md:text-6xl">
+          {title}
+        </h2>
+        <ul aria-label={`${label} algorithms`} className="mt-3 flex flex-wrap gap-x-5">
+          {links.map(([name, id]) => (
+            <li key={id}>
+              <Link to={`/library/${id}`} className={`inline-flex min-h-11 items-center text-silver underline underline-offset-4 ${ring}`}>
+                {name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div ref={measure} data-draw className="relative w-full max-w-3xl self-center" style={{ height: DIAGRAM }}>
+        <StageDiagram items={SECTION_SCENES[scene](1, { x: 0, y: 0, width, height: DIAGRAM })} width={width} height={DIAGRAM} />
+      </div>
+    </section>
   )
-  const [shader, setShader] = useState(() => (hasWebGL() ? 'loading' : 'failed'))
-  const onReady = useCallback(() => setShader('ready'), [])
-  const onError = useCallback(() => setShader('failed'), [])
-  // Stops everything that moves by itself: the drift and the hero's sort.
-  const [paused, setPaused] = useState(false)
-  // Coming from the Splash page, the text fades in while the name turns into bars.
-  const [fromSplash] = useState(() => heldParticles() !== null)
-  const edge = shader === 'ready' ? '' : 'border border-line'
-  const stage = shader === 'failed' ? 'hidden' : 'block h-56 w-full max-w-3xl md:h-72'
+}
+
+/** Scrolling moves each section's picture along. Wide screens pin it briefly; phones scroll as usual. */
+function useScrollScenes(page, reducedMotion) {
+  useLayoutEffect(() => {
+    if (reducedMotion) return
+    gsap.registerPlugin(ScrollTrigger)
+    const media = gsap.matchMedia(page)
+    media.add({ wide: '(min-width: 1024px) and (min-height: 600px)', narrow: '(max-width: 1023px), (max-height: 599px)' }, ({ conditions }) => {
+      for (const section of page.current.querySelectorAll('section[data-progress]')) {
+        ScrollTrigger.create({
+          trigger: section,
+          ...(conditions.wide ? { start: 'top top', end: '+=45%', pin: true } : { start: 'top 60%', end: 'center center' }),
+          onUpdate: ({ progress }) => (section.dataset.progress = progress.toFixed(3)),
+        })
+      }
+    })
+    return () => media.revert()
+  }, [page, reducedMotion])
+}
+
+/** The guide's entrance, from 0.3 s on: the canvas moves the particles; this brings the words in. */
+function useEntrance(page, entering) {
+  useLayoutEffect(() => {
+    if (!entering) return
+    let timeline
+    const context = gsap.context(() => {
+      timeline = gsap
+        .timeline()
+        .from('[data-line]', { opacity: 0, y: 24, duration: 0.4, stagger: 0.1 }, 0.9)
+        .from('[data-after]', { opacity: 0, y: 12, duration: 0.4, stagger: 0.05 }, 1.2)
+    }, page)
+    const skip = () => timeline.progress(1)
+    window.addEventListener(SKIP_EVENT, skip)
+    return () => {
+      window.removeEventListener(SKIP_EVENT, skip)
+      context.revert()
+    }
+  }, [page, entering])
+}
+
+export default function Landing() {
+  const reducedMotion = useSyncExternalStore(subscribe, () => window.matchMedia(reducedMotionQuery).matches, () => true)
+  const [entering] = useState(() => isEntering() && !window.matchMedia(reducedMotionQuery).matches)
+  const page = useRef(null)
+  useScrollScenes(page, reducedMotion)
+  useEntrance(page, entering)
 
   return (
-    <div className="flex flex-1 flex-col text-text">
-      <LandingBackground {...{ reducedMotion, shader, paused, setPaused, onReady, onError }} />
+    <div ref={page} className="landing flex flex-1 flex-col text-ivory">
+      {/* The guide's background, fixed behind the canvas. */}
+      <div aria-hidden="true" className="hero-background fixed inset-0 -z-10" />
 
-      <section data-morph="live" data-ripple aria-labelledby="hero-title" className={`${section} max-md:gap-3 max-md:py-4`}>
-        <HeroSort running={shader === 'ready' && !reducedMotion && !paused} visible={shader !== 'failed'}>
-          <div className={`flex min-w-0 flex-col items-start gap-3 md:gap-6 ${fromSplash ? 'enter-fade' : ''}`}>
-            <h1 id="hero-title" className="font-display text-4xl leading-tight font-semibold md:text-7xl">
-              See algorithms think.
+      <section
+        data-scene="demo"
+        aria-labelledby="hero-title"
+        className="hero relative flex min-h-svh flex-col justify-center gap-8 px-[6vw] pt-24 pb-6"
+      >
+        <div className="grid flex-1 content-center items-center gap-8 lg:grid-cols-[45fr_55fr]">
+          <div className="relative z-10 flex min-w-0 flex-col items-start gap-5">
+            <h1 id="hero-title" className="hero-title">
+              <span data-line className="block">
+                See
+              </span>{' '}
+              <span data-line className="block">
+                algorithms
+              </span>{' '}
+              <span data-line className="hero-think block">
+                think.
+              </span>
             </h1>
-            {/* TODO: final pitch copy (docs/SPEC.md) */}
-            <p className="md:text-2xl">Watch algorithms run step by step, synced with pseudocode.</p>
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:gap-3">
-              <MetallicButton to="/visualizer" size="lg">
-                Open visualizer
-              </MetallicButton>
-              <Link to="/library" className={`${button} ${ring} border border-muted font-semibold text-text`}>
-                Browse algorithms
-              </Link>
+            <p data-after className="max-w-[22rem] text-[17px] text-silver lg:text-[19px]">
+              Watch each comparison and swap as it happens.
+            </p>
+            <div data-after className="flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row sm:gap-6">
+              <LabButton />
+              <a href="#sorting" className={`explore inline-flex min-h-11 items-center gap-2 text-ivory ${ring}`}>
+                Explore
+                <ArrowDown size={16} aria-hidden="true" />
+              </a>
             </div>
           </div>
-        </HeroSort>
+          <HeroDemo reducedMotion={reducedMotion} startDelay={entering ? 1700 : 0} />
+        </div>
+        <p className="relative z-10 font-mono text-xs tracking-widest text-silver uppercase">Scroll to explore</p>
       </section>
 
-      <section data-morph="bars" aria-labelledby="sorting-title" className={`${section} items-center`}>
-        <h2 id="sorting-title" className={`${panel} text-3xl font-semibold text-text`}>
-          Sorting
+      {SECTIONS.map((section) => (
+        <Walkthrough key={section.scene} {...section} reducedMotion={reducedMotion} />
+      ))}
+
+      <section data-scene="word" aria-labelledby="final-title" className="flex min-h-svh flex-col items-center justify-center gap-6 px-[6vw] py-16 text-center">
+        <div data-draw className="h-[36svh] w-full" />
+        <span aria-hidden="true" className="particle-fallback -mt-[36svh] grid h-[36svh] place-items-center font-serif text-[20vw] leading-none">
+          Itera
+        </span>
+        <h2 id="final-title" className="relative z-10 font-serif text-4xl md:text-6xl">
+          Now, make it think.
         </h2>
-        <ul aria-label="Sorting algorithms" className="flex w-full max-w-3xl flex-col gap-4 md:flex-row md:items-end">
-          {algorithms
-            .filter((a) => a.category === 'sorting')
-            .map(({ id, name }, i) => (
-              <li key={id} className="md:flex-1">
-                {/* TODO: pass the chosen algorithm once the Visualizer exists */}
-                {/* The shader draws the block; the border stands in until it does. */}
-                <Link
-                  to="/visualizer"
-                  data-block
-                  className={`flex min-h-14 items-center rounded-lg p-2 md:w-full md:items-end md:justify-center ${BARS[i]} ${ring} ${edge}`}
-                >
-                  <span className="rounded-md bg-surface px-3 py-1 text-center">{name}</span>
-                </Link>
-              </li>
-            ))}
-        </ul>
+        <div className="relative z-10">
+          <LabButton />
+        </div>
       </section>
 
-      {STAGES.map(({ morph, title, id }) => {
-        const entry = all.find((a) => a.id === id)
-        // The first six open the Visualizer; later ones their Library page.
-        const href = algorithms.includes(entry) ? '/visualizer' : `/library/${id}`
-        return (
-          <section key={morph} data-morph={morph} aria-labelledby={`${morph}-title`} className={`${section} items-center text-center`}>
-            <div className={`${panel} max-w-xl`}>
-              <h2 id={`${morph}-title`} className="text-3xl font-semibold text-text">
-                {title}
-              </h2>
-              <p className="mt-2">{entry.summary}</p>
-            </div>
-            {/* The shader draws in the empty `data-block` space; for an algorithm, the shape is its link. */}
-            <Link to={href} className={`flex w-full max-w-3xl flex-col items-center gap-3 rounded-lg p-1 ${ring} ${edge}`}>
-              <span data-block aria-hidden="true" className={stage} />
-              <span className="rounded-md bg-surface px-3 py-2 underline underline-offset-4">{entry.name}</span>
-            </Link>
-          </section>
-        )
-      })}
-
-      <section aria-label="Start" className="flex justify-center px-6 py-8">
-        <MetallicButton to="/visualizer" size="lg">
-          Open visualizer
-        </MetallicButton>
-      </section>
-
-      <footer className="flex flex-col gap-2 border-t border-line bg-surface px-6 py-4 pr-20 text-sm text-text sm:flex-row sm:justify-between">
+      <footer className="relative z-10 flex flex-col gap-2 border-t border-deep bg-obsidian px-[6vw] py-4 text-sm text-silver">
         <a href="https://github.com/vedii-codezz/itera" className={ring}>
           GitHub
         </a>
