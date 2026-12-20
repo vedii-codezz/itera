@@ -128,7 +128,7 @@ function Orb({ still, leaving, onGone }) {
       <canvas
         ref={canvasRef}
         data-orb
-        onTransitionEnd={onGone}
+        onTransitionEnd={leaving ? onGone : undefined}
         className={`absolute top-1/2 left-1/2 aspect-square w-[min(102vw,80svh)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ${leaving ? 'opacity-0' : ''}`}
       />
     </div>

@@ -14,11 +14,12 @@ export function spherePoints(count) {
   return out
 }
 
-// The "I": a stem with a bar above and below, as [centre y, half width, half height].
+// The "I": a stem with a bar above and below, as [centre y, half width, half height]. It is tall, so that
+// its bars clear the wordmark drawn over it (at about 0.5 either way).
 const STROKES = [
-  [-0.36, 0.24, 0.07],
-  [0, 0.08, 0.29],
-  [0.36, 0.24, 0.07],
+  [-0.64, 0.24, 0.07],
+  [0, 0.06, 0.57],
+  [0.64, 0.24, 0.07],
 ]
 
 /** `count` points filling the "I", shared out by area, with a little depth. */

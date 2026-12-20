@@ -8,7 +8,9 @@ const record = (page) =>
     window.__entering = false
     const note = () => {
       window.__entering ||= document.querySelector('canvas[data-entering]') !== null
-      window.__frames.push({ path: location.pathname, draws: window.__draws })
+      const orb = document.querySelector('canvas[data-orb]')
+      const opacity = orb ? Number(getComputedStyle(orb).opacity) : null
+      window.__frames.push({ path: location.pathname, draws: window.__draws, opacity })
       if (window.__frames.length < 90) requestAnimationFrame(note)
     }
     requestAnimationFrame(note)
@@ -32,6 +34,9 @@ test('Enter morphs the name into the Landing page, with no still frame between',
   const home = seen.findIndex((f) => f.path === '/home')
   const stalls = seen.flatMap((f, i) => (i > 1 && f.draws === seen[i - 1].draws ? [i - home] : []))
   expect(stalls).toEqual([])
+  // The orb is still there on the Landing page, part faded, and then goes.
+  expect(seen.some((f) => f.path === '/home' && f.opacity > 0 && f.opacity < 1)).toBe(true)
+  await expect(page.locator('canvas[data-orb]')).toHaveCount(0)
   await expect(page.locator('canvas[data-entering]')).toHaveCount(0)
 })
 

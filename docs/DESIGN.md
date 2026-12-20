@@ -185,7 +185,7 @@ The hero's text sits on `bg` beside or above the field; particles cross it only 
 ### Interaction
 | Item | Direction |
 |---|---|
-| Enter | The Splash particles travel into the hero bars in 900 ms while the hero text fades in |
+| Enter | The Splash particles travel into the hero bars in 900 ms while the hero text fades in and the orb fades out (700 ms) |
 | Mouse on the hero | `muted` particles within 60px turn towards `text`, without moving. The compared pair stays `accent`. Touch has no effect |
 | Pointer and touch below the hero | Particles within 90px (55px below 640px) move away and turn `accent`; they spring back |
 | Ripple | A click or tap on the hero (the field also reshuffles), outside links and buttons: an `accent` front moves out, and particles swing and settle |
