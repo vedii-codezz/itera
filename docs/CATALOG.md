@@ -105,7 +105,7 @@ operation named in the idea. An entry that belongs to two categories is listed o
 | Selection Sort | visualized | beginner | Picks the smallest remaining value and swaps it into place. (not stable, in place) | O(n^2) / O(n^2) / O(n^2) | O(1) |  | Sort an Array; Height Checker |
 | Insertion Sort | visualized | beginner | Shifts larger values right to drop each value into the sorted part. (stable, in place) | O(n) / O(n^2) / O(n^2) | O(1) |  | Insertion Sort List; Sort an Array |
 | Merge Sort | visualized | intermediate | Sorts each half, then merges them. (stable, not in place) | O(n log n) / O(n log n) / O(n log n) | O(n) |  | Sort List; Merge Sorted Array; Reverse Pairs |
-| Quick Sort | visualized | intermediate | Puts a pivot in place, then sorts each side. (not stable, in place) | O(n log n) / O(n log n) / O(n^2) | O(log n) |  | Sort an Array; Sort Colors |
+| Quick Sort | visualized | intermediate | Puts a pivot in place, then sorts each side. (not stable, in place) | O(n log n) / O(n log n) / O(n^2) | O(n) |  | Sort an Array; Sort Colors |
 | Heap Sort | visualized | intermediate | Builds a max heap, then moves the largest to the end again and again. (not stable, in place) | O(n log n) / O(n log n) / O(n log n) | O(1) | heap | Sort an Array; Kth Largest Element in an Array |
 | Counting Sort | visualized | intermediate | Counts each value in a small range, then writes them out in order. (stable, not in place) | O(n + k) / O(n + k) / O(n + k) | O(n + k) | static-array | Sort Colors; Height Checker; Relative Sort Array |
 | Radix Sort | planned | intermediate | Sorts by one digit at a time with a stable pass. (stable, not in place) | O(d(n + b)) / O(d(n + b)) / O(d(n + b)) | O(n + b) | counting-sort | Maximum Gap; Sort an Array |
@@ -130,7 +130,7 @@ operation named in the idea. An entry that belongs to two categories is listed o
 
 | Name | Status | Level | Idea | Time | Space | Prerequisites | Practice |
 |---|---|---|---|---|---|---|---|
-| Kadane | visualized | intermediate | Keeps the best sum ending here to find the largest run. | O(n) / O(n) / O(n) | O(1) |  | Maximum Subarray; Maximum Sum Circular Subarray; Maximum Product Subarray |
+| Kadane’s Algorithm | visualized | intermediate | Keeps the best sum ending here to find the largest run. | O(n) / O(n) / O(n) | O(1) |  | Maximum Subarray; Maximum Sum Circular Subarray; Maximum Product Subarray |
 | Two pointers | sketch | beginner | Two indices move toward each other or together. | O(n) / O(n) / O(n) | O(1) | static-array | Container With Most Water; 3Sum; Remove Duplicates from Sorted Array |
 | Sliding window | sketch | intermediate | A stretch of neighbours slides along, updated instead of recounted. | O(n) / O(n) / O(n) | O(k) | two-pointers | Longest Substring Without Repeating Characters; Minimum Window Substring |
 | Fixed-size window | sketch | beginner | Adds the entering value and drops the leaving one. | O(n) / O(n) / O(n) | O(1) | sliding-window | Maximum Average Subarray I; Contains Duplicate II |

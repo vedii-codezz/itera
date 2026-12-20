@@ -9,11 +9,9 @@ import { createRaceSession, laneAt, MIN_LANES, racers, winners } from '../engine
 import { usePlayback } from '../playback/usePlayback.js'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
-// Particles for all lanes together; each lane gets an equal share, so four lanes draw fewer each.
-const RACE_PARTICLES = 24000
 const STEP_MS = 710 // at 1x (the Redesign Guide)
 
-function Lane({ lane, tick, won, hasAux, speed, budget }) {
+function Lane({ lane, tick, won, hasAux, speed, input }) {
   const titleId = useId()
   const entry = racers.find((a) => a.id === lane.algorithmId)
   const { index, snapshot, finished } = laneAt(lane, tick)
@@ -39,9 +37,8 @@ function Lane({ lane, tick, won, hasAux, speed, budget }) {
           </p>
         )}
       </div>
-      {/* The particle canvas is opaque in the page colour, so the plot gets that background. */}
       <div className="rounded-lg bg-bg">
-        <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} budget={budget} />
+        <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} input={input} />
       </div>
       <dl className="mt-auto text-sm">
         {rows.map(([label, value]) => (
@@ -143,7 +140,7 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
           <Lane key={lane.algorithmId} lane={lane} tick={playback.index} won={won.includes(lane.algorithmId)}
             hasAux={hasAux}
             speed={speed}
-            budget={Math.floor(RACE_PARTICLES / session.lanes.length)}
+            input={input.values}
           />
         ))}
       </div>

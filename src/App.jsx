@@ -60,8 +60,7 @@ export default function App() {
   )
 
   const openInVisualizer = (id) => {
-    setAlgorithmId(id)
-    navigate('/visualizer')
+    navigate(`/visualizer/${id}`)
     document.getElementById('main').focus()
   }
   // Adds a lane, in registry order, and opens Race Mode.
@@ -80,10 +79,13 @@ export default function App() {
         <Route path="/" element={<Splash />} />
         <Route element={<AppShell />}>
           <Route path="/home" element={<Landing />} />
-          <Route
-            path="/visualizer"
-            element={<Visualizer {...{ algorithmId, setAlgorithmId, input, setInput, structures, setStructure }} />}
-          />
+          {['/visualizer', '/visualizer/:id'].map((path) => (
+            <Route
+              key={path}
+              path={path}
+              element={<Visualizer {...{ algorithmId, setAlgorithmId, input, setInput, structures, setStructure }} />}
+            />
+          ))}
           <Route path="/input" element={studio} />
           <Route
             path="/race"

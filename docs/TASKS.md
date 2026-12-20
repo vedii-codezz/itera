@@ -100,7 +100,7 @@ Each task fits one sitting. Do milestones in order.
 
 ## Redesign of the inner screens (Itera Redesign Guide)
 - [x] 1. Foundations: scoped styles, header with Keys and Settings, shared player, input dialog, with tests
-- [ ] 2. Visualizer
+- [x] 2. Visualizer: picker, chart, inspector, with tests
 - [ ] 3. Race Mode
 - [ ] 4. Library
 - [ ] 5. Approach Sketch

@@ -143,7 +143,7 @@ export const catalog = [
     ['selection', 'Selection Sort', 'Picks the smallest remaining value and swaps it into place.', 'O(n^2)', 'O(1)', 'b', '', 'Sort an Array;Height Checker', stableInPlace(false, true)],
     ['insertion', 'Insertion Sort', 'Shifts larger values right to drop each value into the sorted part.', 'O(n)|O(n^2)|O(n^2)', 'O(1)', 'b', '', 'Insertion Sort List;Sort an Array', stableInPlace(true, true)],
     ['merge', 'Merge Sort', 'Sorts each half, then merges them.', 'O(n log n)', 'O(n)', 'i', '', 'Sort List;Merge Sorted Array;Reverse Pairs', { ...stableInPlace(true, false), ...also('Divide and conquer') }],
-    ['quick', 'Quick Sort', 'Puts a pivot in place, then sorts each side.', 'O(n log n)|O(n log n)|O(n^2)', 'O(log n)', 'i', '', 'Sort an Array;Sort Colors', stableInPlace(false, true)],
+    ['quick', 'Quick Sort', 'Puts a pivot in place, then sorts each side.', 'O(n log n)|O(n log n)|O(n^2)', 'O(n)', 'i', '', 'Sort an Array;Sort Colors', stableInPlace(false, true)],
     ['heap-sort', 'Heap Sort', 'Builds a max heap, then moves the largest to the end again and again.', 'O(n log n)', 'O(1)', 'i', 'heap', 'Sort an Array;Kth Largest Element in an Array', stableInPlace(false, true)],
     ['counting-sort', 'Counting Sort', 'Counts each value in a small range, then writes them out in order.', 'O(n + k)', 'O(n + k)', 'i', 'static-array', 'Sort Colors;Height Checker;Relative Sort Array', stableInPlace(true, false)],
     ['radix-sort', 'Radix Sort', 'Sorts by one digit at a time with a stable pass.', 'O(d(n + b))', 'O(n + b)', 'i', 'counting-sort', 'Maximum Gap;Sort an Array', stableInPlace(true, false)],
@@ -162,7 +162,7 @@ export const catalog = [
     ['ternary-search', 'Ternary Search', 'Cuts the range in three to find the peak of a rise-then-fall.', 'O(log n)', 'O(1)', 'i', 'binary-search', 'Peak Index in a Mountain Array;Find Peak Element'],
   ]),
   ...group('Array techniques', null, [
-    ['kadane', 'Kadane', 'Keeps the best sum ending here to find the largest run.', 'O(n)', 'O(1)', 'i', '', 'Maximum Subarray;Maximum Sum Circular Subarray;Maximum Product Subarray'],
+    ['kadane', 'Kadane’s Algorithm', 'Keeps the best sum ending here to find the largest run.', 'O(n)', 'O(1)', 'i', '', 'Maximum Subarray;Maximum Sum Circular Subarray;Maximum Product Subarray'],
     ['two-pointers', 'Two pointers', 'Two indices move toward each other or together.', 'O(n)', 'O(1)', 'b', 'static-array', 'Container With Most Water;3Sum;Remove Duplicates from Sorted Array'],
     ['sliding-window', 'Sliding window', 'A stretch of neighbours slides along, updated instead of recounted.', 'O(n)', 'O(k)', 'i', 'two-pointers', 'Longest Substring Without Repeating Characters;Minimum Window Substring'],
     ['sliding-window-fixed', 'Fixed-size window', 'Adds the entering value and drops the leaving one.', 'O(n)', 'O(1)', 'b', 'sliding-window', 'Maximum Average Subarray I;Contains Duplicate II'],

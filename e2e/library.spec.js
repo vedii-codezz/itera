@@ -53,8 +53,8 @@ test('a card opens its page, and "Open in Visualizer" selects the algorithm', as
   await expect(page).toHaveURL('/library/kadane')
   await expect(page.getByRole('button', { name: 'Add to Race' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Open in Visualizer' }).click()
-  await expect(page).toHaveURL('/visualizer')
-  await expect(page.getByRole('combobox', { name: 'Algorithm' })).toHaveValue('kadane')
+  await expect(page).toHaveURL('/visualizer/kadane')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kadane’s Algorithm')
 })
 
 test('"Add to Race" opens Race Mode with the sort picked', async ({ page }) => {

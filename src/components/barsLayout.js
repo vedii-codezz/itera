@@ -32,17 +32,18 @@ const covers = (highlight, i) =>
 /**
  * @param {import('../engine/types.js').Snapshot} snapshot
  * @param {number} width in pixels
- * @param {{hasAux?: boolean}} [options] reserve the band above the array
+ * @param {{hasAux?: boolean, input?: readonly number[], plot?: number}} [options] `hasAux` reserves the band
+ *        above the array; `input` fixes the scale, so that a value keeps its height; `plot` is the height of it
  */
-export function layoutBars({ array, highlights, aux = [] }, width, { hasAux = false } = {}) {
+export function layoutBars({ array, highlights, aux = [] }, width, { hasAux = false, input, plot = PLOT } = {}) {
   const top = hasAux ? AUX_HEIGHT : 0
   const slot = (width - 2 * PAD) / Math.max(array.length, 1)
   const barWidth = Math.max(slot * 0.8, 2)
   const x = (i) => PAD + i * slot + (slot - barWidth) / 2
 
   // Array and aux values share one domain, so the scale does not jump while a key is lifted out.
-  const domain = [...array, ...aux.flatMap((buffer) => buffer.values)]
-  const main = scale(domain, top + MARKERS, PLOT)
+  const domain = input ?? [...array, ...aux.flatMap((buffer) => buffer.values)]
+  const main = scale(domain, top + MARKERS, plot)
   const small = scale(domain, AUX_TOP, AUX_PLOT)
   // Room for the longest value at about 6.6px a character.
   const showValues = slot >= Math.max(1, ...domain.map((v) => String(v).length)) * 6.6 + 2
@@ -86,9 +87,9 @@ export function layoutBars({ array, highlights, aux = [] }, width, { hasAux = fa
   const plotTop = top + MARKERS
   return {
     width,
-    height: plotTop + PLOT + UNDER,
+    height: plotTop + plot + UNDER,
     plotTop,
-    plotBottom: plotTop + PLOT,
+    plotBottom: plotTop + plot,
     baseline: main.zero,
     slot,
     showValues,

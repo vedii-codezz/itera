@@ -67,7 +67,10 @@ export default function LabHeader() {
   const links = useRef(null)
   // On a phone the links scroll sideways: keep the current one in view.
   useEffect(() => {
-    links.current.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    const show = () =>
+      links.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    show()
+    document.fonts?.ready.then(show) // the links change width when their font arrives
   }, [pathname, narrow])
 
   const nav = (

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 for (const [path, heading] of [
   ['/race', 'Race Mode'],
   ['/input', 'Input Studio'],
-  ['/visualizer', 'Visualizer'],
+  ['/visualizer', 'Bubble Sort'],
   ['/library/bubble', 'Bubble Sort'],
   ['/sketch', 'Approach Sketch'],
 ]) {

@@ -77,11 +77,9 @@ test('the top bar has four links, Keys and Settings', async () => {
 
 test('the input dialog hands its input to the Visualizer, which keeps it', async () => {
   await render('/visualizer')
-  const select = () => container.querySelector('select')
-  act(() => {
-    select().value = 'binary-search'
-    select().dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  const title = () => container.querySelector('main h1')
+  click(container.querySelector('main h1 button'))
+  click(byText('dialog button', 'Binary Search'))
   click(byText('button', 'Edit input'))
   // The chosen algorithm comes along, so its target can be set.
   expect(container.textContent).toContain('Target (Binary Search only)')
@@ -90,7 +88,7 @@ test('the input dialog hands its input to the Visualizer, which keeps it', async
 
   const check = () => {
     expect(current()).toEqual(['Visualizer'])
-    expect(select().value).toBe('binary-search')
+    expect(title().textContent).toBe('Binary Search')
     expect(container.textContent).toContain('Input: Small')
     expect(container.querySelectorAll('[data-bar]')).toHaveLength(5)
   }
@@ -119,7 +117,7 @@ test('"Open in Visualizer" selects the algorithm', async () => {
   await render('/library/kadane')
   expect(byText('main button', 'Add to Race')).toBeUndefined()
   await click(byText('main button', 'Open in Visualizer'))
-  expect(container.querySelector('main select').value).toBe('kadane')
+  expect(container.querySelector('main h1').textContent).toBe('Kadane’s Algorithm')
 })
 
 test('"Add to Race" adds the sort to the lanes', async () => {

@@ -16,7 +16,7 @@ for (const entry of algorithms.filter((a) => !FIRST.includes(a.id))) {
 
     await page.goto(`/library/${entry.id}`)
     await page.getByRole('button', { name: 'Open in Visualizer' }).click()
-    await expect(page.getByRole('combobox', { name: 'Algorithm' })).toHaveValue(entry.id)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.name)
     await expect(current).toHaveText(line(0))
     for (const i of [1, 2]) {
       await page.getByRole('button', { name: 'Next' }).click()

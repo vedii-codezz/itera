@@ -104,7 +104,7 @@ export const algorithms = [
   },
   {
     id: 'kadane',
-    name: 'Kadane',
+    name: 'Kadane’s Algorithm',
     category: 'array',
     summary: 'Finds the contiguous run of values with the largest sum in a single pass.',
     about: 'It walks the array once, keeping the best sum of a run that ends here: either extend the previous run or start again at this value. The largest of these is the answer.',
