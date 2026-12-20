@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { travelMs } from './barsParticles.js'
+import { STEP_MS } from '../playback/playbackController.js'
 import { createParticleRenderer, cssColor, watchVisibility } from './particleRenderer.js'
 import { shares, sketchFrame } from './sketchParticles.js'
 
@@ -8,6 +8,8 @@ const DESKTOP = { budget: 9000, size: 2 }
 const PHONE = { budget: 4000, size: 1.8 }
 const device = () => (window.innerWidth < 640 ? PHONE : DESKTOP)
 const UNIT = 10 // the particle shapes are sized in tens of pixels
+/** How long particles travel for one step. At 4x they jump to the end state rather than lag. */
+const travelMs = (speed) => (speed >= 4 ? 0 : (STEP_MS / speed) * 0.6)
 
 // A layout in the form `sketchFrame` reads.
 function keyframe({ items }) {

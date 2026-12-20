@@ -34,12 +34,12 @@ const button = (name) => [...container.querySelectorAll('button')].find((b) => b
 const click = (name) => act(() => button(name).click())
 const position = () => container.querySelector('[data-position]').textContent
 const barCount = () => container.querySelectorAll('[data-bar]').length
-const choose = (value) =>
-  act(() => {
-    const select = container.querySelector('select')
-    select.value = value
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+const title = () => container.querySelector('h1 button')
+const choose = (id) => {
+  act(() => title().click())
+  const name = algorithms.find((a) => a.id === id).name
+  act(() => [...container.querySelectorAll('dialog button')].find((b) => b.textContent === name).click())
+}
 const chooseSpeed = (value) =>
   act(() => {
     const select = container.querySelector('select[aria-label="Speed"]')
@@ -66,7 +66,9 @@ const enter = (values) => {
 }
 
 test('offers every algorithm and draws one bar per value of the applied input', () => {
-  expect(container.querySelector('select').options).toHaveLength(algorithms.length)
+  act(() => title().click())
+  expect(container.querySelectorAll('dialog li button')).toHaveLength(algorithms.length)
+  press('Close')
   expect(barCount()).toBe(presets[0].values.length)
   usePreset('Small')
   expect(barCount()).toBe(5)
@@ -157,7 +159,7 @@ test('highlights the pseudocode line of the current step', () => {
 test('lays the parts out in the mobile order', () => {
   const parts = [...container.querySelectorAll('[data-bar="0"], [aria-label="Playback controls"], h2')]
   expect(parts.map((p) => p.getAttribute('aria-label') ?? (p.textContent && p.tagName === 'H2' ? p.textContent : 'bars'))).toEqual(
-    ['bars', 'Playback controls', 'Metrics', 'Pseudocode'],
+    ['bars', 'Playback controls', 'Pseudocode', 'Metrics'],
   )
 })
 
@@ -197,4 +199,63 @@ test('keys typed in the Input Studio fields do not control playback', () => {
   }
   expect(position()).toMatch(/^2 /)
   expect(button('Pause')).toBeNull()
+})
+
+const metrics = () => Object.fromEntries([...container.querySelectorAll('dt')].map((dt) => [dt.textContent, dt.nextSibling.textContent]))
+
+test('the default input follows the guide: compare on line 4, then swap on line 5, and back again', () => {
+  const frame = () => [
+    container.querySelector('li[aria-current="step"] code').previousSibling.textContent,
+    metrics().Comparisons,
+    metrics().Writes,
+    container.querySelector('[data-action]').textContent,
+  ]
+  const first = frame()
+  expect(first.slice(0, 3)).toEqual(['4', '1', '0'])
+  click('Next')
+  const second = frame()
+  expect(second.slice(0, 3)).toEqual(['5', '1', '2'])
+  click('Back')
+  expect(frame()).toEqual(first)
+  click('Next')
+  expect(frame()).toEqual(second)
+})
+
+test('switching the inspector tab leaves the step where it is', () => {
+  click('Next')
+  press('Overview')
+  expect(position()).toMatch(/^2 /)
+  expect(container.querySelector('#panel-Pseudocode').hidden).toBe(true)
+  expect(container.querySelector('#panel-Overview').hidden).toBe(false)
+  act(() => void byText('Overview').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })))
+  expect(container.querySelector('#panel-Pseudocode').hidden).toBe(false)
+  expect(position()).toMatch(/^2 /)
+})
+
+test('Shuffle reorders the same values; Binary Search randomizes around a value that is there', () => {
+  const drawn = () => container.querySelector('svg[role="img"]').getAttribute('aria-label')
+  const sorted = () => drawn().split(': ')[1].split(', ').map(Number).sort((a, b) => a - b)
+  const [before, values] = [drawn(), sorted()]
+  click('Next')
+  press('Shuffle')
+  expect(drawn()).not.toBe(before)
+  expect(sorted()).toEqual(values)
+  expect(position()).toMatch(/^1 /)
+  choose('binary-search')
+  press('Randomize')
+  expect(sorted().map(String)).toContain(metrics().Target)
+  expect(container.textContent).toContain('Sorted copy of the input')
+})
+
+test('full screen is left with Esc, after any open dialog', () => {
+  const panel = () => container.querySelector('[data-full]')
+  const escape = () => act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+  press('Full screen')
+  expect(panel()).not.toBeNull()
+  press('Edit input')
+  escape()
+  expect(panel()).not.toBeNull()
+  press('Cancel')
+  escape()
+  expect(panel()).toBeNull()
 })

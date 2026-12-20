@@ -11,7 +11,7 @@
 | Playback Controls | Reset, Back, Play/Pause/Replay, Next, timeline, speed 0.25x-4x; keys Space, Left, Right, R, E, Esc |
 | Pseudocode Panel | Current line highlighted, in sync with the step |
 | Input Studio | 2 to 18 integers from -99 to 99, 8 presets, target value for Binary Search; also the "Edit input" dialog |
-| Metrics Panel | Live counts, only those the algorithm declares |
+| Metrics Panel | Live counts for the algorithm, then its worst-case time and extra space |
 | Race Mode | Sorting algorithms side by side on identical input |
 | Algorithm Library | The DSA catalog ([CATALOG.md](CATALOG.md)): one card per entry with a status badge (visualized, sketch or planned), idea, complexity and (sorts) stable and in-place; a category tree, search and a status filter. A card opens a detail page with prerequisites and practice problems; a visualized one also opens the Visualizer or (sorts) adds to Race Mode |
 | Theme | One dark theme |

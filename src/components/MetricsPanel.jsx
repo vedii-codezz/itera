@@ -1,7 +1,6 @@
 import { CircleCheck } from 'lucide-react'
+import { findEntry } from '../data/catalog.js'
 import { LABELS } from './metricLabels.js'
-
-const COMPLEXITY = { best: 'Best', average: 'Average', worst: 'Worst', space: 'Space' }
 
 function Row({ label, value, strong }) {
   return (
@@ -13,15 +12,25 @@ function Row({ label, value, strong }) {
 }
 
 /**
+ * The counts of the step shown, then the worst-case costs, as the Library states them.
+ *
  * @param {{entry: import('../engine/types.js').AlgorithmEntry,
- *          snapshot: import('../engine/types.js').Snapshot, index: number, length: number}} props
+ *          snapshot: import('../engine/types.js').Snapshot, target?: number}} props
  */
-export default function MetricsPanel({ entry, snapshot, index, length }) {
+export default function MetricsPanel({ entry, snapshot, target }) {
   const { done } = snapshot
+  const { time, space } = findEntry(entry.id)
+  // A search counts its probes; Kadane is about its sums.
+  const rows =
+    entry.id === 'binary-search'
+      ? [['Target', target], ['Probes', snapshot.metrics.comparisons]]
+      : entry.metrics
+          .filter((key) => entry.id !== 'kadane' || key !== 'comparisons')
+          .map((key) => [LABELS[key] ?? key, snapshot.metrics[key]])
 
   return (
-    <section aria-labelledby="metrics-title" className="rounded-xl border border-line bg-surface p-4 text-sm">
-      <h2 id="metrics-title" className="mb-2 font-semibold">
+    <section aria-labelledby="metrics-title" className="text-sm">
+      <h2 id="metrics-title" className="sr-only">
         Metrics
       </h2>
       <div data-done={done || undefined} className={`rounded-lg border-2 p-2 ${done ? 'border-accent' : 'border-transparent'}`}>
@@ -32,18 +41,15 @@ export default function MetricsPanel({ entry, snapshot, index, length }) {
           </p>
         )}
         <dl>
-          {entry.metrics.map((key) => (
-            <Row key={key} label={LABELS[key] ?? key} value={snapshot.metrics[key]} strong={done} />
+          {rows.map(([label, value]) => (
+            <Row key={label} label={label} value={value} strong={done} />
           ))}
-          <Row label="Step" value={`${index + 1} / ${length}`} />
         </dl>
       </div>
-      <h3 className="mt-3 mb-1 font-semibold">Complexity</h3>
       {/* The clear side borders line these rows up with the boxed ones above. */}
       <dl className="border-x-2 border-transparent px-2">
-        {Object.entries(COMPLEXITY).map(([key, label]) => (
-          <Row key={key} label={label} value={entry.complexity[key]} />
-        ))}
+        <Row label="Worst time" value={time.worst} />
+        <Row label="Extra space" value={space} />
       </dl>
     </section>
   )

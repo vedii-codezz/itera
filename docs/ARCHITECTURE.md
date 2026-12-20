@@ -41,7 +41,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 |---|---|
 | `/` | Splash page (outside `AppShell`) |
 | `/home` | Landing page |
-| `/visualizer` | Visualizer |
+| `/visualizer`, `/visualizer/:id` | Visualizer (the last algorithm, or the one named) |
 | `/input` | Input Studio (also a panel on `/visualizer`, opened by "Edit input") |
 | `/race` | Race Mode |
 | `/library` | Algorithm Library |
@@ -60,7 +60,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 - `PlaybackControls` is the one player of the Visualizer, Race Mode and Approach Sketch.
 
 ## Splash and Landing particles
-- `particleRenderer.js` is the only WebGL2 point renderer. `ParticleStage`, `BarParticles`, `SketchCanvas` and `ParticleOrb` use it.
+- `particleRenderer.js` is the only WebGL2 point renderer. `ParticleStage`, `StructureParticles`, `SketchCanvas` and `ParticleOrb` use it.
 - `ParticleStage` is mounted in `App` beside the routes, on `/` and `/home` only, so one canvas carries the Splash wordmark into the chart. It draws what the page asks for through `data-scene` elements and their `data-` attributes.
 - Pure modules: `heroDemos.js` (runs the engine's algorithms for the demo, keeps each value's id), `heroScenes.js` (shapes of the chart, tree and walkthrough), `heroMotion.js` (pointer physics, swap and entrance paths), `morphTargets.js` (fills shapes with particles, reads the scroll position).
 - Particles are worked out on the CPU each frame. GSAP drives the entrance, the swap tweens and ScrollTrigger; each is reverted on unmount.
@@ -109,7 +109,7 @@ itera/
       buildRun.js      drains a generator into the run cache
       raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js, useShortcuts.js
-    components/        shared UI: AppShell, CategoryTree, MetallicButton (+ MetallicButton.css, cn.js), GooeyNav (+ GooeyNav.css), PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), ParticleOrb (+ orbPoints.js), ParticleStage (+ heroScenes.js, heroMotion.js, morphTargets.js, splashParticles.js, handoff.js), HeroDemo (+ heroDemos.js), HeroNav, LabButton, StageDiagram, BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), InputStudio, StructureInput, StructureView (+ structureLayout.js, StructureParticles.jsx)
+    components/        shared UI: AppShell, CategoryTree, MetallicButton (+ MetallicButton.css, cn.js), GooeyNav (+ GooeyNav.css), PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), ParticleOrb (+ orbPoints.js), ParticleStage (+ heroScenes.js, heroMotion.js, morphTargets.js, splashParticles.js, handoff.js), HeroDemo (+ heroDemos.js), HeroNav, LabButton, StageDiagram, AlgorithmPicker, Inspector, Dialog, LabHeader, particleRenderer.js, SketchCanvas (+ sketchParticles.js), InputStudio, StructureInput, StructureView (+ structureLayout.js, StructureParticles.jsx)
     views/             Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary (list and detail), NotFound
     data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js, algorithmSketches.js, catalog.js (+ catalogMarkdown.js), filterCatalog.js, structureInputs.js
     styles/            index.css (palette and theme tokens)

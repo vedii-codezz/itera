@@ -1,7 +1,6 @@
 import { motion } from 'motion/react'
-import { useCallback, useState } from 'react'
+import { useId } from 'react'
 import { useSettings } from '../settings/useSettings.js'
-import BarParticles from './BarParticles.jsx'
 import { layoutBars } from './barsLayout.js'
 import { useWidth } from './useWidth.js'
 
@@ -16,14 +15,16 @@ const FILL = {
   sorted: 'fill-accent',
   found: 'fill-accent',
 }
+const STROKE = { 'fill-muted': 'stroke-muted', 'fill-active': 'stroke-active', 'fill-accent': 'stroke-accent' }
 
-// Shapes drawn in a 10x10 box. Each role keeps its own shape, so color is never the only cue.
-const SHAPES = {
-  compare: 'M0 1H10L5 9Z',
-  swap: 'M0 5L4 1V3.5H6V1L10 5L6 9V6.5H4V9Z',
-  write: 'M3.5 0H6.5V5H10L5 10L0 5H3.5Z',
-  check: 'M0 5L2 3L4 5L8 1L10 3L4 9Z',
-}
+// Dots on a square tile, from a fixed seed (Park and Miller), so that they stay still on every redraw.
+const TILE = 48
+let seed = 20261220
+const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+const DOTS = Array.from({ length: 56 }, () => [1 + next() * (TILE - 2), 1 + next() * (TILE - 2)])
+
+// Shapes in a 10x10 box. What is being compared or moved has a gold triangle.
+const SHAPES = { triangle: 'M0 1H10L5 9Z', check: 'M0 5L2 3L4 5L8 1L10 3L4 9Z' }
 const CUE = { compare: 'compare', swap: 'swap', write: 'write', sorted: 'check', found: 'check', pivot: 'pivot' }
 
 const LABEL = 'fill-text font-mono text-[11px]'
@@ -38,36 +39,42 @@ function Marker({ role, x, y }) {
       </text>
     )
   }
-  return <path data-cue={cue} d={SHAPES[cue]} transform={`translate(${x - 5} ${y})`} className="fill-text" />
+  const check = cue === 'check'
+  return (
+    <path
+      data-cue={cue}
+      d={check ? SHAPES.check : SHAPES.triangle}
+      transform={`translate(${x - 5} ${y})`}
+      className={check ? 'fill-accent' : 'fill-active'}
+    />
+  )
 }
 
 /**
  * Draws one snapshot. A view only: it knows nothing about algorithms or playback.
  *
- * With WebGL2 and motion allowed, the bars are particles and the SVG keeps the cues, labels and outlines.
- *
  * @param {{snapshot: import('../engine/types.js').Snapshot, hasAux?: boolean, speed?: number,
- *          budget?: number}} props `budget` caps the particles
+ *          input?: readonly number[], plot?: number, dimOutside?: boolean}} props
+ *        `dimOutside` fades the values outside the range a search still looks at.
  */
-export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 16000 }) {
+export default function Bars({ snapshot, hasAux = false, speed = 1, input, plot, dimOutside = false }) {
   const [ref, width] = useWidth()
+  const id = useId()
   const { reducedMotion, solidBars, showValues } = useSettings()
   const transition = { duration: reducedMotion ? 0 : 0.12 } // shorter than a step at 4x
-  const view = layoutBars(snapshot, width, { hasAux })
+  const view = layoutBars(snapshot, width, { hasAux, input, plot })
   const clamp = (x) => Math.min(Math.max(x, 22), width - 22)
   const under = view.plotBottom
-  const [renderer, setRenderer] = useState(() => (window.WebGL2RenderingContext ? 'loading' : 'failed'))
-  const onReady = useCallback(() => setRenderer((now) => (now === 'failed' ? now : 'ready')), [])
-  const onError = useCallback(() => setRenderer('failed'), [])
-  const useParticles = !solidBars && !reducedMotion && renderer !== 'failed'
-  // The SVG shapes stay solid until the particles are on screen.
-  const drawn = useParticles && renderer === 'ready'
+  const range = dimOutside && snapshot.highlights.find((h) => h.role === 'range')?.range
+  // The two values of a swap come from each other's places.
+  const swapped = snapshot.highlights.find((h) => h.role === 'swap' && h.indices?.length === 2)?.indices
+  const travel = (i) => {
+    if (reducedMotion || !swapped?.includes(i)) return 0
+    return (swapped[0] + swapped[1] - 2 * i) * view.slot
+  }
 
   return (
-    <div ref={ref} className="relative w-full" data-particles={drawn || undefined}>
-      {useParticles && (
-        <BarParticles {...{ snapshot, width, hasAux, speed, budget, onReady, onError }} height={view.height} />
-      )}
+    <div ref={ref} className="relative w-full">
       <svg
         role="img"
         aria-label={`Array values: ${snapshot.array.join(', ')}`}
@@ -77,6 +84,17 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
         data-motion={reducedMotion ? 'off' : 'on'}
         className="relative block max-w-full"
       >
+        {!solidBars && (
+          <defs>
+            {Object.keys(STROKE).map((fill) => (
+              <pattern key={fill} id={`${id}${fill}`} width={TILE} height={TILE} patternUnits="userSpaceOnUse">
+                {DOTS.map(([x, y]) => (
+                  <circle key={x} cx={x} cy={y} r="1" className={fill} />
+                ))}
+              </pattern>
+            ))}
+          </defs>
+        )}
         {view.spans
           .filter((s) => s.role === 'range')
           .map((s) => (
@@ -86,7 +104,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
               y={view.plotTop}
               width={s.width}
               height={under - view.plotTop}
-              className={drawn ? 'fill-transparent' : 'fill-surface'}
+              className="fill-muted/10"
             />
           ))}
 
@@ -97,24 +115,28 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
           const markers = bar.roles.filter((role) => CUE[role])
           const isTarget = bar.roles.includes('target')
           const label = view.targetAt === bar.i
-          const head = Math.min(bar.y, view.baseline)
+          const top = Math.min(bar.y, view.baseline)
+          const fill = FILL[bar.fill]
+          const dx = travel(bar.i)
+          const shape = { x: bar.x, width: bar.width, rx: 3, initial: false, animate: { attrY: bar.y, height: bar.height }, transition }
           return (
-            <g key={bar.i} data-bar={bar.i} data-roles={bar.roles.join(' ')}>
+            <motion.g
+              // A new element for each swap, so that a seek drops the old movement.
+              key={dx ? `${bar.i}-${snapshot.metrics?.writes}` : bar.i}
+              data-bar={bar.i}
+              data-roles={bar.roles.join(' ')}
+              initial={dx ? { x: dx } : false}
+              animate={{ x: 0 }}
+              transition={{ duration: Math.min(0.25, 0.4 / speed) }}
+              opacity={range && (bar.i < range[0] || bar.i > range[1]) ? 0.3 : 1}
+            >
+              {/* A swap or write keeps a heavier outline: a cue besides colour and marker. */}
               <motion.rect
-                x={bar.x}
-                width={bar.width}
-                initial={false}
-                animate={{ attrY: bar.y, height: bar.height }}
-                transition={transition}
-                // A swap or write keeps its outline: a cue besides colour and marker.
-                className={
-                  !drawn
-                    ? `${FILL[bar.fill]} stroke-text`
-                    : bar.fill === 'swap' || bar.fill === 'write'
-                      ? 'fill-transparent stroke-text'
-                      : 'fill-transparent stroke-transparent'
-                }
+                {...shape}
+                className={solidBars ? `${fill} stroke-text` : `${fill} [fill-opacity:0.14] ${STROKE[fill]}`}
+                strokeWidth={bar.fill === 'swap' || bar.fill === 'write' ? 2 : 1}
               />
+              {!solidBars && <motion.rect {...shape} fill={`url(#${id}${fill})`} />}
               {isTarget && (
                 <rect
                   data-cue="target"
@@ -128,10 +150,10 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
                 />
               )}
               {markers.map((role, k) => (
-                <Marker key={role} role={role} x={centre} y={head - 16 - k * 12} />
+                <Marker key={role} role={role} x={centre} y={top - 16 - k * 12} />
               ))}
               {label && (
-                <text x={clamp(centre)} y={head - 8 - markers.length * 12} textAnchor="middle" className={LABEL}>
+                <text x={clamp(centre)} y={top - 8 - markers.length * 12} textAnchor="middle" className={LABEL}>
                   target
                 </text>
               )}
@@ -151,7 +173,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
                   </g>
                 )
               })}
-            </g>
+            </motion.g>
           )
         })}
 
@@ -161,12 +183,10 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
           return (
             <g key={s.role} data-cue={s.role}>
               {/* Text-colored edge, so the bracket also reads on the light background. */}
-              {!drawn && (
-                <path d={bracket} strokeWidth={s.role === 'best' ? 4 : 1.5} className="fill-none stroke-text" />
-              )}
+              <path d={bracket} strokeWidth={s.role === 'best' ? 4 : 1.5} className="fill-none stroke-text" />
               {s.role === 'best' && (
                 <>
-                  {!drawn && <path d={bracket} strokeWidth={2} className="fill-none stroke-accent" />}
+                  <path d={bracket} strokeWidth={2} className="fill-none stroke-accent" />
                   <text x={clamp(s.x + s.width / 2)} y={y + 14} textAnchor="middle" className={LABEL}>
                     best
                   </text>
@@ -187,7 +207,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
               strokeWidth={2}
               className="stroke-text"
             />
-            <path d={SHAPES.compare} transform={`translate(${view.gap - 5} ${view.plotTop - 10})`} className="fill-text" />
+            <path d={SHAPES.triangle} transform={`translate(${view.gap - 5} ${view.plotTop - 10})`} className="fill-text" />
             <text x={clamp(view.gap)} y={view.plotTop - 14} textAnchor="middle" className={LABEL}>
               target
             </text>
@@ -214,7 +234,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
                     y={bar.y}
                     width={bar.width}
                     height={bar.height}
-                    className={drawn ? 'fill-transparent' : `${moving ? 'fill-active' : 'fill-muted'} stroke-text`}
+                    className={`${moving ? 'fill-active' : 'fill-muted'} stroke-text`}
                   />
                   {moving && <Marker role="compare" x={bar.x + bar.width / 2} y={bar.y - 12} />}
                   {showValues && view.showValues && (

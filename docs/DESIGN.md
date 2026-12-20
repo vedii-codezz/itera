@@ -37,31 +37,31 @@ Each role has a color **and** a non-color cue.
 
 | Role | Color | Sideways spread | Cue (in the `text` token) |
 |---|---|---|---|
-| default | `muted` | none | plain bar |
-| compare | `accent` | 1.5px | triangle above |
-| swap / write | `accent` | 3px | double arrow / down arrow, and an outline |
-| pivot | `accent` | 2px | "P" label |
-| pointer (low/mid/high) | `accent` | none | tick and text label under bar |
-| range (active window) | `line` particle frame, `muted` bracket | none | bracket under bars |
-| sorted / found | `accent` | 0.5px / 2px | check marker |
+| default | `muted` | 1px | plain bar |
+| compare | `active` | 1px | triangle above |
+| swap / write | `active` | 2px | triangle above |
+| pivot | `active` | 1px | "P" label |
+| pointer (low/mid/high) | `active` | 1px | tick and text label under bar |
+| range (active window) | faint band, bracket | none | bracket under bars; a search also fades the values outside it |
+| sorted / found | `accent` | 1px | check marker |
 | best (Kadane) | `accent` | none | second bracket labelled "best" |
 | target (Binary Search) | none | none | dashed outline and a label "target"; when absent, a dashed line and caret between bars |
 
 ### Visualizer bars
 | Item | Rule |
 |---|---|
-| Drawing | Each bar is a column of particles, its height tracking the value, with a dense edge at the value's end. SVG on top carries cues, labels, outlines and `aria-label` |
+| Drawing | An SVG rectangle per value: a faint fill, an outline and still dots. No canvas |
 | Displacement | Sideways only: a lift would change the value read |
 | Fill when roles overlap | swap/write, then found, compare, pivot, pointer, sorted, default |
-| Cues | All stack: compare triangle, swap double arrow, write down arrow, "P", check, dashed target outline |
+| Cues | All stack: gold triangle, "P", check, dashed target outline |
 | Pointers | Tick and a text label; `low`, `mid`, `high` each have their own row |
 | Gap | Dashed `text` line and caret between bars, labelled "target"; also before the first and after the last bar |
-| `aux` | Band above the array on the same scale; used values are `line`; the next Merge Sort value is `accent` with a triangle |
+| `aux` | Band above the array on the same scale; used values are `line`; the next Merge Sort value is `active` with a triangle |
 | Narrow bars | Value labels are hidden when they do not fit |
 | Labels | Always the `text` token, never a role color |
-| Travel | On a swap or write, particles move from the old place to the new one in 0.6 of a step; at 4x, and on a seek or restart, they jump |
-| Particle cap | 16000 on the Visualizer; 24000 shared by the Race Mode lanes; half below 640px |
-| Fallback | Solid SVG bars with `text` outlines: reduced motion, no WebGL2, or a lost context. Heights ease over 120 ms, instant with reduced motion |
+| Travel | The two bars of a swap slide from each other's places, at most 250ms. A seek drops the movement; reduced motion has none |
+| Solid bars | The Settings switch: solid fills with `text` outlines |
+| Heights | Ease over 120 ms, instant with reduced motion |
 
 ## Typography
 All faces are self-hosted with `@fontsource`, latin subset, `font-display: swap`.
@@ -95,6 +95,12 @@ Visualizer, Input Studio, Race Mode, Algorithm Library and Approach Sketch. `App
 - Input Studio is not in the header: it is the "Edit input" dialog of the Visualizer and Race Mode, and `/input` still opens it as a screen.
 - Desktop: the chart about two thirds, the inspector at least 335px.
 - 4/8px spacing scale.
+
+## Visualizer
+- The title is the algorithm picker (every algorithm that runs, the guide's eight first). Beside it: Shuffle (Randomize for Binary Search, with a target that is among the values) and Edit input.
+- In the chart panel: legend and full screen (a layer over the page; Esc leaves it), bars, one sentence, the player.
+- Inspector: Pseudocode and Overview tabs, then comparisons, writes, worst-case time and extra space. Binary Search shows the target and probes; Kadane its current and best sums. Up to 940px it comes after the player, in two columns down to 720px.
+- Bars: `low = min(0, ...input)`, `high = max(0, ...input)`, one scale for a whole run. Still dots from a fixed seed, clipped to each bar (SVG patterns); Solid bars fills them. Gold triangles mark what is compared or moved, a check what is in place. A swap slides for up to 250ms.
 
 ## Settings
 Solid bars, Show bar values, Reduce motion (from the device until chosen), kept in `localStorage` under `itera-settings`. Solid bars are also what shows when particles cannot be drawn.
@@ -142,7 +148,7 @@ Solid bars, Show bar values, Reduce motion (from the device until chosen), kept 
 - Its Input Studio is a text field with presets and a message naming the bad entry.
 
 ## Metrics Panel
-- One row per key in the algorithm's `metrics`, then the step count, then best, average, worst and space complexity.
+- One row per key in the algorithm's `metrics`, then worst-case time and extra space from the catalog. Binary Search shows Target and Probes; Kadane leaves comparisons out.
 - On the last step: a "Final totals" heading with a check icon, a `text` border and larger bold numbers.
 
 ## Top bar links (GooeyNav)

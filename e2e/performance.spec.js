@@ -9,7 +9,7 @@ test('stays responsive with 18 values at 4x', async ({ page }, info) => {
   const values = Array.from({ length: 18 }, (_, i) => 18 - i)
   await page.getByRole('textbox', { name: /^Values/ }).fill(values.join(' '))
   await page.getByRole('button', { name: 'Visualize' }).click()
-  await expect(page.locator('[data-particles]')).toBeVisible()
+  await expect(page.locator('[data-bar]')).toHaveCount(18)
   await page.getByRole('combobox', { name: 'Speed' }).selectOption('4')
 
   // Record, in the page, when each step appears and every long task from here on.
