@@ -23,7 +23,7 @@ A run is a list of snapshots, one per step. A snapshot of an array has `array`; 
 ## Added after the MVP
 | Feature | Includes |
 |---|---|
-| Approach Sketch, version 1 | Paste a problem (kept in memory only), pick one of eight patterns (with a local keyword hint) and step through a particle sketch of the approach, never code. See [APPROACH_SKETCH.md](APPROACH_SKETCH.md) |
+| Approach Sketch, version 1 | Pick one of eight patterns (or paste a problem, kept in memory only, for a local keyword hint) and step through the approach, never code. Two Pointers, Sliding Window, Prefix Sum and Monotonic Stack run on indexed cells with your own numbers; the others are particle sketches. See [APPROACH_SKETCH.md](APPROACH_SKETCH.md) |
 
 ## Later (not MVP)
 - AI tutor

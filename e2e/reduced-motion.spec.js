@@ -27,7 +27,7 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
     })
 
     test(`Approach Sketch ${still ? 'jumps' : 'travels'} between steps`, async ({ page }) => {
-      await page.goto('/sketch')
+      await page.goto('/sketch?pattern=hash-map')
       await expectStill(page) // at rest before the step, whatever the preference
       const before = await draws(page)
       await page.getByRole('button', { name: 'Next' }).click()

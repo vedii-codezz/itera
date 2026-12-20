@@ -103,7 +103,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] 2. Visualizer: picker, chart, inspector, with tests
 - [x] 3. Race Mode: three lanes, fewest comparisons and writes, with tests
 - [x] 4. Library: cards, filters, search and bookmarks, with tests
-- [ ] 5. Approach Sketch
+- [x] 5. Approach Sketch: four worked patterns on indexed cells, with tests
 
 ## Later (not MVP)
 - [ ] AI tutor

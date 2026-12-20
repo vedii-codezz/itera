@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { shares, sketchFrame, toShape } from '../components/sketchParticles.js'
 import { patterns } from './patterns.js'
+import { WALKS } from './walks.js'
 
 const colors = { bg: [0, 0, 0], line: [0, 0, 1], muted: [0, 1, 1], accent: [1, 1, 1] }
 
@@ -10,7 +11,11 @@ test('the eight patterns are there', () => {
   )
 })
 
-const examples = patterns.flatMap((p) => p.examples.map((e) => ({ ...e, id: p.id })))
+const examples = patterns.flatMap((p) => p.examples.filter((e) => e.keyframes).map((e) => ({ ...e, id: p.id })))
+
+test('the first example of each worked pattern is computed, not drawn', () => {
+  expect(patterns.filter((p) => !p.examples[0].keyframes).map((p) => p.id).sort()).toEqual(Object.keys(WALKS).sort())
+})
 
 test.each(patterns)('$id has a name, a use, keywords and an example', (p) => {
   expect(p.name && p.when).toBeTruthy()

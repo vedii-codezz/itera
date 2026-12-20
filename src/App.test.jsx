@@ -46,7 +46,7 @@ test.each([
   ['/visualizer', 'Edit input', ['Visualizer']],
   ['/input', 'Values (integers', []],
   ['/race', 'Choose algorithms', ['Race Mode']],
-  ['/sketch', 'Pattern', ['Approach Sketch']],
+  ['/sketch', 'Walkthrough', ['Approach Sketch']],
   ['/library', 'Algorithm Library', ['Library']],
   ['/library/bubble', 'When not to use it', ['Library']],
   ['/library/nope', 'Algorithm not found', []],

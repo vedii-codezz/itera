@@ -114,7 +114,7 @@ Solid bars, Show bar values, Reduce motion (from the device until chosen), kept 
 | Input Studio | Build or pick input |
 | Race Mode | Compare sorting algorithms |
 | Algorithm Library | Browse and choose |
-| Approach Sketch | See a pattern's approach as particles; layout in APPROACH_SKETCH.md |
+| Approach Sketch | See why each move of a pattern works; layout in APPROACH_SKETCH.md |
 | Not found | Unknown address: a serif heading in `text`, one line, links to `/` and `/home` |
 
 ## Component styles

@@ -57,6 +57,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 ## Inner screens
 - `AppShell` picks `LabHeader` or, on `/home`, `HeroNav`, and sets `<html data-lab>`, under which `index.css` gives the Redesign Guide's colours and fonts.
 - `settings/useSettings.js` holds the display settings, `settings/useSaved.js` the bookmarks (`localStorage`). `Dialog` is a native modal `<dialog>`.
+- `data/walks.js` is pure: it turns an input into the frames of the four worked patterns, drawn by `Cells`.
 - `PlaybackControls` is the one player of the Visualizer, Race Mode and Approach Sketch.
 
 ## Splash and Landing particles
