@@ -68,7 +68,7 @@ All faces are self-hosted with `@fontsource`, latin subset, `font-display: swap`
 
 | Use | Font |
 |---|---|
-| Wordmark in the top bars; the hero's "See algorithms" | Barlow Condensed Bold (`--font-display`) |
+| Wordmark in the top bars; the hero's "See algorithms"; the particle "Itera" | Barlow Condensed Bold (`--font-display`) |
 | The hero's "think."; page headings (`h1`, `h2`); the Splash page's line | Instrument Serif, italic for "think." (`--font-serif`) |
 | UI and body text; navigation is Medium | Inter (`--font-sans`) |
 | Algorithm labels, values, pseudocode, metrics | JetBrains Mono (`--font-mono`) |
@@ -172,17 +172,18 @@ Variables in `index.css`; the hero and walkthrough use only these.
 - A finished run waits 1.5 s, shuffles and starts again. It waits while paused, off screen or in a hidden tab.
 
 ### Particles
-`particleConfig = { interactionRadius: 110, repulsionStrength: 0.35, returnStrength: 0.08, friction: 0.92, particleSize: 1.3, idleDrift: 0.15 }`, in CSS pixels, stepped by elapsed time. A mouse moves nearby particles; the chart's floor and labels stay. No repulsion on touch or with reduced motion. Dots are drawn 1.7px wide in the chart and 2.2px in the wordmark (1.3 times `particleSize`, or 1.7 times). 5000 particles, or 1900 below 640px.
+`particleConfig = { interactionRadius: 110, repulsionStrength: 0.35, returnStrength: 0.08, friction: 0.92, particleSize: 1.3, idleDrift: 0.15 }`, in CSS pixels, stepped by elapsed time. A mouse moves nearby particles; the chart's floor and labels stay. No repulsion on touch or with reduced motion. Dots are drawn 1.7px wide in the chart and 2.2px in the wordmark (1.3 times `particleSize`, or 1.7 times). 5000 particles, or 1900 below 640px wide or 500px high.
 
-### Entrance (about 1.3 s from Enter)
+### Entrance (about 2 s from Enter)
 The wordmark's canvas stays mounted from `/` to `/home`.
 
 | Time from Enter | What happens |
 |---|---|
 | 0 to 0.42 s | The Splash page's way out (see Splash page) |
-| 0.42 to 1.02 s | On `/home`: the wordmark's particles stream right into bars; the headline appears line by line |
-| 0.6 to 1.1 s | Description, actions and demo controls appear |
-| about 1.1 s | The first step |
+| 0.42 to 1.6 s | On `/home`: the wordmark's particles stream right and settle into bars |
+| 1.2 to 1.8 s | The headline appears line by line |
+| 1.5 to 2.0 s | Description, actions and demo controls appear |
+| 2.0 s | The first step |
 
 A key or a press skips it. With reduced motion there is no entrance.
 
@@ -213,7 +214,7 @@ Each section links to its algorithms' Library pages.
 ### Particle orb
 - A shell of 1400 points (600 below 640px) in mint, dimmer on the far side, cleared where the wordmark crosses it. Gold (`--color-champagne`) only as a small arc on the rim, up and to the left.
 - One revolution in 52 s. A pause button (bottom right) holds it.
-- Hover or keyboard focus on Enter: the arrow moves 4px in 180ms and ten gold particles drift from the arc to the button, which stays still, with a focus outline.
+- Hover or keyboard focus on Enter: the arrow moves 4px in 180ms and ten gold particles drift from the foot of the orb to the button, which stays still, with a focus outline.
 - On Enter: 0 to 120ms the pill compresses; 120 to 420ms the rim loosens and the name fades a little; at 420ms `/home` opens and the orb is drawn into a narrow stream to the right until 700ms. A second press skips the wait.
 - Its own canvas; it takes no pointer events and waits in a hidden tab. With reduced motion it is one still frame, there is no pause button and Enter navigates at once. No orb without WebGL2.
 

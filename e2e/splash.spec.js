@@ -30,6 +30,10 @@ test('the artwork, the line and Enter are one centred column that fits', async (
   expect(link.height).toBeGreaterThanOrEqual(54)
   for (const box of [art, line, link]) expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  // The guide's desktop balance: orb centre about 41% down, about 10% under the button.
+  if (width < 640) return
+  expect(Math.abs((art.y + art.height / 2) / height - 0.41)).toBeLessThan(0.03)
+  expect(Math.abs((height - link.y - link.height) / height - 0.1)).toBeLessThan(0.03)
 })
 
 test('on a short sideways screen Enter can be reached', async ({ page }) => {
@@ -49,6 +53,27 @@ test('the keyboard reaches Enter first, with an outline, and the orb streams int
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL('/home')
   await expect(orb(page)).toHaveCount(0) // faded out, then gone
+})
+
+test('Enter goes to /home without a reload, to a 52px "Open Visualizer"', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => (window.__same = true))
+  await enter(page).click()
+  await expect(page).toHaveURL('/home')
+  expect((await page.getByRole('link', { name: 'Open Visualizer' }).first().boundingBox()).height).toBe(52)
+  expect(await page.evaluate(() => window.__same)).toBe(true)
+})
+
+test('going back at once brings a new orb, not the one that was leaving', async ({ page }) => {
+  await page.goto('/')
+  await expect(orb(page)).toBeVisible()
+  await page.evaluate(() => (window.__orbCanvas = document.querySelector('canvas[data-orb]')))
+  await enter(page).click()
+  await expect(page).toHaveURL('/home')
+  await page.goBack()
+  await expect(page).toHaveURL('/')
+  await expect.poll(() => page.evaluate(() => document.querySelector('canvas[data-orb]') !== window.__orbCanvas)).toBe(true)
+  await expect(orb(page)).toHaveCount(1)
 })
 
 test.describe('touch', () => {

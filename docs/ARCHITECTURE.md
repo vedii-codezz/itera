@@ -64,7 +64,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 
 ## Splash page
 - `ParticleOrb` (+ `orbPoints.js`, pure) is mounted in `App` before the routes, so that its stream can carry over the Landing page. It reads the `data-orb-box`, `data-orb-paused` and `data-enter` elements.
-- `ParticleStage` draws "Itera" in Barlow Condensed Bold on a hidden canvas once the font has loaded, and `splashParticles.js` (pure) samples at most 5000 points from it (1900 below 640px).
+- `ParticleStage` draws "Itera" in Barlow Condensed Bold on a hidden canvas once the font has loaded, and `splashParticles.js` (pure) samples at most 5000 points from it (1900 below 640px wide or 500px high).
 - Without WebGL2, or if the font or a canvas fails, the word is plain condensed text.
 
 ## Libraries

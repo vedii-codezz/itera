@@ -58,6 +58,7 @@ test('it turns once in 45 to 60 seconds', () => {
 test('hovering sends a few gold particles towards the link', () => {
   const lured = gold(drawn({ lure: { x: 400, y: 700 } }))
   expect(lured).toHaveLength(40 + LURE_COUNT)
+  for (const [, y] of lured.slice(40)) expect(y).toBeGreaterThanOrEqual(500) // below the orb, off the letters
 })
 
 test('leaving loosens the rim, then streams everything to the target', () => {

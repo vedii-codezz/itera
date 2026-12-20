@@ -26,10 +26,13 @@ export default function ParticleOrb() {
   const onSplash = useLocation().pathname === '/'
   const still = useSyncExternalStore(subscribe, () => window.matchMedia(reducedMotionQuery).matches)
   const [shown, setShown] = useState(onSplash)
+  // A new orb for each visit: one that has started to leave does not come back.
+  const [visit, setVisit] = useState({ onSplash, count: 0 })
+  if (visit.onSplash !== onSplash) setVisit({ onSplash, count: visit.count + (onSplash ? 1 : 0) })
   if (onSplash && !shown) setShown(true)
   // With reduced motion there is no way out to show: a plain cut.
   if (!onSplash && shown && still) setShown(false)
-  return shown ? <Orb still={still} leaving={!onSplash} onGone={() => setShown(false)} /> : null
+  return shown ? <Orb key={visit.count} still={still} leaving={!onSplash} onGone={() => setShown(false)} /> : null
 }
 
 /** @param {{still: boolean, leaving: boolean, onGone: () => void}} props `still` draws one frame only. */

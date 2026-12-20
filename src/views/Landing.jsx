@@ -79,7 +79,7 @@ function useScrollScenes(page, reducedMotion) {
   }, [page, reducedMotion])
 }
 
-/** Coming from the Splash page: the canvas moves the particles; this brings the words in, at once. */
+/** Coming from the Splash page: the canvas moves the particles; this brings the words in (times are the hero guide's, less 0.42 s). */
 function useEntrance(page, entering) {
   useLayoutEffect(() => {
     if (!entering) return
@@ -87,8 +87,8 @@ function useEntrance(page, entering) {
     const context = gsap.context(() => {
       timeline = gsap
         .timeline()
-        .from('[data-line]', { opacity: 0, y: 24, duration: 0.35, stagger: 0.08 }, 0)
-        .from('[data-after]', { opacity: 0, y: 12, duration: 0.3, stagger: 0.04 }, 0.2)
+        .from('[data-line]', { opacity: 0, y: 24, duration: 0.4, stagger: 0.1 }, 0.78)
+        .from('[data-after]', { opacity: 0, y: 12, duration: 0.4, stagger: 0.05 }, 1.08)
     }, page)
     const skip = () => timeline.progress(1)
     window.addEventListener(SKIP_EVENT, skip)
@@ -140,7 +140,7 @@ export default function Landing() {
               </a>
             </div>
           </div>
-          <HeroDemo reducedMotion={reducedMotion} startDelay={entering ? 700 : 0} />
+          <HeroDemo reducedMotion={reducedMotion} startDelay={entering ? 1580 : 0} />
         </div>
         <p className="relative z-10 font-mono text-xs tracking-widest text-silver uppercase">Scroll to explore</p>
       </section>

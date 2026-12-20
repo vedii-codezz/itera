@@ -78,8 +78,7 @@ export function orbFrame({ shell, arc, center, radius, time, reveal, lure, relea
   for (let i = 0; i < arc; i++) place(shellCount + i, ...rim((i + 0.5) / arc), champagne)
 
   if (lure) {
-    const [x, y] = rim(0.5)
-    const from = { x: center.x + x * radius, y: center.y + y * radius }
+    const from = { x: center.x, y: center.y + radius } // the foot of the rim, clear of the letters
     for (let k = 0; k < LURE_COUNT; k++) {
       const t = (time * 0.5 + k / LURE_COUNT) % 1
       const px = from.x + (lure.x - from.x) * t + Math.sin(k * 7 + t * 5) * 8

@@ -12,7 +12,7 @@ const DESKTOP = { count: 5000 } // the Splash page's orb takes the rest of the c
 const PHONE = { count: 1900 }
 const SWAP_S = 0.28 // the design guide: 200 to 350 ms
 const MORPH_S = 0.45
-const STREAM_S = 0.6 // the wordmark's way into the chart
+const STREAM_S = 1.2 // to 1.6 s of the entrance
 const WORD = 'Itera'
 const font = (size) => `700 ${size}px "Barlow Condensed"`
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
@@ -196,7 +196,8 @@ function Stage({ still }) {
     function draw(now) {
       frame = null
       if (dead) return
-      const count = (window.innerWidth < 640 ? PHONE : DESKTOP).count
+      // A phone either way up: more would fill a small word solid.
+      const count = (window.innerWidth < 640 || window.innerHeight < 500 ? PHONE : DESKTOP).count
       const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.1)
       last = now
       time += dt
