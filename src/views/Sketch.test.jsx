@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { patterns } from '../data/patterns.js'
+import { MemoryRouter } from 'react-router'
 import Sketch from './Sketch.jsx'
 
 let root
@@ -13,7 +14,13 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) // no WebGL
   container = document.body.appendChild(document.createElement('div'))
   root = createRoot(container)
-  act(() => root.render(<Sketch />))
+  act(() =>
+    root.render(
+      <MemoryRouter>
+        <Sketch />
+      </MemoryRouter>,
+    ),
+  )
 })
 afterEach(() => {
   act(() => root.unmount())

@@ -1,24 +1,21 @@
-import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import CategoryTree from '../components/CategoryTree.jsx'
+import { Bookmark, BookmarkCheck } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import CardDiagram from '../components/CardDiagram.jsx'
 import PseudocodePanel from '../components/PseudocodePanel.jsx'
 import SketchCanvas from '../components/SketchCanvas.jsx'
 import { algorithmSketches } from '../data/algorithmSketches.js'
 import { catalog, findEntry } from '../data/catalog.js'
-import { filterCatalog } from '../data/filterCatalog.js'
+import { filterCatalog, FILTERS } from '../data/filterCatalog.js'
+import { destination, shelf } from '../data/shelf.js'
 import { racers } from '../engine/raceSession.js'
 import { algorithms } from '../engine/registry.js'
+import { toggleSaved, useSaved } from '../settings/useSaved.js'
 import NotFound from './NotFound.jsx'
 import MetallicButton from '../components/MetallicButton.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const page = 'lab-width lab-page'
-const statuses = [
-  ['all', 'All'],
-  ['visualized', 'Visualized'],
-  ['sketch', 'Sketch'],
-  ['planned', 'Planned'],
-]
 const BADGES = {
   visualized: ['Visualized', 'border-accent text-accent'],
   sketch: ['Sketch', 'border-muted text-text'],
@@ -41,83 +38,124 @@ function Badge({ status }) {
   return <span className={`shrink-0 self-start rounded-full border px-2 text-[12px] leading-5 ${colors}`}>{label}</span>
 }
 
-/** `/library`: the DSA catalog as cards, with a category tree, a search box and a status filter. */
+/** `/library`: the whole catalog as cards, with the guide's filters, a search box and bookmarks. */
 export default function AlgorithmLibrary() {
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('all')
-  const [[category, subcategory], setPlace] = useState(['all', 'all'])
-  const shown = filterCatalog(catalog, { query, category, subcategory, status })
+  const [params, setParams] = useSearchParams()
+  // In the address, so that Back from a lesson restores them. Held here too, to keep the caret in place.
+  const [query, setQuery] = useState(params.get('q') ?? '')
+  const [filter, setFilter] = useState(FILTERS.includes(params.get('filter')) ? params.get('filter') : 'All')
+  const saved = useSaved()
+  const search = useRef(null)
+  const shown = filterCatalog(catalog, { query, filter, saved })
+
+  const show = (nextQuery, nextFilter) => {
+    setQuery(nextQuery)
+    setFilter(nextFilter)
+    const next = {}
+    if (nextQuery) next.q = nextQuery
+    if (nextFilter !== 'All') next.filter = nextFilter
+    setParams(next, { replace: true })
+  }
+  const clear = () => {
+    show('', 'All')
+    search.current.focus()
+  }
 
   return (
     <div className={page}>
-      <h1>Algorithm Library</h1>
-      <div className="grid gap-4 min-[900px]:grid-cols-[15rem_1fr] min-[900px]:items-start">
-        <CategoryTree entries={catalog} {...{ category, subcategory }} onSelect={(c, s) => setPlace([c, s])} />
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="flex w-full items-center gap-2 text-sm sm:w-auto">
-              Search
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                className={`h-10 min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 text-text sm:w-64 ${focusRing}`}
-              />
-            </label>
-            <fieldset className="flex flex-wrap gap-2">
-              <legend className="sr-only">Filter by status</legend>
-              {statuses.map(([value, name]) => (
-                <label key={value}>
-                  <input
-                    type="radio"
-                    name="status"
-                    value={value}
-                    checked={status === value}
-                    onChange={() => setStatus(value)}
-                    className="peer sr-only"
-                  />
-                  <span className="flex min-h-10 cursor-pointer items-center rounded-full border border-line px-4 text-sm peer-checked:bg-text peer-checked:font-bold peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                    {name}
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-          </div>
-          <p role="status" className="text-sm text-muted">
-            {shown.length === 0
-              ? 'No algorithm matches. Try another word or filter.'
-              : `Showing ${shown.length} of ${catalog.length}`}
-          </p>
-          <ul className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(16rem,100%),1fr))]">
-            {shown.map((entry) => (
-              <li
-                key={entry.id}
-                className="relative flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent hover:border-accent"
-              >
-                <div className="flex justify-between gap-2">
-                  <h2 className="font-semibold">
-                    {/* The link covers the whole card. */}
-                    <Link to={`/library/${entry.id}`} className="underline underline-offset-4 outline-none after:absolute after:inset-0">
-                      {entry.name}
-                    </Link>
-                  </h2>
-                  <Badge status={entry.status} />
-                </div>
-                <p>{entry.idea}</p>
-                <dl className="mt-auto text-sm">
-                  {catalogFacts(entry).map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-4">
-                      <dt className="text-muted">{label}</dt>
-                      <dd className="text-right font-mono text-[14px]">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1>Algorithm Library</h1>
+        <label className="flex items-center gap-2 text-sm max-[720px]:w-full">
+          Search
+          <input
+            ref={search}
+            type="search"
+            value={query}
+            onChange={(event) => show(event.target.value, filter)}
+            className={`h-11 min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 text-text min-[721px]:w-72 ${focusRing}`}
+          />
+        </label>
       </div>
+      <fieldset className="flex flex-wrap gap-2">
+        <legend className="sr-only">Filter</legend>
+        {FILTERS.map((name) => (
+          <label key={name}>
+            <input
+              type="radio"
+              name="filter"
+              value={name}
+              checked={filter === name}
+              onChange={() => show(query, name)}
+              className="peer sr-only"
+            />
+            <span className="flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 text-sm peer-checked:bg-text peer-checked:font-bold peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+              {name}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <p role="status" className="text-sm text-muted">
+        {shown.length > 0
+          ? `Showing ${shown.length} of ${catalog.length}`
+          : filter === 'Saved' && !query
+            ? 'Nothing saved yet. Use Save on a card to keep it here.'
+            : `No lesson matches “${query}”.`}
+      </p>
+      {shown.length === 0 && query && (
+        <button type="button" onClick={clear} className={`min-h-11 self-start rounded-lg border border-line px-3 text-sm font-semibold ${focusRing}`}>
+          Clear search and filter
+        </button>
+      )}
+      <ul className="grid grid-cols-3 gap-5 max-[940px]:grid-cols-2 max-[720px]:grid-cols-1 max-[720px]:gap-3.5">
+        {shown.map((entry) => (
+          <Card key={entry.id} entry={entry} saved={saved.includes(entry.id)} />
+        ))}
+      </ul>
     </div>
+  )
+}
+
+function Card({ entry, saved }) {
+  const BookmarkIcon = saved ? BookmarkCheck : Bookmark
+  return (
+    <li className="relative flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface p-4 hover:border-accent has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm text-muted uppercase">
+          {shelf(entry)}
+          {entry.status !== 'visualized' && ` · ${BADGES[entry.status][0]}`}
+        </p>
+        {/* Above the link's cover, and outside the link. */}
+        <button
+          type="button"
+          aria-pressed={saved}
+          aria-label={`Save ${entry.name}`}
+          onClick={() => toggleSaved(entry.id)}
+          className={`relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm aria-pressed:text-accent ${focusRing}`}
+        >
+          <BookmarkIcon size={16} aria-hidden="true" />
+          {saved ? 'Saved' : 'Save'}
+        </button>
+      </div>
+      <CardDiagram entry={entry} />
+      <h2 className="text-2xl">
+        {/* The link covers the whole card. */}
+        <Link to={destination(entry)} className="underline underline-offset-4 outline-none after:absolute after:inset-0">
+          {entry.name}
+        </Link>
+      </h2>
+      <p>{entry.idea}</p>
+      <dl className="mt-auto text-sm">
+        {[
+          ['Worst time', entry.time.worst],
+          ['Extra space', entry.space],
+        ].map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-4">
+            <dt className="text-muted">{label}</dt>
+            <dd className="text-right font-mono">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </li>
   )
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import PlaybackControls from '../components/PlaybackControls.jsx'
 import SketchCanvas from '../components/SketchCanvas.jsx'
 import { pickExample, suggest } from '../data/patternHint.js'
@@ -12,7 +13,10 @@ const STEP_MS = 2400 // at 1x: time to read a caption
 
 export default function Sketch() {
   const [problem, setProblem] = useState('')
-  const [patternId, setPatternId] = useState(patterns[0].id)
+  // A Library card names its pattern in the address.
+  const [params] = useSearchParams()
+  const asked = params.get('pattern')
+  const [patternId, setPatternId] = useState(patterns.some((p) => p.id === asked) ? asked : patterns[0].id)
   const { reducedMotion } = useSettings()
   const pattern = patterns.find((p) => p.id === patternId)
   const { name, when } = pattern

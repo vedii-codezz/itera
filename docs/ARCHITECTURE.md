@@ -56,7 +56,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 
 ## Inner screens
 - `AppShell` picks `LabHeader` or, on `/home`, `HeroNav`, and sets `<html data-lab>`, under which `index.css` gives the Redesign Guide's colours and fonts.
-- `settings/useSettings.js` holds the display settings (`localStorage`). `Dialog` is a native modal `<dialog>`.
+- `settings/useSettings.js` holds the display settings, `settings/useSaved.js` the bookmarks (`localStorage`). `Dialog` is a native modal `<dialog>`.
 - `PlaybackControls` is the one player of the Visualizer, Race Mode and Approach Sketch.
 
 ## Splash and Landing particles
@@ -109,7 +109,7 @@ itera/
       buildRun.js      drains a generator into the run cache
       raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js, useShortcuts.js
-    components/        shared UI: AppShell, CategoryTree, MetallicButton (+ MetallicButton.css, cn.js), GooeyNav (+ GooeyNav.css), PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), ParticleOrb (+ orbPoints.js), ParticleStage (+ heroScenes.js, heroMotion.js, morphTargets.js, splashParticles.js, handoff.js), HeroDemo (+ heroDemos.js), HeroNav, LabButton, StageDiagram, AlgorithmPicker, Inspector, Dialog, LabHeader, particleRenderer.js, SketchCanvas (+ sketchParticles.js), InputStudio, StructureInput, StructureView (+ structureLayout.js, StructureParticles.jsx)
+    components/        shared UI: AppShell, CardDiagram, MetallicButton (+ MetallicButton.css, cn.js), GooeyNav (+ GooeyNav.css), PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), ParticleOrb (+ orbPoints.js), ParticleStage (+ heroScenes.js, heroMotion.js, morphTargets.js, splashParticles.js, handoff.js), HeroDemo (+ heroDemos.js), HeroNav, LabButton, StageDiagram, AlgorithmPicker, Inspector, Dialog, LabHeader, particleRenderer.js, SketchCanvas (+ sketchParticles.js), InputStudio, StructureInput, StructureView (+ structureLayout.js, StructureParticles.jsx)
     views/             Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary (list and detail), NotFound
     data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js, algorithmSketches.js, catalog.js (+ catalogMarkdown.js), filterCatalog.js, structureInputs.js
     styles/            index.css (palette and theme tokens)

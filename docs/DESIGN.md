@@ -310,21 +310,11 @@ The wireframe shows the `/input` screen. The same content is also a panel on `/v
 - "Add to Race" in the Library replaces the last lane when three are taken.
 
 ### Algorithm Library
-- `/library`: a category tree, a search box, status chips (All, Visualized, Sketch, Planned; radios, so arrow keys move between them), a result count, and the cards. The whole card is a link. Visualized entries come first.
-- The tree is a column from 900px and sits behind a "Category: …" button below it. Its buttons are toggles; a category with subcategories shows them when chosen.
-- A card shows the name, status badge (accent border, muted border or line border, always with the word), idea, times, space, and for sorts stable and in place.
-- `/library/:id`: back link, name, badge, category and level, prerequisites (links) and practice problems. A visualized entry also has the explanation, "Open in Visualizer" and (sorts) "Add to Race", a still particle sketch with a caption, when to use it and when not, and pseudocode. Others have the idea and complexity; "planned" says "Not built yet", "sketch" links to Approach Sketch. One column below 900px.
-```
-+------------------------------------------------------------------+
-| ITERA    Visualizer  Input Studio  Race Mode [Library]           |
-+--------------+---------------------------------------------------+
-| All          | Search [        ] (All)(Visualized)(Sketch)(...)  |
-| Linear data  | Showing 195 of 195                                |
-| Sorting      | +---------------+ +---------------+               |
-| Searching    | | Bubble Sort   | | Insertion ... |               |
-| ...          | +---------------+ +---------------+               |
-+--------------+---------------------------------------------------+
-```
+- `/library`: the whole catalog as cards, three columns, two up to 940px, one up to 720px (search then sits under the heading). The guide's eight come first.
+- Filters All, Sorting, Searching, Arrays, Patterns and Saved (`data/shelf.js`); search matches name, category and ID inside the filter. Both are kept in the address, so Back restores them. Entries of other categories show under All.
+- A card: category (and "Sketch" or "Planned") with a Save bookmark, a small still diagram, the linked name, one line, worst-case time and extra space. Save is its own focus stop; bookmarks are IDs in `localStorage` under `itera-v2-saved`.
+- A runnable algorithm opens the Visualizer, one of the four pattern cards opens Approach Sketch, the rest open `/library/:id`.
+- `/library/:id`: back link, name, badge, category and level, prerequisites (links) and practice problems. A visualized entry also has the explanation, "Open in Visualizer" and (sorts) "Add to Race", a still particle sketch with a caption, when to use it and when not, and pseudocode. Others have the idea and complexity. One column below 900px.
 
 ## TODO
 - Logo and favicon

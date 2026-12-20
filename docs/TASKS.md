@@ -102,7 +102,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] 1. Foundations: scoped styles, header with Keys and Settings, shared player, input dialog, with tests
 - [x] 2. Visualizer: picker, chart, inspector, with tests
 - [x] 3. Race Mode: three lanes, fewest comparisons and writes, with tests
-- [ ] 4. Library
+- [x] 4. Library: cards, filters, search and bookmarks, with tests
 - [ ] 5. Approach Sketch
 
 ## Later (not MVP)

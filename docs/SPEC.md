@@ -13,7 +13,7 @@
 | Input Studio | 2 to 18 integers from -99 to 99, 8 presets, target value for Binary Search; also the "Edit input" dialog |
 | Metrics Panel | Live counts for the algorithm, then its worst-case time and extra space |
 | Race Mode | Sorting algorithms side by side on identical input |
-| Algorithm Library | The DSA catalog ([CATALOG.md](CATALOG.md)): one card per entry with a status badge (visualized, sketch or planned), idea, complexity and (sorts) stable and in-place; a category tree, search and a status filter. A card opens a detail page with prerequisites and practice problems; a visualized one also opens the Visualizer or (sorts) adds to Race Mode |
+| Algorithm Library | The DSA catalog ([CATALOG.md](CATALOG.md)): one card per entry with its category, idea, worst-case time, extra space and a Save bookmark; the filters All, Sorting, Searching, Arrays, Patterns and Saved, and a search by name, category and ID. A runnable card opens the Visualizer, a pattern card Approach Sketch, the rest a detail page with prerequisites and practice problems |
 | Theme | One dark theme |
 | Not found | An unknown address shows "Page not found" with links to the Splash and Landing pages |
 
