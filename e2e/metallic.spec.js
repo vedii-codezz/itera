@@ -19,6 +19,17 @@ for (const [gpu, reducedMotion, state] of [
   })
 }
 
+test('the reflection pauses off screen', async ({ page }) => {
+  await pretendGpu(page)
+  await page.setViewportSize({ width: page.viewportSize().width, height: 420 })
+  await page.goto('/library/bubble')
+  const button = page.getByRole('button', { name: 'Open in Visualizer' })
+  await expect.poll(() => drift(button)).toBe('running')
+  await page.mouse.wheel(0, 4000)
+  await expect(button).not.toBeInViewport()
+  await expect.poll(() => drift(button)).toBe('paused')
+})
+
 test('a disabled button is dimmed, not see-through', async ({ page }) => {
   await page.goto('/sketch')
   const next = page.getByRole('button', { name: 'Next' })

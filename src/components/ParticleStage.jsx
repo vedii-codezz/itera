@@ -65,7 +65,9 @@ function Stage({ still }) {
   useLayoutEffect(() => {
     const root = document.documentElement
     const canvas = canvasRef.current
+    let dead = false
     const off = () => {
+      dead = true // nothing more is drawn, so the diagrams stay
       root.dataset.particles = 'off' // the still diagrams and plain text show instead
       setLost(true)
     }
@@ -190,6 +192,7 @@ function Stage({ still }) {
 
     function draw(now) {
       frame = null
+      if (dead) return
       const count = (window.innerWidth < 640 ? PHONE : DESKTOP).count
       const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.1)
       last = now
@@ -306,7 +309,7 @@ function Stage({ still }) {
       changes.disconnect()
       resizes?.disconnect()
       unwatch()
-      delete root.dataset.particles
+      if (!dead) delete root.dataset.particles
       renderer.destroy()
     }
   }, [])

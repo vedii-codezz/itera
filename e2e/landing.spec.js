@@ -144,3 +144,35 @@ test('Algorithms, Library and Open lab are in the top bar, by menu on a phone', 
   await nav.getByRole('link', { name: 'Library' }).click()
   await expect(page).toHaveURL('/library')
 })
+
+test('a label travels with its value on a swap', async ({ page }) => {
+  await page.goto('/home')
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('[data-label]')].some((label) => !['', '0px', '0px 0px'].includes(label.style.translate)),
+    null,
+    { polling: 'raf' },
+  )
+})
+
+test('a lost WebGL context leaves the still diagram', async ({ page }) => {
+  await page.goto('/home')
+  await expect.poll(() => draws(page)).toBeGreaterThan(5)
+  await page.evaluate(() => document.querySelector('canvas[data-stage]').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+  await expect(page.locator('canvas[data-stage]')).toHaveCount(0)
+  await frames(page)
+  await expect(page.locator('.hero svg.particle-fallback')).toHaveCSS('opacity', '1')
+})
+
+test('leaving for the Visualizer and back many times does not pile up WebGL contexts', async ({ page }) => {
+  test.slow() // more round trips than the browser's limit of 16 contexts
+  const warnings = []
+  page.on('console', (message) => /WebGL contexts/i.test(message.text()) && warnings.push(message.text()))
+  await page.goto('/home')
+  for (let i = 0; i < 18; i++) {
+    await page.getByRole('link', { name: 'Open lab' }).click()
+    await expect(page).toHaveURL('/visualizer')
+    await page.goBack()
+    await expect(page.locator('canvas[data-stage]')).toHaveCount(1)
+  }
+  expect(warnings).toEqual([])
+})

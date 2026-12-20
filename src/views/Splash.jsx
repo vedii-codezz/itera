@@ -1,5 +1,5 @@
 import { gsap } from 'gsap'
-import { useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { Link, useNavigate } from 'react-router'
 import MetallicButton from '../components/MetallicButton.jsx'
 import { markEntrance } from '../components/handoff.js'
@@ -20,6 +20,9 @@ export default function Splash() {
   const navigate = useNavigate()
   const button = useRef(null)
   const leaving = useRef(null)
+
+  // Gone before the button has given way (the Back button): no late jump to /home.
+  useEffect(() => () => leaving.current?.kill(), [])
 
   const go = () => {
     markEntrance()
