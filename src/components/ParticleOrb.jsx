@@ -3,7 +3,7 @@ import { useLocation } from 'react-router'
 import { markPoints, orbFrame, spherePoints, spring } from './orbPoints.js'
 import { createParticleRenderer, cssColor, watchVisibility } from './particleRenderer.js'
 
-// The wordmark's particles and these share the cap of 7000, or 2800 on a phone (see SplashWord).
+// The wordmark's particles and these share the cap of 7000, or 2800 on a phone (see ParticleStage).
 const DESKTOP = { shell: 1400, mark: 600, size: 2.2 }
 const PHONE = { shell: 600, mark: 300, size: 1.8 }
 const FRAME_MS = 30 // about 30 frames a second is enough for a slow sway

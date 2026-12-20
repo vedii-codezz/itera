@@ -36,14 +36,20 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('without WebGL the word is plain visible text, with only an Enter link', () => {
-  expect(container.querySelector('canvas')).toBeNull()
+test('the name is a heading, with Enter and a way straight into the lab', () => {
   expect(container.querySelector('h1').textContent).toBe('Itera')
-  expect(container.querySelector('h1').className).not.toContain('sr-only')
-  expect(container.querySelector('main').textContent).toBe('IteraEnter')
+  expect(container.querySelector('main').textContent).toBe('IteraEnterOpen lab')
 })
 
-test.each(['main', 'a'])('a click on %s goes to /home, once', (selector) => {
+test.each(['main', 'a'])('a click on %s goes to /home once the button has given way', async (selector) => {
   act(() => container.querySelector(selector).click())
+  expect(container.querySelector('output').textContent).toBe('/') // the button's 0.3 s
+  await act(() => new Promise((done) => setTimeout(done, 700)))
+  expect(container.textContent).toBe('home/home')
+})
+
+test('a second click skips the wait', () => {
+  act(() => container.querySelector('main').click())
+  act(() => container.querySelector('main').click())
   expect(container.textContent).toBe('home/home')
 })

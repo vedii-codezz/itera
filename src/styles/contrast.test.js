@@ -32,6 +32,16 @@ test.each(['line', 'muted', 'accent'])('%s on bg is at least 3:1', (name) => {
   expect(ratio(rgb(name), rgb('bg'))).toBeGreaterThanOrEqual(3)
 })
 
+// The /home palette. The smallest chart labels may sit over the brightest part of the mint glow.
+const glow = () => rgb('obsidian').map((c, i) => 0.08 * rgb('mint')[i] + 0.92 * c)
+test.each(['ivory', 'silver', 'mint', 'champagne'])('%s text on the glow is at least 4.5:1', (name) => {
+  expect(ratio(rgb(name), glow())).toBeGreaterThanOrEqual(4.5)
+})
+
+test.each(['ivory', 'mint'])('the primary button: obsidian on %s is at least 4.5:1', (name) => {
+  expect(ratio(rgb('obsidian'), rgb(name))).toBeGreaterThanOrEqual(4.5)
+})
+
 test('line is never used as a text colour', () => {
   const sources = import.meta.glob('../**/*.jsx', { query: '?raw', import: 'default', eager: true })
   for (const source of Object.values(sources)) expect(source).not.toMatch(/\b(text|fill)-line\b/)

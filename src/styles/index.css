@@ -8,17 +8,20 @@
   --color-muted: #8da9ad; /* Neural Mist: secondary text, particles */
   --color-text: #dbeae5; /* Synapse White: primary text */
   --color-accent: #c8c793; /* the single highlight: compare, found, active step, focus, primary */
-  /* The wordmark. Self-hosted: see main.jsx. */
-  --font-display: 'Oswald Variable', system-ui, sans-serif;
 
-  /* Body text: Harmattan, self-hosted (see main.jsx). It draws small, so the small sizes are raised. */
-  --font-body: 'Harmattan', system-ui, sans-serif;
-  --text-xs: 0.9375rem;
-  --text-xs--line-height: 1.5;
-  --text-sm: 1.0625rem;
-  --text-sm--line-height: 1.5;
-  --text-base: 1.125rem;
-  --text-base--line-height: 1.6;
+  /* The /home hero and walkthrough use only these (the design guide). */
+  --color-obsidian: #080a0b;
+  --color-deep: #132022;
+  --color-ivory: #f1ede6;
+  --color-mint: #9fd5c8;
+  --color-champagne: #d5cf98;
+  --color-silver: #a3aeaf;
+
+  /* Self-hosted: see main.jsx. */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-display: 'Barlow Condensed', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 :root {
@@ -29,14 +32,9 @@
   body {
     background: var(--color-bg);
     color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
+    font-family: var(--font-sans);
   }
 
-  /* Headings keep the system font. */
-  h1,
-  h2,
   h3 {
     font-family: var(--font-sans);
   }
@@ -69,12 +67,59 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* The Landing page's first panel, on the way in from the Splash page. */
-@keyframes enter-fade {
-  from {
-    opacity: 0;
+/* Page headings. Unlayered, over the weight utilities: the face has one weight. */
+h1,
+h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+/* The /home background, as the design guide gives it. */
+.hero-background {
+  background-color: #080a0b;
+  background-image:
+    radial-gradient(ellipse at 75% 50%, rgba(159, 213, 200, 0.08), transparent 55%),
+    linear-gradient(rgba(159, 213, 200, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(159, 213, 200, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 64px 64px, 64px 64px;
+}
+
+h1.hero-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.25rem, 15.5vw, 3.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+@media (min-width: 640px) {
+  h1.hero-title {
+    font-size: clamp(5.625rem, 8vw, 8rem);
   }
 }
-.enter-fade {
-  animation: enter-fade 900ms ease-in;
+.hero-think {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-mint);
+}
+
+.landing button:not(:disabled):hover {
+  border-color: var(--color-mint);
+}
+
+.explore {
+  background: linear-gradient(currentColor, currentColor) left bottom 8px / 35% 1px no-repeat;
+  transition: background-size 200ms;
+}
+.explore:hover,
+.explore:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Still pictures and plain words, for when particles cannot be drawn. Kept for screen readers. */
+.particle-fallback {
+  opacity: 0;
+}
+:root[data-particles='off'] .particle-fallback {
+  opacity: 1;
 }

@@ -1,9 +1,8 @@
-import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
-import { useNavigate } from 'react-router'
+import { gsap } from 'gsap'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { Link, useNavigate } from 'react-router'
 import MetallicButton from '../components/MetallicButton.jsx'
-import SplashWord from '../components/SplashWord.jsx'
-import { holdParticles } from '../components/handoff.js'
-import { hasWebGL } from '../components/particleRenderer.js'
+import { markEntrance } from '../components/handoff.js'
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 const subscribe = (onChange) => {
@@ -12,27 +11,46 @@ const subscribe = (onChange) => {
   return () => media.removeEventListener('change', onChange)
 }
 
-/** The first screen: the name as particles. A click anywhere, or the Enter link, leads to /home. */
+/**
+ * The first screen: the name, which the particle canvas draws. A click anywhere, or the Enter link, leads
+ * to /home; "Open lab" goes straight to the Visualizer.
+ */
 export default function Splash() {
   const reducedMotion = useSyncExternalStore(subscribe, () => window.matchMedia(reducedMotionQuery).matches)
-  const [failed, setFailed] = useState(() => !hasWebGL())
-  const onError = useCallback(() => setFailed(true), [])
   const navigate = useNavigate()
-  const positions = useRef(null)
+  const button = useRef(null)
+  const leaving = useRef(null)
+
+  // Gone before the button has given way (the Back button): no late jump to /home.
+  useEffect(() => () => leaving.current?.kill(), [])
+
+  const go = () => {
+    markEntrance()
+    navigate('/home')
+  }
+  // The entrance's first 0.3 s: the button gives way. A second click skips it.
+  const enter = (event) => {
+    if (event.target.closest('[data-lab]')) return
+    event.preventDefault()
+    if (reducedMotion) return navigate('/home')
+    if (leaving.current) return leaving.current.progress(1)
+    leaving.current = gsap.to(button.current, { scale: 0.94, opacity: 0, duration: 0.3, onComplete: go })
+  }
 
   return (
     <main
-      // Every way in (the link, a click, the keyboard) passes here. Reduced motion gets a plain cut.
-      onClickCapture={() => holdParticles(reducedMotion || failed ? null : positions.current)}
-      // The link navigates by itself: doing it twice would break the Back button.
-      onClick={(event) => !event.target.closest('a') && navigate('/home')}
+      // Every way in (the link, a click, the keyboard) passes here.
+      onClickCapture={enter}
+      data-scene="word"
       className="relative grid h-svh touch-none cursor-pointer place-items-center overflow-hidden select-none"
     >
-      {!failed && <SplashWord {...{ reducedMotion, onError, positions }} />}
-      <h1 className={failed ? 'font-display text-[24vw] font-semibold text-muted' : 'sr-only'}>Itera</h1>
-      <MetallicButton to="/home" className="absolute bottom-8">
-        Enter
-      </MetallicButton>
+      <h1 className="particle-fallback font-serif text-[24vw] leading-none text-ivory">Itera</h1>
+      <div ref={button} className="absolute bottom-20">
+        <MetallicButton to="/home">Enter</MetallicButton>
+      </div>
+      <Link data-lab to="/visualizer" className="absolute bottom-6 inline-flex min-h-11 items-center text-sm text-silver underline underline-offset-4">
+        Open lab
+      </Link>
     </main>
   )
 }

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 // Each route with something that shows its screen is there.
 for (const [path, ready] of [
   ['/', 'Enter'],
-  ['/home', 'Open visualizer'],
+  ['/home', 'Open Visualizer'],
   ['/visualizer', 'Step forward'],
   ['/input', 'Visualize'],
   ['/race', 'Edit input'],

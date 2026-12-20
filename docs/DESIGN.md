@@ -5,11 +5,11 @@
 - Color carries algorithm state, not decoration.
 - Flat surfaces, thin borders, little or no shadow.
 - Motion explains change (swap, move). It never delays a step.
-- One look everywhere: hard-edged particles on `bg`. No glow or bloom. No gradients, except the dark ShaderGradient behind the Landing page and the chrome rim of the primary button. No blur, with one deliberate exception: the frame of the top bar's links (`.gooey-nav--framed`, `blur(20px) saturate(1.6)`, `surface` at 86%, solid `surface` where `backdrop-filter` is unsupported).
-- Exception: the Landing page's particles are decoration. The color and motion rules above apply to all other screens.
+- One look everywhere: hard-edged particles on `bg`. No glow or bloom. No gradients, except the faint glow and grid behind the Landing page and the chrome rim of the primary button. No blur, with one deliberate exception: the frame of the top bar's links (`.gooey-nav--framed`, `blur(20px) saturate(1.6)`, `surface` at 86%, solid `surface` where `backdrop-filter` is unsupported).
+- The Landing page follows the Itera Hero Design Guide, with its own palette (below).
 
 ## Palette
-One dark theme. Colors are defined once, in `src/styles/index.css` as `--color-<name>`; the particle renderer reads the same variables. There is no light theme or toggle.
+One dark theme, plus the Landing page's palette (see Landing page). Colors are defined once, in `src/styles/index.css` as `--color-<name>`; the particle renderer reads the same variables. There is no light theme or toggle.
 
 | Name | Hex | Use |
 |---|---|---|
@@ -64,13 +64,14 @@ Each role has a color **and** a non-color cue.
 | Fallback | Solid SVG bars with `text` outlines: reduced motion, no WebGL2, or a lost context. Heights ease over 120 ms, instant with reduced motion |
 
 ## Typography
-Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700, `font-display: swap`, regular preloaded), set by `--font-body` with `system-ui, sans-serif` as fallback. It draws small, so the body is 18px with a line height of 1.6. TODO: heading font.
-| Use | Font | Size |
-|---|---|---|
-| Wordmark (Splash page, top bar) | Oswald, self-hosted (`--font-display`) | Splash: fitted to the screen |
-| UI text | Harmattan | 17-18px (`text-xs` 15px) |
-| Headings | system sans, semibold | 20-32px |
-| Pseudocode, values, metrics | system monospace, tabular numbers | 11-16px |
+All faces are self-hosted with `@fontsource`, latin subset, `font-display: swap`.
+
+| Use | Font |
+|---|---|
+| Wordmark in the top bars; the hero's "See algorithms" | Barlow Condensed Bold (`--font-display`) |
+| The hero's "think."; page headings (`h1`, `h2`); the particle "Itera" | Instrument Serif, italic for "think." (`--font-serif`) |
+| UI and body text; navigation is Medium | Inter (`--font-sans`) |
+| Algorithm labels, values, pseudocode, metrics | JetBrains Mono (`--font-mono`) |
 
 ## Layout
 - Top bar: logo, Visualizer, Input Studio, Race Mode, Approach Sketch, Library.
@@ -83,14 +84,14 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 ## Key screens
 | Screen | Purpose |
 |---|---|
-| Splash page | The name as `text` particles on `bg` in front of the particle orb, and an "Enter" link (route `/`) |
+| Splash page | The name as particles in front of the particle orb, an "Enter" button and an "Open lab" link (route `/`) |
 | Landing page | Introduce Itera and lead into the app (route `/home`) |
 | Visualizer | Run one algorithm |
 | Input Studio | Build or pick input |
 | Race Mode | Compare sorting algorithms |
 | Algorithm Library | Browse and choose |
 | Approach Sketch | See a pattern's approach as particles; layout in APPROACH_SKETCH.md |
-| Not found | Unknown address: an Oswald heading in `text`, one line, links to `/` and `/home` |
+| Not found | Unknown address: a serif heading in `text`, one line, links to `/` and `/home` |
 
 ## Component styles
 | Component | Style |
@@ -131,43 +132,78 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 |---|---|
 | Colours | Pill `accent` with `bg` text; inactive `muted`; hover and focus text `text`; hover highlight `line`; frame edge `line`; focus ring `accent` |
 | Motion | The pill travels as droplets, 500 ms. With reduced motion, or without hardware WebGL, it jumps. Nothing draws while at rest or in a hidden tab |
-| No item | On `/home` and unknown addresses no item is marked and there is no pill |
+| No item | On unknown addresses no item is marked and there is no pill. `/home` has its own bar |
 | Phones (below 640px) | Behind the Menu button; the items wrap. Tap targets 44px |
 | No WebGL2 | A plain `accent` pill behind the current item |
 
 ## Landing page
+From the Itera Hero Design Guide (values below are the guide's).
+
+### Palette
+Variables in `index.css`; the hero and walkthrough use only these.
+
+| Variable | Hex | Use | Share |
+|---|---|---|---|
+| `obsidian` | `#080A0B` | Page | 75% |
+| `deep` | `#132022` | Surfaces, borders | 12% |
+| `ivory` | `#F1EDE6` | Text, primary button | 8% |
+| `mint` | `#9FD5C8` | Particles, "think." | 4% |
+| `champagne` | `#D5CF98` | The active compared pair | 1% |
+| `silver` | `#A3AEAF` | Secondary labels | |
+
+`contrast.test.js` checks `ivory`, `silver`, `mint` and `champagne` text at 4.5:1 over the brightest part of the glow. Dimmed particles are 30% `mint` over `obsidian` and carry no text.
+
+### Background
+`radial-gradient(ellipse at 75% 50%, rgba(159,213,200,0.08), transparent 55%)` over two 64px grid lines at 0.025, on `#080a0b`, fixed behind the canvas. No vignette or grain. No neon, glass, floating icons, 3D decoration, custom cursor, typewriter or particles behind the chart.
 
 ### Hero
-- Full width, no panel. Left: headline, pitch, two buttons. Right: the live field, its step caption and "Click to shuffle". Below both: the six algorithm names. Below 768px these stack in that order and fit one 360x740 screen.
-- Headline "See algorithms think." in Oswald (`font-display`), 36px on phones and 72px on wide screens. Pitch in Harmattan, one sentence, about 12 words at most. Final copy: TODO (draft in SPEC.md).
-- Headline and pitch are `text`, on `bg`.
-- Buttons: "Open visualizer" (primary), "Browse algorithms" (secondary).
-- Field: 16 columns of particles sorted by Bubble Sort at 4x, `muted` at rest and `accent` on the compared pair. When sorted it waits 1.5 s, reshuffles and starts again.
-- A name that is hovered or focused morphs the field into that algorithm's Library sketch and shows its summary; the sort waits. Each name links to its Library page.
-- The sort also waits while paused, off screen or with the tab hidden. With reduced motion it is one still frame.
-- Without WebGL the field is not shown: the headline, pitch, buttons and names are the fallback.
+- At least `100svh`, 6vw side padding, 45/55 split from 1024px. Its own top bar: ITERA, Algorithms (to the walkthrough), Library, "Open lab" pill. Below 640px: ITERA, "Open lab" and a menu with Home, Algorithms, Library.
+- Headline "See algorithms think.": 90 to 128px (56px on phones), line height 0.95, letter spacing -0.045em.
+- Description, 17 to 19px: "Watch each comparison and swap as it happens."
+- "Open Visualizer": 52px ivory pill, dark text; on hover the arrow shifts diagonally, the fill eases to mint and it leans up to 5px. "Explore": text link with a moving underline and down arrow, to the first walkthrough section.
+- "Scroll to explore" at the foot.
+- Stacked below 1024px: headline, description, actions, demo.
 
-### Shader layer
-One fixed layer behind the whole page: a slow ShaderGradient water plane in `bg` and `surface`, with the particle canvas over it. The gradient is loaded separately; with reduced motion or paused it is still; without hardware WebGL it is absent (plain `bg`).
+### Demo
+- Particle bars with a value under each: 12, or 8 below 640px. A tree of 7 nodes for Tree Traversal.
+- Under it: the algorithm's name, the step in plain words, the selector (Bubble, Quick, Merge, Binary Search, Tree Traversal), Shuffle, Pause and Replay.
+- One step each 600 ms. A swap carries the particles and labels of both values on curved paths in 280 ms. The compared pair is champagne.
+- Binary Search has sorted values and a target that is shown; the half it drops is dimmed.
+- A finished run waits 1.5 s, shuffles and starts again. It waits while paused, off screen or in a hidden tab.
 
-| Section | Shape the shader forms |
+### Particles
+`particleConfig = { interactionRadius: 110, repulsionStrength: 0.35, returnStrength: 0.08, friction: 0.92, particleSize: 1.3, idleDrift: 0.15 }`, in CSS pixels, stepped by elapsed time. A mouse moves nearby particles; the chart's floor and labels stay. No repulsion on touch or with reduced motion. Dots are drawn 1.7px wide in the chart and 2.2px in the wordmark (1.3 times `particleSize`, or 1.7 times). 5000 particles, or 1900 below 640px.
+
+### Entrance (about 2 s)
+One canvas stays mounted from `/` to `/home`.
+
+| Time | What happens |
 |---|---|
-| Hero | The live sort field (see Hero) |
-| Sorting | Four bars behind the four sort links |
-| Searching | Sorted cells with a window on one half |
-| Array | Running-sum curve; the best stretch is `accent` and thicker |
-| Graphs, Trees | Nodes and edges, linking to breadth-first search and the traversals |
+| 0.0 to 0.3 s | The Enter button compresses and fades |
+| 0.3 to 1.6 s | The wordmark releases its particles, which stream right and settle into bars |
+| 1.2 to 1.8 s | The headline appears line by line |
+| 1.5 to 2.0 s | Description, actions and demo controls appear |
+| 2.0 s | The first step |
 
-| Item | Direction |
-|---|---|
-| Particles | Every shape is a cloud of `muted` dots on its outline and fill; 7000, or 2800 below 640px |
-| Edges | Hard-edged dots at device resolution (up to 2x). No glow, blur or additive blending |
-| Emphasis | `line` particles for the discarded half and outside the best stretch; the best stretch is `accent` and thicker |
-| Morph | Follows scroll: each particle travels from its place in one shape to its place in the next |
-| Phones (below 640px) | Fewer particles; no stagger or curved paths |
-| Fallback without WebGL | Plain `bg`; the sort links get a border |
+A second click, a key or a press skips it. "Open lab" on the Splash page goes straight to the Visualizer. With reduced motion there is no entrance.
 
-The hero's text sits on `bg` beside or above the field; particles cross it only while travelling or rippling. Elsewhere, text over the particles sits on opaque `surface` panels. So the ratios above apply.
+### Walkthrough
+The same canvas, one scene per section, moved on by scrolling (GSAP ScrollTrigger). From 1024px wide and 600px high each section is pinned for 45% of a screen; otherwise it scrolls as usual.
+
+| Section | Title | Scene |
+|---|---|---|
+| Sorting | Order from chaos. | Bars arrange by height |
+| Searching | Find what matters. | Binary Search dims what it drops |
+| Arrays | Discover the pattern. | A window of three moves along cells |
+| Graphs | Follow the connections. | Edges light as nodes are visited |
+| Trees | Explore every branch. | A row of nodes becomes a hierarchy |
+| Final | Now, make it think. | The wordmark re-forms, with "Open Visualizer" |
+
+Each section links to its algorithms' Library pages.
+
+### Fallback and reduced motion
+- No WebGL2 or a lost context: no canvas. The chart and each scene are still SVG diagrams of the same shapes, and the demo still works. The name is plain serif text.
+- With reduced motion: no entrance, drift, repulsion or curves; sections show their finished picture; the demo waits until Play is pressed.
 
 ### Particle orb
 - On the Splash page only, centred behind the wordmark: about 70% of the screen's height, or 90% of its width below 640px.
@@ -176,45 +212,24 @@ The hero's text sits on `bg` beside or above the field; particles cross it only 
 - Its own canvas; it takes no pointer events. It waits in a hidden tab. With reduced motion it is one still frame and leaves with a plain cut. No orb without WebGL2.
 - Written for Itera from scratch.
 
-### Reduced motion
-- With `prefers-reduced-motion: reduce`, the shapes are still and there is no morph: the screen shows the shape of the nearest section.
-- Otherwise a fixed pause/play button stops the time-based motion. Scrolling still morphs.
-- With reduced motion there is also no ripple, no pointer effect, and Enter is a plain cut.
-- The canvas is decorative: `aria-hidden`. It listens on the window, so it never blocks a link or button.
-
-### Interaction
-| Item | Direction |
-|---|---|
-| Enter | The Splash particles travel into the hero bars in 900 ms while the hero text fades in and the orb fades out (700 ms) |
-| Mouse on the hero | `muted` particles within 60px turn towards `text`, without moving. The compared pair stays `accent`. Touch has no effect |
-| Pointer and touch below the hero | Particles within 90px (55px below 640px) move away and turn `accent`; they spring back |
-| Ripple | A click or tap on the hero (the field also reshuffles), outside links and buttons: an `accent` front moves out, and particles swing and settle |
-
-### Page content
-- Hero, sorting, searching, array, graph and tree sections, a closing "Open visualizer" button, then the footer.
-- The first six algorithm names from the registry are links in the hero, to their Library pages. The sorting, searching and array sections below link to the Visualizer (without choosing the algorithm yet: TODO); the graph and tree sections link to Library pages.
-- Footer: GitHub link. Author and license: TODO.
-- The Landing page has the same top bar as every screen. The Splash page has none.
+### Orb and reduced motion
+With reduced motion the orb is a still frame and Enter is a plain cut.
 
 ## Wireframes
 
 ### Landing page
 ```
 +--------------------------------------------+
-| ITERA   Visualizer ...                     |
+| ITERA            Algorithms Library (lab)  |
+| See               |   particle bars        |  (phones: stacked)
+| algorithms        |   12 27 18 46 ...      |
+| think.            |   BUBBLE SORT          |
+| description       |   Comparing 46 and 31  |
+| (Open) Explore    |   selector, controls   |
+| SCROLL TO EXPLORE                          |
 +--------------------------------------------+
-| See algorithms think.  |  live sort field  |  (phones: stacked)
-| pitch / two buttons    |  step caption     |
-|        six algorithm names                 |
-+--------------------------------------------+
-|                 Sorting                    |
-|   [Bubble] [Insertion] [Merge] [Quick]     |  bars (rows on phones)
-+--------------------------------------------+
-|      Searching, Array: text, shape, link   |
-|      Graphs, Trees: text, shape            |
-|             [Open visualizer]              |
-+--------------------------------------------+
-| GitHub                                [||] |
+| Sorting, Searching, Arrays, Graphs, Trees  |  one screen each
+| Now, make it think. (Open Visualizer)      |
 +--------------------------------------------+
 ```
 

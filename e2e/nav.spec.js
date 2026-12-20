@@ -21,7 +21,6 @@ const openMenu = async (page) => {
 
 test('exactly the current page is marked, or none', async ({ page }) => {
   for (const [path, name] of [
-    ['/home', null],
     ['/nope', null],
     ['/visualizer', 'Visualizer'],
     ['/input', 'Input Studio'],
@@ -38,7 +37,7 @@ test('exactly the current page is marked, or none', async ({ page }) => {
 })
 
 test('the links change screen without reloading, by mouse and by keyboard', async ({ page }) => {
-  await page.goto('/home')
+  await page.goto('/sketch')
   await page.evaluate(() => (window.__same = true))
   for (const [name, path] of [
     ['Visualizer', '/visualizer'],
@@ -122,9 +121,9 @@ test('leaving and returning many times does not pile up WebGL contexts', async (
   for (let i = 0; i < 20; i++) {
     await page.getByRole('link', { name: 'Enter' }).click()
     await expect(page).toHaveURL('/home')
-    await expect(page.locator('header canvas')).toHaveCount(1)
+    await expect(page.locator('canvas[data-stage]')).toHaveCount(1)
     await page.goBack()
-    await expect(page.locator('header canvas')).toHaveCount(0)
+    await expect(page.locator('canvas[data-orb]')).toHaveCount(1)
   }
   expect(warnings).toEqual([])
 })

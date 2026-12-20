@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { countDraws, draws, frames } from './helpers.js'
 
+test.beforeEach(({ page }) => countDraws(page))
+
 /** Records, on every frame from now on, the page shown and how many draws there have been. */
 const record = (page) =>
   page.evaluate(() => {
     window.__frames = []
-    window.__entering = false
     const note = () => {
-      window.__entering ||= document.querySelector('canvas[data-entering]') !== null
       const orb = document.querySelector('canvas[data-orb]')
       const opacity = orb ? Number(getComputedStyle(orb).opacity) : null
       window.__frames.push({ path: location.pathname, draws: window.__draws, opacity })
@@ -15,156 +15,164 @@ const record = (page) =>
     }
     requestAnimationFrame(note)
   })
+const caption = (page) => page.locator('[data-caption]')
+const values = (page) => page.locator('[data-items]').getAttribute('data-items')
 
-test.beforeEach(({ page }) => countDraws(page))
-
-test('Enter morphs the name into the Landing page, with no still frame between', async ({ page }) => {
+test('Enter carries the name into the chart on one canvas, with no still frame', async ({ page }) => {
   await page.goto('/')
   await expect.poll(() => draws(page)).toBeGreaterThan(5)
+  await page.evaluate(() => (window.__canvas = document.querySelector('canvas[data-stage]')))
   await record(page)
   await page.getByRole('link', { name: 'Enter' }).click()
   await expect(page).toHaveURL('/home')
   await page.waitForFunction(() => window.__frames.length >= 90)
 
-  const { seen, entering } = await page.evaluate(() => ({ seen: window.__frames, entering: window.__entering }))
-  expect(entering).toBe(true)
-  expect(seen.some((f) => f.path === '/home')).toBe(true)
-  // A still or blank frame is one with no draw since the frame before. Listed by distance from the
-  // first Landing frame, so that a failure shows whether it happened at the change of page.
+  const seen = await page.evaluate(() => window.__frames)
   const home = seen.findIndex((f) => f.path === '/home')
-  const stalls = seen.flatMap((f, i) => (i > 1 && f.draws === seen[i - 1].draws ? [i - home] : []))
-  expect(stalls).toEqual([])
-  // The orb is still there on the Landing page, part faded, and then goes.
+  expect(home).toBeGreaterThan(0)
+  expect(seen.flatMap((f, i) => (i > 1 && f.draws === seen[i - 1].draws ? [i - home] : []))).toEqual([])
   expect(seen.some((f) => f.path === '/home' && f.opacity > 0 && f.opacity < 1)).toBe(true)
-  await expect(page.locator('canvas[data-orb]')).toHaveCount(0)
-  await expect(page.locator('canvas[data-entering]')).toHaveCount(0)
+  expect(await page.evaluate(() => window.__canvas === document.querySelector('canvas[data-stage]'))).toBe(true)
 })
 
-test('with reduced motion, Enter is a plain cut', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+test('the entrance can be skipped with a key', async ({ page }) => {
   await page.goto('/')
   await expect.poll(() => draws(page)).toBeGreaterThan(0)
-  await record(page)
+  await page.getByRole('link', { name: 'Enter' }).click()
+  // The address changes a moment before the page is there.
+  await expect(page.locator('[data-after]').first()).toBeAttached()
+  await page.keyboard.press('Shift')
+  await expect(page.locator('[data-after]').first()).toHaveCSS('opacity', '1', { timeout: 500 })
+})
+
+test('"Open lab" on the Splash page goes straight to the Visualizer', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Open lab' }).click()
+  await expect(page).toHaveURL('/visualizer')
+})
+
+test('the demo sorts by itself; pause holds it, replay starts it again, shuffle rearranges', async ({ page }) => {
+  await page.goto('/home')
+  await expect(caption(page)).toHaveText('Comparing 12 and 27')
+  await expect(caption(page)).not.toHaveText('Comparing 12 and 27')
+  await page.getByRole('button', { name: 'Pause', exact: true }).click()
+  const held = await caption(page).textContent()
+  await frames(page, 60)
+  expect(await caption(page).textContent()).toBe(held)
+  await page.getByRole('button', { name: 'Replay' }).click()
+  await expect(caption(page)).toHaveText('Comparing 12 and 27')
+  const before = await values(page)
+  await page.getByRole('button', { name: 'Shuffle' }).focus()
+  await page.keyboard.press('Enter')
+  expect(await values(page)).not.toBe(before)
+})
+
+test('a label stays under its value, and there are fewer bars on a phone', async ({ page }) => {
+  await page.goto('/home')
+  const labels = page.getByRole('list', { name: 'Values' }).getByRole('listitem')
+  await expect(labels).toHaveCount(page.viewportSize().width < 640 ? 8 : 12)
+  await expect(labels.first()).toHaveCSS('font-size', '14px')
+})
+
+test('the selector offers the five demos', async ({ page }) => {
+  await page.goto('/home')
+  const demo = page.getByRole('group', { name: 'Demo' })
+  for (const name of ['Quick', 'Merge', 'Binary Search', 'Tree Traversal', 'Bubble']) {
+    await demo.getByRole('button', { name, exact: true }).click()
+    await expect(demo.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true')
+    if (name === 'Binary Search') await expect(page.getByText(/target \d+/)).toBeVisible()
+    if (name === 'Tree Traversal') await expect(page.locator('[data-kind="tree"]')).toBeAttached()
+  }
+})
+
+test('the hero fits its width, stacked on a phone, side by side on a wide screen', async ({ page }) => {
+  await page.goto('/home')
+  const title = await page.getByRole('heading', { level: 1, name: 'See algorithms think.' }).boundingBox()
+  const chart = await page.locator('.hero [data-draw]').boundingBox()
+  const action = await page.getByRole('link', { name: 'Open Visualizer' }).first().boundingBox()
+  if (page.viewportSize().width < 1024) {
+    expect(action.y).toBeGreaterThan(title.y + title.height)
+    expect(chart.y).toBeGreaterThan(action.y + action.height)
+  } else {
+    expect(chart.x).toBeGreaterThan(action.x + action.width)
+    expect((await page.locator('.hero').boundingBox()).height).toBe(page.viewportSize().height)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})
+
+test('Explore leads to the walkthrough, and scrolling moves its pictures on', async ({ page }) => {
+  await page.goto('/home')
+  await page.getByRole('link', { name: 'Explore' }).click()
+  await expect(page.getByRole('heading', { name: 'Order from chaos.' })).toBeInViewport()
+  const section = page.locator('#sorting')
+  await page.mouse.wheel(0, 250)
+  await expect.poll(async () => Number(await section.getAttribute('data-progress'))).toBeGreaterThan(0)
+  await page.getByRole('heading', { name: 'Now, make it think.' }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole('link', { name: 'Open Visualizer' }).last()).toBeInViewport()
+})
+
+test('with reduced motion there is no entrance, and the sections show their end', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
   await page.getByRole('link', { name: 'Enter' }).click()
   await expect(page).toHaveURL('/home')
-  await page.waitForFunction(() => window.__frames.length >= 90)
-  expect(await page.evaluate(() => window.__entering)).toBe(false)
+  await expect(page.locator('[data-after]').first()).toHaveCSS('opacity', '1', { timeout: 200 })
+  await expect(page.locator('#sorting')).toHaveAttribute('data-progress', '1')
 })
 
-/** Notes the strongest push, the widest light and the ripple draws the shader was told of. */
-const watchEffects = (page) =>
-  page.addInitScript(() => {
-    window.__effects = { push: 0, light: 0, ripple: 0 }
-    const names = new WeakMap()
-    const gl = WebGL2RenderingContext.prototype
-    const { getUniformLocation, uniform3f, uniform4f } = gl
-    gl.getUniformLocation = function (program, name) {
-      const at = getUniformLocation.call(this, program, name)
-      if (at) names.set(at, name)
-      return at
-    }
-    gl.uniform4f = function (at, x, y, radius, strength) {
-      if (names.get(at) === 'uPointer') window.__effects.push = Math.max(window.__effects.push, strength)
-      return uniform4f.call(this, at, x, y, radius, strength)
-    }
-    gl.uniform3f = function (at, x, y, z) {
-      if (names.get(at) === 'uLight') window.__effects.light = Math.max(window.__effects.light, z)
-      // A ripple's age is below 0 when there is none.
-      if (names.get(at) === 'uRipple' && z >= 0) window.__effects.ripple++
-      return uniform3f.call(this, at, x, y, z)
+test('without WebGL2 the chart is a still diagram that still works', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return type === 'webgl2' ? null : get.call(this, type, ...rest)
     }
   })
-const effects = (page) => page.evaluate(() => window.__effects)
-
-for (const reducedMotion of ['no-preference', 'reduce']) {
-  test(`a mouse brightens the hero without pushing it (motion: ${reducedMotion})`, async ({ page }) => {
-    await watchEffects(page)
-    await page.emulateMedia({ reducedMotion })
-    await page.goto('/home')
-    await expect.poll(() => draws(page)).toBeGreaterThan(0)
-    await page.mouse.move(20, 200)
-    await page.mouse.click(20, 300)
-    if (reducedMotion === 'reduce') {
-      await frames(page)
-      expect(await effects(page)).toEqual({ push: 0, light: 0, ripple: 0 })
-    } else {
-      await expect.poll(async () => (await effects(page)).light).toBe(60)
-      await expect.poll(async () => (await effects(page)).ripple).toBeGreaterThan(5)
-      await frames(page)
-      expect((await effects(page)).push).toBe(0)
-    }
-  })
-}
-
-test('a touch has no pointer effect on the hero', async ({ page }) => {
-  await watchEffects(page)
   await page.goto('/home')
-  await expect.poll(() => draws(page)).toBeGreaterThan(0)
-  await page.evaluate(() => {
-    const touch = { bubbles: true, pointerType: 'touch', clientX: 100, clientY: 200 }
-    for (const type of ['pointerdown', 'pointermove']) document.body.dispatchEvent(new PointerEvent(type, touch))
-  })
+  await expect(page.locator('canvas[data-stage]')).toHaveCount(0)
+  await expect(page.locator('.hero svg.particle-fallback')).toHaveCSS('opacity', '1')
+  await page.getByRole('button', { name: 'Shuffle' }).click()
+  await expect(caption(page)).not.toBeEmpty()
+})
+
+test('Algorithms, Library and Open lab are in the top bar, by menu on a phone', async ({ page }) => {
+  await page.goto('/home')
+  const menu = page.getByRole('button', { name: 'Menu' })
+  await expect(page.getByRole('link', { name: 'Open lab' })).toBeVisible()
+  if (page.viewportSize().width < 640) await menu.click()
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav.getByRole('link', { name: 'Algorithms' })).toBeVisible()
+  await nav.getByRole('link', { name: 'Library' }).click()
+  await expect(page).toHaveURL('/library')
+})
+
+test('a label travels with its value on a swap', async ({ page }) => {
+  await page.goto('/home')
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('[data-label]')].some((label) => !['', '0px', '0px 0px'].includes(label.style.translate)),
+    null,
+    { polling: 'raf' },
+  )
+})
+
+test('a lost WebGL context leaves the still diagram', async ({ page }) => {
+  await page.goto('/home')
+  await expect.poll(() => draws(page)).toBeGreaterThan(5)
+  await page.evaluate(() => document.querySelector('canvas[data-stage]').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+  await expect(page.locator('canvas[data-stage]')).toHaveCount(0)
   await frames(page)
-  expect(await effects(page)).toEqual({ push: 0, light: 0, ripple: 0 })
+  await expect(page.locator('.hero svg.particle-fallback')).toHaveCSS('opacity', '1')
 })
 
-test('the sections below the hero still make way for the pointer', async ({ page }) => {
-  await watchEffects(page)
+test('leaving for the Visualizer and back many times does not pile up WebGL contexts', async ({ page }) => {
+  test.slow() // more round trips than the browser's limit of 16 contexts
+  const warnings = []
+  page.on('console', (message) => /WebGL contexts/i.test(message.text()) && warnings.push(message.text()))
   await page.goto('/home')
-  await expect.poll(() => draws(page)).toBeGreaterThan(0)
-  await page.getByRole('heading', { level: 2, name: 'Sorting' }).scrollIntoViewIfNeeded()
-  await page.locator('[data-morph="bars"]').evaluate((el) => el.scrollIntoView())
-  await page.mouse.move(20, 200)
-  await expect.poll(async () => (await effects(page)).push).toBeGreaterThan(0.9)
-})
-
-test('the hero sorts by itself, a click reshuffles, and a name morphs the field', async ({ page }) => {
-  await page.goto('/home')
-  await expect(page.getByRole('heading', { level: 1, name: 'See algorithms think.' })).toBeVisible()
-  const field = page.getByRole('button', { name: 'Shuffle and restart the sort' })
-  const caption = page.locator('[data-caption]')
-  await expect(caption).toHaveText(/^(Compare|Swap)/)
-  const first = await caption.textContent()
-  await expect(caption).not.toHaveText(first)
-
-  const values = await field.getAttribute('data-values')
-  await field.click()
-  await expect(field).not.toHaveAttribute('data-values', values)
-
-  const kadane = page.getByRole('list', { name: 'Algorithms' }).getByRole('link', { name: 'Kadane' })
-  await kadane.focus()
-  await expect(field).toHaveAttribute('data-shape', 'kadane')
-  await expect(caption).toContainText('Kadane:')
-  await kadane.blur()
-  await expect(field).not.toHaveAttribute('data-shape')
-})
-
-test('the sort waits while paused and while off screen', async ({ page }) => {
-  await page.goto('/home')
-  const caption = page.locator('[data-caption]')
-  const holds = async () => {
-    await frames(page)
-    const before = await caption.textContent()
-    await frames(page, 40) // several steps' worth
-    expect(await caption.textContent()).toBe(before)
+  for (let i = 0; i < 18; i++) {
+    await page.getByRole('link', { name: 'Open lab' }).click()
+    await expect(page).toHaveURL('/visualizer')
+    await page.goBack()
+    await expect(page.locator('canvas[data-stage]')).toHaveCount(1)
   }
-  await expect(caption).toHaveText(/^(Compare|Swap)/)
-  await page.getByRole('button', { name: 'Pause background animation' }).click()
-  await holds()
-  await page.getByRole('button', { name: 'Play background animation' }).click()
-  const paused = await caption.textContent()
-  await expect(caption).not.toHaveText(paused)
-  await page.locator('footer').scrollIntoViewIfNeeded()
-  await holds()
-})
-
-test('the whole hero fits the screen, with the headline above the field on a narrow one', async ({ page }) => {
-  await page.goto('/home')
-  const title = await page.getByRole('heading', { level: 1 }).boundingBox()
-  const field = await page.locator('[data-values]').boundingBox()
-  if (page.viewportSize().width < 768) expect(field.y).toBeGreaterThan(title.y + title.height)
-  else expect(field.x).toBeGreaterThan(title.x + title.width - 1)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-  const names = await page.getByRole('list', { name: 'Algorithms', exact: true }).boundingBox()
-  expect(names.y + names.height).toBeLessThanOrEqual(page.viewportSize().height)
+  expect(warnings).toEqual([])
 })

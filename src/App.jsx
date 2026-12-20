@@ -3,6 +3,7 @@ import { Route, Routes, useNavigate } from 'react-router'
 import AppShell from './components/AppShell.jsx'
 import InputStudio from './components/InputStudio.jsx'
 import ParticleOrb from './components/ParticleOrb.jsx'
+import ParticleStage from './components/ParticleStage.jsx'
 import StructureInput from './components/StructureInput.jsx'
 import { presets } from './data/presets.js'
 import { defaultInputs } from './data/structureInputs.js'
@@ -97,6 +98,8 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      {/* One canvas for the Splash and Landing pages. After the routes, so that their elements exist. */}
+      <ParticleStage />
     </>
   )
 }
