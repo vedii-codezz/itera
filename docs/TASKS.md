@@ -52,7 +52,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] Playwright: custom input and Race Mode (also navigation, direct links, Library, Approach Sketch, axe and reduced motion)
 - [x] Performance check at 48 values and 4x (`e2e/performance.spec.js`, software WebGL; not yet on a real phone)
 - [ ] Deploy to Vercel, with the rewrite for app routes
-- [ ] README: screenshots, live link, license
+- [x] README: screenshots, live link, license
 - [ ] Demo script for viva and interviews
 
 ## Approach Sketch, version 1 (APPROACH_SKETCH.md)

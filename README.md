@@ -112,4 +112,4 @@ npx playwright install --with-deps chromium
 
 ## Author
 
-Built by [Bedantika Mondal](https://github.com/vedii-codezz). License: TODO.
+Built by [Bedantika Mondal](https://github.com/vedii-codezz). License: [MIT](LICENSE).
