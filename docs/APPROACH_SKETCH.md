@@ -4,7 +4,14 @@
 
 Version 1 is frontend only. Version 2 would change SPEC.md "Later" (Code editor, AI tutor) and, for the classifier, "Out of scope" (Backend, API) and ARCHITECTURE.md "no API and no backend".
 
-## Look and limits (as on the Landing page)
+## The four worked patterns (Redesign Guide)
+Two Pointers, Sliding Window, Prefix Sum and Monotonic Stack are walked over a row of indexed cells instead of particles: `data/walks.js` makes their frames from any input, and `Cells` draws them (pointer labels above, dropped cells dashed, a second row for Prefix Sum and Monotonic Stack). Each frame is a short title for the walkthrough, a sentence that states the decision, and its equation; the last frame is the answer.
+- Screen: the pattern picker as the title, "New example" and "Edit input", the target, width or query, the cells, the equation, the sentence, the player, and the walkthrough beside them (below up to 940px).
+- Input: 2 to 8 integers from -20 to 20, with a pair target or a window width from 1 to the length. A typed Prefix Sum query is not asked for: it covers index 1 to the end (our choice; the guide names no field).
+- Guide examples: [1,3,4,6,8,9,11,13] target 10; [2,1,5,1,3,2,6] width 3; [3,-1,4,2,-3,5] query 1 to 5; [2,5,3,6,1,8].
+- A named problem in the problem box (for example container with most water) still shows its particle sketch, as do the other four patterns. The problem box is at the foot of the page.
+
+## Look and limits of the particle sketches (as on the Landing page)
 - **Particles only.** Every cell, pointer, node and line is a particle cloud on its outline and fill. A keyframe is a particle distribution; `uMorph` moves each particle from its place in one target to its place in the next.
 - **Reuse, not a second renderer:** the Landing page's particle generator (`particles()` in `morphTargets.js`) and its WebGL2 point renderer (`particleRenderer.js`).
 - **Edges:** hard-edged dots at device resolution (up to 2x). No glow, blur or additive blending.

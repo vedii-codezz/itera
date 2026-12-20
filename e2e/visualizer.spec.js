@@ -95,3 +95,32 @@ test('an unknown algorithm in the address is not found', async ({ page }) => {
   await page.goto('/visualizer/nope')
   await expect(page.getByRole('heading', { name: 'Algorithm not found' })).toBeVisible()
 })
+
+for (const reducedMotion of ['reduce', 'no-preference']) {
+  test(`a swap counts the same and ${reducedMotion === 'reduce' ? 'is instant' : 'slides'} (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto('/visualizer/bubble')
+    const places = () => page.locator('[data-bar] rect:first-of-type').evaluateAll((all) => all.slice(0, 2).map((r) => Math.round(r.getBoundingClientRect().x)))
+    const [first, second] = await places()
+    // Where the two bars are on the first frame after the click.
+    const after = await page.evaluate(
+      () =>
+        new Promise((done) => {
+          ;[...document.querySelectorAll('button')].find((b) => b.textContent === 'Next').click()
+          requestAnimationFrame(() =>
+            done([...document.querySelectorAll('[data-bar] rect:first-of-type')].slice(0, 2).map((r) => Math.round(r.getBoundingClientRect().x))),
+          )
+        }),
+    )
+    const metrics = page.getByRole('region', { name: 'Metrics' })
+    await expect(metrics.locator('div:has(> dt:text-is("Comparisons")) > dd')).toHaveText('1')
+    await expect(metrics.locator('div:has(> dt:text-is("Writes")) > dd')).toHaveText('2')
+    if (reducedMotion === 'reduce') {
+      expect(after).toEqual([first, second])
+      await expect(page.getByRole('img', { name: /^Array values/ })).toHaveAttribute('data-motion', 'off')
+    } else {
+      // The control: the probe can see a slide. Both bars are still on their way.
+      expect(after).not.toEqual([first, second])
+    }
+  })
+}

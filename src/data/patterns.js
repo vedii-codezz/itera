@@ -7,7 +7,7 @@
  *   | {type: 'line', from: number[], to: number[], label?: string}
  *   | {type: 'area', x: number, y: number, w: number, h: number}} Item  x and y are the centre
  * @typedef {{caption: string, items: Object<string, Item>, highlight?: string[]}} Keyframe
- * @typedef {{name: string, keywords: string[], keyframes: Keyframe[]}} Example
+ * @typedef {{name: string, keywords: string[], keyframes?: Keyframe[]}} Example  without keyframes it is computed (walks.js)
  * @typedef {{id: string, name: string, when: string, keywords: string[], strong?: string[], weak?: string[],
  *   examples: Example[]}} Pattern  `examples[0]` is shown when no example matches the text
  *   (a generic one may have no keywords)
@@ -34,11 +34,6 @@ const frame = (a, b, count, y = 28) => {
   }
 }
 
-const sorted = row([1, 3, 4, 6, 8, 9, 11, 13])
-const ends = (l, r) => ({ ...sorted, L: pointer(l, 8, 'L'), R: pointer(r, 8, 'R') })
-
-const letters = row('abcadbce')
-const span = (a, b) => ({ ...letters, ...frame(a, b, 8) })
 const cells = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => `c${a + i}`)
 
 // Hash map: the numbers on top, four buckets underneath.
@@ -57,19 +52,6 @@ const search = (lo, hi, mid) => ({
   hi: pointer(hi, 8, 'hi'),
   ...(mid === undefined ? {} : { mid: pointer(mid, 8, 'mid', 20, 12) }),
 })
-
-// Next greater element: the numbers, the answers under them, and a stack on the right.
-const heights = [4, 2, 1, 5, 3, 6]
-const stacked = (at, stack, answers = []) => ({
-  ...Object.fromEntries(heights.map((v, i) => [`c${i}`, box(8 + i * 11.6, 18, 9.6, 11, String(v))])),
-  ...Object.fromEntries(answers.map((v, i) => [`a${i}`, box(8 + i * 11.6, 40, 9.6, 9, String(v))])),
-  floor: line([96, 52], [80, 52], 'stack'),
-  ...Object.fromEntries(stack.map((v, i) => [`s${i}`, box(88, 45.5 - i * 12, 12, 10, String(v))])),
-  ...(at === undefined ? {} : { i: line([8 + at * 11.6, 3], [8 + at * 11.6, 10]) }),
-})
-
-const values = row([3, -1, 4, 2, -3, 5], 14)
-const sums = (count) => ({ ...values, ...row([3, 2, 6, 8, 5, 10].slice(0, count), 38, 'p') })
 
 // Climbing stairs: ways to reach each step, one or two at a time.
 const table = (...filled) => row(Array.from({ length: 7 }, (_, i) => filled[i] ?? ' '))
@@ -170,21 +152,13 @@ const land = (...ids) => ids.map((i) => `g${i}`)
 export const patterns = [
   {
     id: 'two-pointers',
-    name: 'Two pointers',
+    name: 'Two Pointers',
     when: 'A sorted list, or two ends that close in on an answer.',
     keywords: ['sorted', 'sorted array', 'pair', 'palindrome', 'in place', 'two pointers', 'two lines', 'container'],
     examples: [
       {
         name: 'Sorted pair sum',
         keywords: ['sorted', 'sorted array', 'pair', 'add up', 'target'],
-        keyframes: [
-          { caption: 'Start with a sorted row. We want two values that add up to 10.', items: sorted },
-          { caption: 'Put one marker on each end of the row.', items: ends(0, 7), highlight: ['L', 'R'] },
-          { caption: 'Add the two marked values: 1 and 13 make 14, which is too big.', items: ends(0, 7), highlight: ['c0', 'c7', 'L', 'R'] },
-          { caption: 'Too big, so move the right marker inward to a smaller value.', items: ends(0, 6), highlight: ['R', 'c6'] },
-          { caption: 'Still too big at 12, so move the right marker inward again.', items: ends(0, 5), highlight: ['R', 'c5'] },
-          { caption: '1 and 9 make 10. The markers have found the pair.', items: ends(0, 5), highlight: ['c0', 'c5'] },
-        ],
       },
       {
         name: 'Container with most water',
@@ -207,21 +181,13 @@ export const patterns = [
   },
   {
     id: 'sliding-window',
-    name: 'Sliding window',
+    name: 'Sliding Window',
     when: 'The best or shortest stretch of neighbouring items.',
     keywords: ['substring', 'subarray', 'subarray of size k', 'longest', 'window', 'consecutive', 'sliding window'],
     examples: [
       {
-        name: 'Longest stretch without a repeat',
-        keywords: [],
-        keyframes: [
-          { caption: 'We want the longest stretch with no repeated letter.', items: letters },
-          { caption: 'Open a window at the first letter.', items: span(0, 0), highlight: ['c0'] },
-          { caption: 'Grow the window to the right while every letter in it is new.', items: span(0, 2), highlight: cells(0, 2) },
-          { caption: 'The next letter repeats, so the window would hold two of them.', items: span(0, 3), highlight: ['c0', 'c3'] },
-          { caption: 'Shrink from the left until the repeat drops out.', items: span(1, 3), highlight: ['left'] },
-          { caption: 'Keep growing, and remember the widest window seen: five letters.', items: span(3, 7), highlight: cells(3, 7) },
-        ],
+        name: 'Best window of a fixed width',
+        keywords: ['window of size', 'fixed size', 'of size k', 'consecutive'],
       },
       {
         name: 'Longest Substring Without Repeating Characters',
@@ -301,21 +267,13 @@ export const patterns = [
   },
   {
     id: 'stack',
-    name: 'Stack',
+    name: 'Monotonic Stack',
     when: 'The most recent unfinished item is the one to deal with next.',
     keywords: ['next greater', 'parentheses', 'bracket', 'undo', 'stack'],
     examples: [
       {
         name: 'Next greater number',
         keywords: ['next greater', 'warmer'],
-        keyframes: [
-          { caption: 'For each number, we want the next bigger number to its right.', items: stacked(undefined, []) },
-          { caption: 'Put 4 on the stack. It is waiting for something bigger.', items: stacked(0, [4]), highlight: ['s0', 'c0'] },
-          { caption: '2 and 1 are not bigger, so they wait on top.', items: stacked(2, [4, 2, 1]), highlight: ['s1', 's2'] },
-          { caption: '5 is bigger than the top, so 1 gets its answer and leaves.', items: stacked(3, [4, 2], [' ', ' ', 5]), highlight: ['a2', 'c3'] },
-          { caption: 'Keep removing while 5 is bigger: 2 and 4 get answers too.', items: stacked(3, [], [5, 5, 5]), highlight: ['a0', 'a1', 'a2'] },
-          { caption: 'Now 5 waits on the stack, and the same rule carries on.', items: stacked(3, [5], [5, 5, 5]), highlight: ['s0', 'c3'] },
-        ],
       },
       {
         name: 'Valid Parentheses',
@@ -332,20 +290,13 @@ export const patterns = [
   },
   {
     id: 'prefix-sum',
-    name: 'Prefix sum',
+    name: 'Prefix Sum',
     when: 'Many questions about the total of a stretch.',
     keywords: ['prefix sum', 'range sum', 'subarray sum', 'subarray sum equals', 'running sum', 'cumulative'],
     examples: [
       {
         name: 'Totals of a stretch',
         keywords: ['range sum', 'running sum', 'prefix sum'],
-        keyframes: [
-          { caption: 'We will be asked for the total of different stretches.', items: values },
-          { caption: 'Walk along once, keeping a running total.', items: sums(1), highlight: ['c0', 'p0'] },
-          { caption: 'Each total is the one before it plus the new value.', items: sums(3), highlight: ['p1', 'c2', 'p2'] },
-          { caption: 'Finish the row. Each total covers everything up to that place.', items: sums(6), highlight: ['p5'] },
-          { caption: 'A stretch is the total at its end minus the total before it: 5 minus 2 is 3.', items: sums(6), highlight: ['c2', 'c3', 'c4', 'p1', 'p4'] },
-        ],
       },
       {
         name: 'Subarray Sum Equals K',

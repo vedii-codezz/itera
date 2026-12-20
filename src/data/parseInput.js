@@ -5,6 +5,8 @@ export const MIN_VALUE = -999
 export const MAX_VALUE = 999
 /** The arrays of the Visualizer and Race Mode (the Redesign Guide). */
 export const LAB_LIMITS = Object.freeze({ min: -99, max: 99, minLength: 2, maxLength: 18 })
+/** Approach Sketch: short enough to read cell by cell. */
+export const SKETCH_LIMITS = Object.freeze({ min: -20, max: 20, minLength: 2, maxLength: 8 })
 const WIDE = { min: MIN_VALUE, max: MAX_VALUE, minLength: 1, maxLength: MAX_VALUES }
 
 /** Values separated by commas, spaces or both; empty pieces are ignored. */
