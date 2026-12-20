@@ -26,7 +26,7 @@ export default function Splash() {
       onClickCapture={() => holdParticles(reducedMotion || failed ? null : positions.current)}
       // The link navigates by itself: doing it twice would break the Back button.
       onClick={(event) => !event.target.closest('a') && navigate('/home')}
-      className="relative grid h-svh touch-none cursor-pointer place-items-center overflow-hidden bg-bg select-none"
+      className="relative grid h-svh touch-none cursor-pointer place-items-center overflow-hidden select-none"
     >
       {!failed && <SplashWord {...{ reducedMotion, onError, positions }} />}
       <h1 className={failed ? 'font-display text-[24vw] font-semibold text-muted' : 'sr-only'}>Itera</h1>

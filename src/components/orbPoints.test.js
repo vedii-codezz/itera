@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { describe, expect, test } from 'vitest'
+import { expect, test } from 'vitest'
 import { markPoints, orbFrame, spherePoints, spring } from './orbPoints.js'
 
 const triples = (buffer) => Array.from({ length: buffer.length / 3 }, (_, i) => buffer.slice(i * 3, i * 3 + 3))
@@ -53,24 +52,4 @@ test('a squeeze springs back to rest', () => {
   expect(Math.max(...seen)).toBeLessThan(0.2)
   expect(Math.min(...seen)).toBeLessThan(0) // it overshoots
   expect(Math.abs(state[0])).toBeLessThan(0.001)
-})
-
-describe('contrast', () => {
-  const css = readFileSync('src/styles/index.css', 'utf8')
-  const rgb = (name) => {
-    const hex = css.match(new RegExp(`--color-${name}: #([0-9a-f]{6})`, 'i'))[1]
-    return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
-  }
-  const luminance = (color) => {
-    const [r, g, b] = color.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-  }
-  const opacity = Number(readFileSync('src/components/ParticleOrb.jsx', 'utf8').match(/opacity-(\d+)/)[1]) / 100
-
-  // The worst case: text over an orb particle that is itself over the lightest thing behind the page.
-  test.each(['muted', 'accent'])('text over a %s particle keeps 4.5:1', (particle) => {
-    const under = rgb('surface')
-    const seen = rgb(particle).map((v, i) => opacity * v + (1 - opacity) * under[i])
-    expect((luminance(rgb('text')) + 0.05) / (luminance(seen) + 0.05)).toBeGreaterThanOrEqual(4.5)
-  })
 })

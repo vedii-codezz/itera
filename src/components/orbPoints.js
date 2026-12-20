@@ -1,4 +1,4 @@
-// Pure: the Landing page's particle orb. A shell of points spread evenly over a sphere, with the Itera
+// Pure: the Splash page's particle orb. A shell of points spread evenly over a sphere, with the Itera
 // "I" inside it, turned and drawn flat. Written for Itera; no third-party example code.
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))

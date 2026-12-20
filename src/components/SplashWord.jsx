@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react'
 import { createParticleRenderer, cssColor, watchVisibility } from './particleRenderer.js'
 import { samplePoints, scatter, step } from './splashParticles.js'
 
-const DESKTOP = { cap: 7000, radius: 90 }
-const PHONE = { cap: 2800, radius: 55 }
+// The orb behind takes the rest of the cap of 7000, or 2800 on a phone.
+const DESKTOP = { cap: 5000, radius: 90 }
+const PHONE = { cap: 1900, radius: 55 }
 const DRIFT = 0.7 // px
 const WORD = 'Itera'
 const font = (size) => `600 ${size}px "Oswald Variable"`
@@ -40,9 +41,9 @@ export default function SplashWord({ reducedMotion, onError, positions: position
       const faces = await document.fonts?.load(font(100), WORD)
       if (cancelled) return
       if (!faces?.length) return onError()
-      const renderer = createParticleRenderer(canvas, { onLost: onError })
+      const renderer = createParticleRenderer(canvas, { onLost: onError, transparent: true })
       if (!renderer) return onError()
-      const muted = cssColor('muted')
+      const color = cssColor('text') // brighter than anything in the orb
 
       let cloud // {positions, velocities, home}
       let buffer
@@ -76,7 +77,7 @@ export default function SplashWord({ reducedMotion, onError, positions: position
         cloud = { positions, velocities: new Float32Array(points.length), home: points }
         if (positionsRef) positionsRef.current = positions
         buffer = new Float32Array(count * 5)
-        for (let i = 0; i < count; i++) buffer.set(muted, i * 5 + 2)
+        for (let i = 0; i < count; i++) buffer.set(color, i * 5 + 2)
         dot = Math.min(Math.max(spacing * 0.7, 1.3), 3)
         radius = size.radius
         upload()

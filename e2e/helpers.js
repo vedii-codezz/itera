@@ -7,13 +7,16 @@ export async function goTo(page, name) {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
 }
 
-/** Counts WebGL draw calls, so that a test can tell a still drawing from a moving one. */
+/**
+ * Counts WebGL draw calls, so that a test can tell a still drawing from a moving one. The orb is left out: it
+ * would hide a stall in the drawing under test.
+ */
 export const countDraws = (page) =>
   page.addInitScript(() => {
     window.__draws = 0
     const draw = WebGL2RenderingContext.prototype.drawArrays
     WebGL2RenderingContext.prototype.drawArrays = function (...args) {
-      if (args[0] === this.POINTS) window.__draws++ // particles only, not the gradient
+      if (args[0] === this.POINTS && !this.canvas.hasAttribute('data-orb')) window.__draws++ // particles only, not the gradient
       return draw.apply(this, args)
     }
   })

@@ -55,7 +55,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 - The chosen algorithm and the Race Mode lanes are `App` state, not part of the URL: the Library sets them and then navigates.
 
 ## Landing page background
-- `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground`, `BarParticles`, `SketchCanvas` and `SplashWord` all use it.
+- `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground`, `BarParticles`, `SketchCanvas`, `SplashWord` and `ParticleOrb` all use it.
 - `BarParticles` sits behind the SVG of `Bars`, one canvas per view or lane. `barsParticles.js` (pure) takes positions from `barsLayout.js`, gives every bar a fixed share of particles, and compares two snapshots to find where a value came from. The engine and playback are unchanged.
 - Bar canvases draw only while particles travel, and not while off screen or the tab is hidden.
 - `ShaderBackground` draws on one fixed canvas, transparent so that `GradientBackground` (ShaderGradient, loaded lazily) shows through.
@@ -74,7 +74,8 @@ registry (AlgorithmEntry)  +  input (values, target)
 - `usePlayback` moves over the keyframes. No engine code is involved.
 
 ## Splash page
-- `SplashWord` draws "Itera" in Oswald on a hidden canvas once the font has loaded, and `splashParticles.js` (pure) samples at most 7000 points from it (2800 below 640px).
+- `ParticleOrb` (+ `orbPoints.js`, pure) is mounted in `App` before the routes, so that it can fade out over the Landing page.
+- `SplashWord` draws "Itera" in Oswald on a hidden canvas once the font has loaded, and `splashParticles.js` (pure) samples at most 5000 points from it (1900 below 640px).
 - Spring and pointer forces run on the CPU, only while particles move. The idle drift is the renderer's own, so nothing is uploaded at rest. No frames while the tab is hidden; with reduced motion, one still frame.
 - Without WebGL2, or if the font or a canvas fails, the word is plain Oswald text.
 

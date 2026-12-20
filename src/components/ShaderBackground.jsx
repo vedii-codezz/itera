@@ -142,7 +142,7 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
       if (entry) {
         if (entered === null) {
           entered = now
-          renderer.set(entryBuffer(entry, count, muted), read(0).make())
+          renderer.set(entryBuffer(entry, count, cssColor('text')), read(0).make())
           canvas.dataset.entering = ''
         }
         const t = Math.min(Math.max(now - entered, 0) / ENTER_MS, 1)
