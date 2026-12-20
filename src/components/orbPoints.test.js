@@ -1,55 +1,71 @@
 import { expect, test } from 'vitest'
-import { markPoints, orbFrame, spherePoints, spring } from './orbPoints.js'
+import { clearBand, LURE_COUNT, orbFrame, spherePoints } from './orbPoints.js'
 
-const triples = (buffer) => Array.from({ length: buffer.length / 3 }, (_, i) => buffer.slice(i * 3, i * 3 + 3))
-const fives = (buffer) => Array.from({ length: buffer.length / 5 }, (_, i) => buffer.slice(i * 5, i * 5 + 5))
 const base = {
-  shell: spherePoints(200),
-  mark: markPoints(60),
-  size: 300,
+  shell: spherePoints(600),
+  arc: 40,
+  center: { x: 400, y: 300 },
+  radius: 200,
   time: 3,
   reveal: 1,
-  tilt: [0, 0],
-  squeeze: 0,
-  muted: [0, 1, 0],
-  accent: [1, 0, 0],
+  lure: null,
+  release: 0,
+  stream: 0,
+  target: { x: 900, y: 320 },
+  colors: { bg: [0, 0, 0], mint: [0, 1, 0], champagne: [1, 0, 0] },
 }
-const spread = (frame) => Math.max(...fives(orbFrame(frame)).map(([x]) => Math.abs(x - 150)))
+const drawn = (frame) => {
+  const buffer = orbFrame({ ...base, ...frame })
+  return Array.from({ length: buffer.length / 5 }, (_, i) => buffer.slice(i * 5, i * 5 + 5)).filter(([x]) => x !== -100)
+}
+const gold = (list) => list.filter(([, , r]) => r === 1)
 
-test('the shell lies on the sphere and the mark well inside it', () => {
-  for (const p of triples(spherePoints(500))) expect(Math.hypot(...p)).toBeCloseTo(1, 5)
-  for (const p of triples(markPoints(200))) expect(Math.hypot(...p)).toBeLessThan(0.8)
+test('the shell lies on the sphere', () => {
+  const points = spherePoints(500)
+  for (let i = 0; i < 500; i++) expect(Math.hypot(...points.slice(i * 3, i * 3 + 3))).toBeCloseTo(1, 5)
 })
 
-test('the mark is an I: a narrow stem between two wider bars', () => {
-  const points = triples(markPoints(300))
-  const widest = (from, to) => Math.max(...points.filter(([, y]) => y >= from && y <= to).map(([x]) => Math.abs(x)))
-  expect(widest(-0.5, 0.5)).toBeLessThanOrEqual(0.061)
-  expect(widest(-0.71, -0.57)).toBeGreaterThan(0.2)
-  expect(widest(0.57, 0.71)).toBeGreaterThan(0.2)
-})
-
-test('the mark is drawn in the accent, the shell is not, and all stay in the square', () => {
-  for (const time of [0, 2, 5, 11]) {
-    const drawn = fives(orbFrame({ ...base, time, tilt: [1, -1] }))
-    expect(drawn.filter(([, , r]) => r === 1)).toHaveLength(60)
-    expect(drawn.every(([x, y]) => x >= 0 && x <= 300 && y >= 0 && y <= 300)).toBe(true)
+test('nothing is drawn where the wordmark crosses the orb', () => {
+  expect(clearBand(0.3)).toBe(0)
+  expect(clearBand(0.8)).toBe(1)
+  for (const time of [0, 7, 30]) {
+    for (const [, y] of drawn({ time })) expect(Math.abs(y - 300)).toBeGreaterThan(0.44 * 200)
   }
 })
 
-test('nothing shows before the reveal, and a squeeze draws it in', () => {
-  expect(fives(orbFrame({ ...base, reveal: 0 })).every(([x]) => x === -100)).toBe(true)
-  expect(spread({ ...base, squeeze: 0.1 })).toBeLessThan(spread(base))
+test('gold is only a small arc on the rim, up and to the left', () => {
+  const arc = gold(drawn({}))
+  expect(arc).toHaveLength(40)
+  for (const [x, y] of arc) {
+    expect(Math.hypot(x - 400, y - 300)).toBeCloseTo(200, 3)
+    expect(x).toBeLessThan(400)
+    expect(y).toBeLessThan(300)
+  }
 })
 
-test('a squeeze springs back to rest', () => {
-  let state = [0, 3]
-  const seen = []
-  for (let i = 0; i < 90; i++) {
-    state = spring(...state, 1 / 30)
-    seen.push(state[0])
+test('the far side is dimmer than the near side', () => {
+  const shades = drawn({}).filter(([, , r]) => r === 0).map(([, , , g]) => g)
+  expect(Math.min(...shades)).toBeLessThan(0.25)
+  expect(Math.max(...shades)).toBeGreaterThan(0.6)
+})
+
+test('it turns once in 45 to 60 seconds', () => {
+  const at = (time) => orbFrame({ ...base, time }).slice(0, 2000)
+  expect(at(52)).toEqual(at(0))
+  expect(at(26)).not.toEqual(at(0))
+})
+
+test('hovering sends a few gold particles towards the link', () => {
+  const lured = gold(drawn({ lure: { x: 400, y: 700 } }))
+  expect(lured).toHaveLength(40 + LURE_COUNT)
+  for (const [, y] of lured.slice(40)) expect(y).toBeGreaterThanOrEqual(500) // below the orb, off the letters
+})
+
+test('leaving loosens the rim, then streams everything to the target', () => {
+  const reach = (list) => Math.max(...list.map(([x, y]) => Math.hypot(x - 400, y - 300)))
+  expect(reach(drawn({ release: 1 }))).toBeGreaterThan(reach(drawn({})) * 1.1)
+  for (const [x, y] of drawn({ release: 1, stream: 1 })) {
+    expect(x).toBeCloseTo(900, 3)
+    expect(y).toBeCloseTo(320, 3)
   }
-  expect(Math.max(...seen)).toBeLessThan(0.2)
-  expect(Math.min(...seen)).toBeLessThan(0) // it overshoots
-  expect(Math.abs(state[0])).toBeLessThan(0.001)
 })

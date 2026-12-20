@@ -79,7 +79,7 @@ function useScrollScenes(page, reducedMotion) {
   }, [page, reducedMotion])
 }
 
-/** The guide's entrance, from 0.3 s on: the canvas moves the particles; this brings the words in. */
+/** Coming from the Splash page: the canvas moves the particles; this brings the words in (times are the hero guide's, less 0.42 s). */
 function useEntrance(page, entering) {
   useLayoutEffect(() => {
     if (!entering) return
@@ -87,8 +87,8 @@ function useEntrance(page, entering) {
     const context = gsap.context(() => {
       timeline = gsap
         .timeline()
-        .from('[data-line]', { opacity: 0, y: 24, duration: 0.4, stagger: 0.1 }, 0.9)
-        .from('[data-after]', { opacity: 0, y: 12, duration: 0.4, stagger: 0.05 }, 1.2)
+        .from('[data-line]', { opacity: 0, y: 24, duration: 0.4, stagger: 0.1 }, 0.78)
+        .from('[data-after]', { opacity: 0, y: 12, duration: 0.4, stagger: 0.05 }, 1.08)
     }, page)
     const skip = () => timeline.progress(1)
     window.addEventListener(SKIP_EVENT, skip)
@@ -140,7 +140,7 @@ export default function Landing() {
               </a>
             </div>
           </div>
-          <HeroDemo reducedMotion={reducedMotion} startDelay={entering ? 1700 : 0} />
+          <HeroDemo reducedMotion={reducedMotion} startDelay={entering ? 1580 : 0} />
         </div>
         <p className="relative z-10 font-mono text-xs tracking-widest text-silver uppercase">Scroll to explore</p>
       </section>
@@ -151,7 +151,7 @@ export default function Landing() {
 
       <section data-scene="word" aria-labelledby="final-title" className="flex min-h-svh flex-col items-center justify-center gap-6 px-[6vw] py-16 text-center">
         <div data-draw className="h-[36svh] w-full" />
-        <span aria-hidden="true" className="particle-fallback -mt-[36svh] grid h-[36svh] place-items-center font-serif text-[20vw] leading-none">
+        <span aria-hidden="true" className="particle-fallback -mt-[36svh] grid h-[36svh] place-items-center font-display font-bold text-[20vw] leading-none">
           Itera
         </span>
         <h2 id="final-title" className="relative z-10 font-serif text-4xl md:text-6xl">

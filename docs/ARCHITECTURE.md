@@ -60,12 +60,12 @@ registry (AlgorithmEntry)  +  input (values, target)
 - Pure modules: `heroDemos.js` (runs the engine's algorithms for the demo, keeps each value's id), `heroScenes.js` (shapes of the chart, tree and walkthrough), `heroMotion.js` (pointer physics, swap and entrance paths), `morphTargets.js` (fills shapes with particles, reads the scroll position).
 - Particles are worked out on the CPU each frame. GSAP drives the entrance, the swap tweens and ScrollTrigger; each is reverted on unmount.
 - `HeroDemo` plays a run with `usePlayback`. `StageDiagram` draws the same shapes as SVG, seen only when `<html data-particles="off">`.
-- `handoff.js` says whether `/home` was just opened from the Splash page.
+- `handoff.js` says whether `/home` was just opened from the Splash page, and names the events that tell the orb to leave and the entrance to end.
 
 ## Splash page
-- `ParticleOrb` (+ `orbPoints.js`, pure) is mounted in `App` before the routes, so that it can fade out over the Landing page.
-- `ParticleStage` draws "Itera" in Instrument Serif on a hidden canvas once the font has loaded, and `splashParticles.js` (pure) samples at most 5000 points from it (1900 below 640px).
-- Without WebGL2, or if the font or a canvas fails, the word is plain serif text.
+- `ParticleOrb` (+ `orbPoints.js`, pure) is mounted in `App` before the routes, so that its stream can carry over the Landing page. It reads the `data-orb-box`, `data-orb-paused` and `data-enter` elements.
+- `ParticleStage` draws "Itera" in Barlow Condensed Bold on a hidden canvas once the font has loaded, and `splashParticles.js` (pure) samples at most 5000 points from it (1900 below 640px wide or 500px high).
+- Without WebGL2, or if the font or a canvas fails, the word is plain condensed text.
 
 ## Libraries
 | Library | Reason |

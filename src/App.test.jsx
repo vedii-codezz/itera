@@ -42,7 +42,7 @@ const current = () => [...container.querySelectorAll('nav a[aria-current="page"]
 const menu = () => container.querySelector('button[aria-label="Menu"]')
 
 test.each([
-  ['/', 'IteraEnterOpen lab', []],
+  ['/', 'IteraAn interactive algorithm labEnter', []],
   ['/home', 'Watch each comparison', []],
   ['/visualizer', 'Edit input', ['Visualizer']],
   ['/input', 'Values (integers', ['Input Studio']],

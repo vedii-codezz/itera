@@ -12,9 +12,9 @@ const DESKTOP = { count: 5000 } // the Splash page's orb takes the rest of the c
 const PHONE = { count: 1900 }
 const SWAP_S = 0.28 // the design guide: 200 to 350 ms
 const MORPH_S = 0.45
-const STREAM_S = 1.3 // 0.3 to 1.6 s of the entrance
+const STREAM_S = 1.2 // to 1.6 s of the entrance
 const WORD = 'Itera'
-const font = (size) => `400 ${size}px "Instrument Serif"`
+const font = (size) => `700 ${size}px "Barlow Condensed"`
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 const subscribe = (onChange) => {
   const media = window.matchMedia(reducedMotionQuery)
@@ -32,14 +32,14 @@ export default function ParticleStage() {
   return pathname === '/' || pathname === '/home' ? <Stage still={still} /> : null
 }
 
-/** The word, as `count` points inside `rect`. */
-function wordPoints(rect, count) {
+/** The word, as `count` points inside `rect`: `share` of its width, at most `tall` of its height in size. */
+function wordPoints(rect, count, share, tall) {
   const width = Math.round(rect.width)
   const height = Math.round(rect.height)
   const canvas = Object.assign(document.createElement('canvas'), { width, height })
   const context = canvas.getContext('2d', { willReadFrequently: true })
   context.font = font(100)
-  const size = Math.min((width * 0.82 * 100) / context.measureText(WORD).width, height * 0.45, 480)
+  const size = Math.min((width * share * 100) / context.measureText(WORD).width, height * tall, 520)
   context.font = font(size)
   context.textAlign = 'center'
   const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = context.measureText(WORD)
@@ -115,7 +115,8 @@ function Stage({ still }) {
       let bottom = Infinity
       if (scene === 'word') {
         if (fontReady && rect.width && rect.height) {
-          const word = wordPoints(rect, count)
+          // The Splash page's artwork: the name takes 0.8 of its width, about 40% of a wide screen.
+          const word = 'steady' in element.dataset ? wordPoints(rect, count, 0.8, 0.8) : wordPoints(rect, count, 0.82, 0.55)
           for (let i = 0; i < count; i++) {
             const at = (i % (word.length / 2)) * 2
             buffer.set([word[at], word[at + 1], ...colors.ivory], i * 5)
@@ -171,6 +172,8 @@ function Stage({ still }) {
         name: data ? `demo ${data.kind}` : sections[0].dataset.scene,
         content: data?.items ?? '',
         paused: data !== null && 'still' in data,
+        steady: 'steady' in sections[0].dataset, // the Splash page's name does not stir
+        soft: Number(sections[0].dataset.soft ?? 0),
       }
     }
 
@@ -193,7 +196,8 @@ function Stage({ still }) {
     function draw(now) {
       frame = null
       if (dead) return
-      const count = (window.innerWidth < 640 ? PHONE : DESKTOP).count
+      // A phone either way up: more would fill a small word solid.
+      const count = (window.innerWidth < 640 || window.innerHeight < 500 ? PHONE : DESKTOP).count
       const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.1)
       last = now
       time += dt
@@ -234,7 +238,7 @@ function Stage({ still }) {
         label.style.translate = p && b ? `${p.x - b.x}px ${p.y - b.y}px` : ''
       }
 
-      const moving = !stillRef.current
+      const moving = !stillRef.current && !to.steady
       if (motion.offsets.length !== count * 2) {
         motion.offsets = new Float32Array(count * 2)
         motion.velocities = new Float32Array(count * 2)
@@ -248,10 +252,17 @@ function Stage({ still }) {
         // The chart's floor stays put.
         out[i * 5 + 1] = Math.min(out[i * 5 + 1] + motion.offsets[i * 2 + 1], Math.max(floor, shown[i * 5 + 1]))
       }
+      // On the way out of the Splash page the name fades a little.
+      if (to.soft) {
+        for (let i = 0; i < out.length; i += 5) {
+          for (let c = 2; c < 5; c++) out[i + c] += (colors.obsidian[c - 2] - out[i + c]) * to.soft
+        }
+      }
       renderer.set(out, out)
       renderer.draw({ morph: 0, size: particleConfig.particleSize * (to.name === 'word' ? 1.7 : 1.3) })
       root.dataset.particles = 'on'
-      if (moving || tween) request()
+      // The Splash page keeps drawing, ready for the way out.
+      if (moving || tween || (to.steady && !stillRef.current)) request()
       else last = null
     }
 
@@ -287,7 +298,7 @@ function Stage({ still }) {
     changes.observe(document.body, {
       subtree: true,
       childList: true,
-      attributeFilter: ['data-items', 'data-progress', 'data-still', 'data-tree'],
+      attributeFilter: ['data-items', 'data-progress', 'data-still', 'data-tree', 'data-soft'],
     })
     const resizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(request)
     resizes?.observe(document.body)
