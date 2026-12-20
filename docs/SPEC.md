@@ -8,9 +8,9 @@
 | Algorithms | Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane |
 | More visualizers | Added after the MVP, in batches: Selection Sort, Heap Sort, Counting Sort (all in Race Mode); Stack, Queue and Linked list, each running a list of up to 16 operations (at most 12 values held); a hash table with chaining (7 buckets) and Two Sum (at most 12 values); Fibonacci (n up to 15), 0/1 Knapsack (8 items, capacity 12) and longest common subsequence (12 characters each); tree traversals and BST insert (15 values from -99 to 99); breadth-first search, depth-first search and Dijkstra on an undirected graph (12 vertices, 30 edges, weights 0 to 99). |
 | Visualizer | Particle bars (solid SVG as fallback) with highlights and a one-line explanation per step |
-| Playback Controls | Play/pause, step back, step forward, restart, speed 0.25x-4x |
+| Playback Controls | Reset, Back, Play/Pause/Replay, Next, timeline, speed 0.25x-4x; keys Space, Left, Right, R, E, Esc |
 | Pseudocode Panel | Current line highlighted, in sync with the step |
-| Input Studio | Up to 48 integers, 8 presets, target value for Binary Search |
+| Input Studio | 2 to 18 integers from -99 to 99, 8 presets, target value for Binary Search; also the "Edit input" dialog |
 | Metrics Panel | Live counts, only those the algorithm declares |
 | Race Mode | Sorting algorithms side by side on identical input |
 | Algorithm Library | The DSA catalog ([CATALOG.md](CATALOG.md)): one card per entry with a status badge (visualized, sketch or planned), idea, complexity and (sorts) stable and in-place; a category tree, search and a status filter. A card opens a detail page with prerequisites and practice problems; a visualized one also opens the Visualizer or (sorts) adds to Race Mode |
@@ -66,7 +66,7 @@ Note on S9: since the Splash page was added, a visitor to `/` needs one more cli
 - Input length is 1-48; values are integers from -999 to 999.
 - Binary Search sorts unsorted input first and shows a notice; already-sorted input shows none.
 - Race Mode compares sorting algorithms only, with 2-4 lanes.
-- Speed has five fixed steps: 0.25x, 0.5x, 1x, 2x, 4x.
+- Speed has six fixed steps: 0.25x, 0.5x, 1x, 1.5x, 2x, 4x.
 - One dark theme everywhere; the light theme and its toggle were removed (2026-12-19).
 
 ## Assumptions (please confirm)

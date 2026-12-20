@@ -1,6 +1,6 @@
 import { CircleAlert, Info, Shuffle } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import { MAX_VALUES, parseTarget, parseValues, splitValues } from '../data/parseInput.js'
+import { LAB_LIMITS, parseTarget, parseValues, splitValues } from '../data/parseInput.js'
 import { presets } from '../data/presets.js'
 import { randomValues } from '../data/randomValues.js'
 import MetallicButton from './MetallicButton.jsx'
@@ -30,7 +30,7 @@ function Preview({ values }) {
   const min = Math.min(0, ...values)
   const unit = 40 / (max - min || 1)
   return (
-    <svg data-preview aria-hidden="true" viewBox={`0 0 ${MAX_VALUES * 5} 42`} className="h-10 w-full max-w-md" preserveAspectRatio="none">
+    <svg data-preview aria-hidden="true" viewBox={`0 0 ${LAB_LIMITS.maxLength * 5} 42`} className="h-10 w-full max-w-md" preserveAspectRatio="none">
       {values.map((value, i) => (
         <rect
           key={i}
@@ -50,9 +50,10 @@ function Preview({ values }) {
  *
  * @param {{applied: {name: string, values: number[], target: number},
  *          entry: import('../engine/types.js').AlgorithmEntry,
- *          onApply: (input: {name: string, values: number[], target: number}) => void}} props
+ *          onApply: (input: {name: string, values: number[], target: number}) => void,
+ *          onCancel?: () => void}} props
  */
-export default function InputStudio({ applied, entry, onApply }) {
+export default function InputStudio({ applied, entry, onApply, onCancel }) {
   const id = useId()
   const valuesRef = useRef(null)
   const targetRef = useRef(null)
@@ -60,7 +61,7 @@ export default function InputStudio({ applied, entry, onApply }) {
   const [draft, setDraft] = useState(() => toDraft(applied))
   const [errors, setErrors] = useState({})
 
-  const parsed = parseValues(draft.text)
+  const parsed = parseValues(draft.text, LAB_LIMITS)
   const willBeSorted = entry.requiresSorted && parsed.ok && parsed.values.some((v, i, a) => i > 0 && a[i - 1] > v)
 
   const load = (next) => {
@@ -70,7 +71,7 @@ export default function InputStudio({ applied, entry, onApply }) {
 
   function submit(event) {
     event.preventDefault()
-    const target = parseTarget(draft.target)
+    const target = parseTarget(draft.target, LAB_LIMITS)
     // A hidden field cannot be corrected, so it falls back to the applied target.
     const targetError = entry.needsTarget ? target.error : undefined
     setErrors({ values: parsed.error, target: targetError })
@@ -102,7 +103,7 @@ export default function InputStudio({ applied, entry, onApply }) {
         <div className="flex flex-wrap justify-between gap-x-4 text-sm">
           <label htmlFor={`${id}-values`}>Values (integers, comma or space separated)</label>
           <span className="font-mono text-[14px] tabular-nums">
-            {splitValues(draft.text).length} / {MAX_VALUES}
+            {splitValues(draft.text).length} / {LAB_LIMITS.maxLength}
           </span>
         </div>
         <textarea
@@ -165,6 +166,11 @@ export default function InputStudio({ applied, entry, onApply }) {
         <button type="button" onClick={() => load(toDraft(applied))} className={secondary}>
           Reset
         </button>
+        {onCancel && (
+          <button type="button" onClick={onCancel} className={secondary}>
+            Cancel
+          </button>
+        )}
         <MetallicButton type="submit">Visualize</MetallicButton>
       </div>
     </form>

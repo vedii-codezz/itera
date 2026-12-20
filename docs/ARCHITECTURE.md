@@ -54,6 +54,11 @@ registry (AlgorithmEntry)  +  input (values, target)
 - `vercel.json` rewrites all paths to `/index.html`, so that refreshing a route does not return 404. Real files are served first.
 - The chosen algorithm and the Race Mode lanes are `App` state, not part of the URL: the Library sets them and then navigates.
 
+## Inner screens
+- `AppShell` picks `LabHeader` or, on `/home`, `HeroNav`, and sets `<html data-lab>`, under which `index.css` gives the Redesign Guide's colours and fonts.
+- `settings/useSettings.js` holds the display settings (`localStorage`). `Dialog` is a native modal `<dialog>`.
+- `PlaybackControls` is the one player of the Visualizer, Race Mode and Approach Sketch.
+
 ## Splash and Landing particles
 - `particleRenderer.js` is the only WebGL2 point renderer. `ParticleStage`, `BarParticles`, `SketchCanvas` and `ParticleOrb` use it.
 - `ParticleStage` is mounted in `App` beside the routes, on `/` and `/home` only, so one canvas carries the Splash wordmark into the chart. It draws what the page asks for through `data-scene` elements and their `data-` attributes.
@@ -77,7 +82,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Motion (`motion` package) | Eases bar heights in the SVG fallback |
 | React Router (`react-router`) | Clean, shareable URLs for each screen |
 | GSAP (`gsap`, its standard no-charge licence, not open source) | The entrance, swap tweens and ScrollTrigger |
-| Barlow Condensed, Instrument Serif, Inter, JetBrains Mono (`@fontsource/*`, OFL-1.1) | Self-hosted fonts |
+| Barlow Condensed, Instrument Serif, Inter, JetBrains Mono, DM Mono (`@fontsource/*`, OFL-1.1) | Self-hosted fonts |
 | SVG | Crisp, inspectable, accessible drawing at this data size |
 | Lucide (`lucide-react`) | Consistent icon set |
 | Vitest | Unit tests that share the Vite config |

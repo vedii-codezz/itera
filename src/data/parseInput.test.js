@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { parseTarget, parseValues } from './parseInput.js'
+import { LAB_LIMITS, parseTarget, parseValues } from './parseInput.js'
 import { presets } from './presets.js'
 
 const values = (text) => parseValues(text).values
@@ -67,4 +67,13 @@ describe('parseTarget', () => {
   test.each(['4.5', '1000', 'x', '1 2', '1,'])('rejects %j', (text) => {
     expect(parseTarget(text).error).toBe('The target must be one whole number from -999 to 999.')
   })
+})
+
+test('the lab takes 2 to 18 values and a target from -99 to 99', () => {
+  expect(parseValues('5', LAB_LIMITS).error).toBe('Enter at least 2 values.')
+  expect(parseValues('-99, 99', LAB_LIMITS).values).toEqual([-99, 99])
+  expect(parseValues('1 100', LAB_LIMITS).error).toContain('outside -99 to 99')
+  expect(parseValues(Array(19).fill(1).join(' '), LAB_LIMITS).error).toContain('The most is 18')
+  expect(parseValues('9, 4.5, 2', LAB_LIMITS).error).toContain('not a whole number')
+  expect(parseTarget('100', LAB_LIMITS).ok).toBe(false)
 })

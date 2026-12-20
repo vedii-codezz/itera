@@ -6,7 +6,6 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 import { presets } from '../data/presets.js'
 import { algorithms } from '../engine/registry.js'
-import { STEP_MS } from '../playback/playbackController.js'
 
 let root
 let container
@@ -31,12 +30,19 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const button = (name) => container.querySelector(`button[aria-label="${name}"]`)
+const button = (name) => [...container.querySelectorAll('button')].find((b) => b.textContent === name) ?? null
 const click = (name) => act(() => button(name).click())
+const position = () => container.querySelector('[data-position]').textContent
 const barCount = () => container.querySelectorAll('[data-bar]').length
 const choose = (value) =>
   act(() => {
     const select = container.querySelector('select')
+    select.value = value
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+const chooseSpeed = (value) =>
+  act(() => {
+    const select = container.querySelector('select[aria-label="Speed"]')
     select.value = value
     select.dispatchEvent(new Event('change', { bubbles: true }))
   })
@@ -67,29 +73,31 @@ test('offers every algorithm and draws one bar per value of the applied input', 
   expect(container.textContent).toContain('Input: Small')
 })
 
-test('opens Input Studio, and returns focus to the button after applying', () => {
-  expect(byText('Edit input').getAttribute('aria-expanded')).toBe('false')
-  press('Edit input')
-  expect(byText('Edit input').getAttribute('aria-expanded')).toBe('true')
-  press('Visualize')
-  expect(container.querySelector('textarea')).toBeNull()
-  expect(document.activeElement).toBe(byText('Edit input'))
+test('Edit input opens a dialog, and focus returns to the button after applying or cancelling', () => {
+  for (const way of ['Visualize', 'Cancel']) {
+    byText('Edit input').focus()
+    press('Edit input')
+    expect(container.querySelector('dialog')).not.toBeNull()
+    press(way)
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(document.activeElement).toBe(byText('Edit input'))
+  }
 })
 
 test('a valid input builds a new run from step 1, even with the same values', () => {
-  click('Step forward')
+  click('Next')
   usePreset('Random')
-  expect(container.textContent).toContain('Step 1 /')
-  click('Step forward')
-  enter(Array.from({ length: 48 }, (_, i) => i - 24).join(' '))
-  expect(barCount()).toBe(48)
-  expect(container.textContent).toContain('Step 1 /')
+  expect(position()).toMatch(/^1 /)
+  click('Next')
+  enter(Array.from({ length: 18 }, (_, i) => i - 9).join(' '))
+  expect(barCount()).toBe(18)
+  expect(position()).toMatch(/^1 /)
 })
 
 test('editing or submitting a bad draft leaves the run alone', () => {
-  click('Step forward')
-  click('Step forward')
-  const counter = () => container.textContent.match(/Step \d+ \/ \d+/)[0]
+  click('Next')
+  click('Next')
+  const counter = position
   const before = counter()
   enter('1, two')
   expect(container.querySelector('textarea')).not.toBeNull()
@@ -107,30 +115,30 @@ test('custom values entered without a target field still work in Binary Search',
 test('a target that is not in the values ends with the gap marker', () => {
   choose('binary-search')
   press('Edit input')
-  type('input[type="text"]', '-500')
+  type('input[type="text"]', '-50')
   press('Visualize')
   expect(container.querySelector('[data-cue="gap"]')).not.toBeNull()
 })
 
 test('steps forward, back and restarts', () => {
-  expect(container.textContent).toContain('Step 1 /')
-  expect(button('Step back').disabled).toBe(true)
-  click('Step forward')
-  click('Step forward')
-  expect(container.textContent).toContain('Step 3 /')
-  click('Step back')
-  expect(container.textContent).toContain('Step 2 /')
-  click('Restart')
-  expect(container.textContent).toContain('Step 1 /')
+  expect(position()).toMatch(/^1 /)
+  expect(button('Back').disabled).toBe(true)
+  click('Next')
+  click('Next')
+  expect(position()).toMatch(/^3 /)
+  click('Back')
+  expect(position()).toMatch(/^2 /)
+  click('Reset')
+  expect(position()).toMatch(/^1 /)
 })
 
 test('switches between play and pause, and resets on a new algorithm', () => {
   click('Play')
   expect(button('Pause')).not.toBeNull()
-  click('Step forward')
+  click('Next')
   expect(button('Play')).not.toBeNull()
   choose('merge')
-  expect(container.textContent).toContain('Step 1 /')
+  expect(position()).toMatch(/^1 /)
 })
 
 test('passes the preset target to Binary Search and marks the gap', () => {
@@ -142,7 +150,7 @@ test('passes the preset target to Binary Search and marks the gap', () => {
 test('highlights the pseudocode line of the current step', () => {
   const current = () => container.querySelector('li[aria-current="step"] code').textContent.trim()
   expect(current()).toBe('if a[i] > a[i + 1]')
-  click('Step forward')
+  click('Next')
   expect(current()).toBe('swap a[i] and a[i + 1]')
 })
 
@@ -154,8 +162,8 @@ test('lays the parts out in the mobile order', () => {
 })
 
 test('keeps the chosen speed for the next run', () => {
-  const speed = () => container.querySelector('input[type="radio"]:checked').value
-  act(() => container.querySelector('input[type="radio"][value="4"]').click())
+  const speed = () => container.querySelector('select[aria-label="Speed"]').value
+  chooseSpeed('4')
   choose('merge')
   expect(speed()).toBe('4')
 })
@@ -163,30 +171,30 @@ test('keeps the chosen speed for the next run', () => {
 test('plays at the chosen speed, mid-run and on the next run', () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   try {
-    const quarterStep = () => act(() => void vi.advanceTimersByTime(STEP_MS / 4))
+    const quarterStep = () => act(() => void vi.advanceTimersByTime(710 / 4))
     click('Play')
     quarterStep()
-    expect(container.textContent).toContain('Step 1 /')
-    act(() => container.querySelector('input[type="radio"][value="4"]').click())
+    expect(position()).toMatch(/^1 /)
+    chooseSpeed('4')
     quarterStep()
-    expect(container.textContent).toContain('Step 2 /')
+    expect(position()).toMatch(/^2 /)
 
     choose('merge')
     click('Play')
     quarterStep()
-    expect(container.textContent).toContain('Step 2 /')
+    expect(position()).toMatch(/^2 /)
   } finally {
     vi.useRealTimers()
   }
 })
 
 test('keys typed in the Input Studio fields do not control playback', () => {
-  click('Step forward')
+  click('Next')
   press('Edit input')
   const field = container.querySelector('textarea')
   for (const key of [' ', 'ArrowLeft', 'ArrowRight']) {
     act(() => void field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })))
   }
-  expect(container.textContent).toContain('Step 2 /')
+  expect(position()).toMatch(/^2 /)
   expect(button('Pause')).toBeNull()
 })

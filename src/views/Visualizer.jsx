@@ -1,6 +1,7 @@
 import { Pencil } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Bars from '../components/Bars.jsx'
+import Dialog from '../components/Dialog.jsx'
 import InputStudio from '../components/InputStudio.jsx'
 import MetricsPanel from '../components/MetricsPanel.jsx'
 import PlaybackControls from '../components/PlaybackControls.jsx'
@@ -15,12 +16,12 @@ const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 
 function Select({ label, value, onChange, options }) {
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex max-w-full items-center gap-2 text-sm">
       {label}
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`h-10 rounded-lg border border-line bg-bg px-2 text-text ${focusRing}`}
+        className={`h-10 min-w-0 rounded-lg border border-line bg-bg px-2 text-text ${focusRing}`}
       >
         {options.map(({ id, name }) => (
           <option key={id} value={id}>
@@ -32,11 +33,11 @@ function Select({ label, value, onChange, options }) {
   )
 }
 
+const STEP_MS = 710 // at 1x (the Redesign Guide)
+
 // `input` and `structures` hold the applied inputs. Input Studio replaces the object, which builds a new run.
 export default function Visualizer({ algorithmId, setAlgorithmId, input, setInput, structures, setStructure }) {
   const [editing, setEditing] = useState(false)
-  const editButton = useRef(null)
-  const studioId = useId()
 
   const entry = algorithms.find((a) => a.id === algorithmId)
   const applied = entry.input ? structures[entry.input] : input
@@ -47,40 +48,39 @@ export default function Visualizer({ algorithmId, setAlgorithmId, input, setInpu
       : entry.run(applied.values, entry.needsTarget ? applied.target : undefined)
     return buildRun(run).snapshots
   }, [entry, applied])
-  const close = () => {
-    setEditing(false)
-    editButton.current.focus()
-  }
+  const close = () => setEditing(false)
   const hasAux = useMemo(() => snapshots.some((s) => s.aux), [snapshots])
 
-  const playback = usePlayback(snapshots)
-  const { snapshot, setSpeed } = playback
+  const playback = usePlayback(snapshots, { stepMs: STEP_MS })
+  const { snapshot, setSpeed, pause } = playback
+  const edit = useCallback(() => {
+    pause()
+    setEditing(true)
+  }, [pause])
   // Kept here, so that it survives a new run (which starts at 1x).
   const [speed, chooseSpeed] = useState(1)
   useEffect(() => setSpeed(speed), [setSpeed, speed])
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4">
-      <div className="flex flex-col gap-4">
+    <div className="lab-width lab-page">
+      <div className="flex flex-col gap-5 max-[720px]:gap-3.5">
         <h1 className="sr-only">Visualizer</h1>
         <div className="flex flex-wrap items-center gap-4">
           <Select label="Algorithm" value={algorithmId} onChange={setAlgorithmId} options={algorithms} />
           <p className="text-sm">Input: {applied.name}</p>
           <button
             type="button"
-            ref={editButton}
-            aria-expanded={editing}
-            aria-controls={studioId}
-            onClick={() => setEditing(!editing)}
-            className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-sm ${focusRing}`}
+            aria-haspopup="dialog"
+            onClick={edit}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm ${focusRing}`}
           >
             <Pencil size={16} aria-hidden="true" />
             Edit input
           </button>
         </div>
-        <div id={studioId} hidden={!editing}>
-          {editing &&
-            (entry.input ? (
+        {editing && (
+          <Dialog title="Edit input" onClose={close}>
+            {entry.input ? (
               <StructureInput
                 key={entry.input}
                 kind={entry.input}
@@ -94,17 +94,19 @@ export default function Visualizer({ algorithmId, setAlgorithmId, input, setInpu
               <InputStudio
                 applied={input}
                 entry={entry}
+                onCancel={close}
                 onApply={(next) => {
                   setInput(next)
                   close()
                 }}
               />
-            ))}
-        </div>
+            )}
+          </Dialog>
+        )}
 
         {/* DOM order is the mobile order in docs/DESIGN.md; wide screens place the panels on the right. */}
-        <div className="grid gap-4 min-[900px]:grid-cols-[2fr_1fr] min-[900px]:grid-rows-[auto_1fr_auto]">
-          <div className="min-w-0 min-[900px]:row-span-2">
+        <div className="grid gap-5 max-[720px]:gap-3.5 min-[941px]:grid-cols-[2fr_minmax(335px,1fr)] min-[941px]:grid-rows-[auto_1fr_auto]">
+          <div className="min-w-0 min-[941px]:row-span-2">
             {entry.input ? (
               <StructureView key={entry.id} snapshots={snapshots} index={playback.index} speed={speed} />
             ) : (
@@ -115,13 +117,13 @@ export default function Visualizer({ algorithmId, setAlgorithmId, input, setInpu
               {snapshot.explanation}
             </p>
           </div>
-          <div className="min-w-0 min-[900px]:col-span-2 min-[900px]:row-start-3">
-            <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} />
+          <div className="min-w-0 min-[941px]:col-span-2 min-[941px]:row-start-3">
+            <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} onEdit={edit} />
           </div>
-          <div className="min-w-0 min-[900px]:col-start-2 min-[900px]:row-start-2">
+          <div className="min-w-0 min-[941px]:col-start-2 min-[941px]:row-start-2">
             <MetricsPanel entry={entry} snapshot={snapshot} index={playback.index} length={playback.length} />
           </div>
-          <div className="min-w-0 min-[900px]:col-start-2 min-[900px]:row-start-1">
+          <div className="min-w-0 min-[941px]:col-start-2 min-[941px]:row-start-1">
             <PseudocodePanel lines={entry.pseudocode} snapshots={snapshots} index={playback.index} />
           </div>
         </div>

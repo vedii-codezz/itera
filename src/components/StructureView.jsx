@@ -1,4 +1,4 @@
-import { useReducedMotion } from 'motion/react'
+import { useSettings } from '../settings/useSettings.js'
 import { useCallback, useMemo, useState } from 'react'
 import { layoutStructure } from './structureLayout.js'
 import StructureParticles from './StructureParticles.jsx'
@@ -53,7 +53,7 @@ const middle = ({ type, x, y, from, to, labelAt = 0.5 }) =>
  */
 export default function StructureView({ snapshots, index, speed = 1 }) {
   const [ref, width] = useWidth()
-  const reducedMotion = useReducedMotion()
+  const { reducedMotion } = useSettings()
   const layouts = useMemo(() => snapshots.map((s) => layoutStructure(s, width)), [snapshots, width])
   // The tallest step, so that the panels below do not jump.
   const height = useMemo(() => Math.max(...layouts.map((l) => l.height)), [layouts])

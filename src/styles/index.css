@@ -7,7 +7,8 @@
   --color-line: #3d616d; /* Cognitive Slate: borders, dividers, inactive particles. Never text */
   --color-muted: #8da9ad; /* Neural Mist: secondary text, particles */
   --color-text: #dbeae5; /* Synapse White: primary text */
-  --color-accent: #c8c793; /* the single highlight: compare, found, active step, focus, primary */
+  --color-accent: #c8c793; /* focus, primary, current line */
+  --color-active: #c8c793; /* what a step is looking at or moving */
 
   /* The /home hero and walkthrough use only these (the design guide). */
   --color-obsidian: #080a0b;
@@ -66,6 +67,52 @@ label:has(> input[type='radio']):hover {
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* The inner screens, with the values of the Itera Redesign Guide. */
+:root[data-lab] {
+  --color-bg: #0a0c0d; /* canvas */
+  --color-surface: #111416; /* panel */
+  --color-line: #5a686b;
+  --color-muted: #9daaa9;
+  --color-text: #f2f2eb;
+  --color-accent: #a5e5cf; /* action */
+  --color-active: #f1d78b;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+  --text-sm: 1rem; /* labels and explanations are 16px */
+  --text-sm--line-height: 1.5rem;
+  --radius-xl: 17px;
+}
+
+/* Content is 90% wide and at most 1370px; 94% up to 1160px, 92% up to 720px. */
+.lab-width {
+  width: 90%;
+  max-width: 1370px;
+  margin-inline: auto;
+}
+.lab-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-block: 20px;
+}
+@media (max-width: 1160px) {
+  .lab-width {
+    width: 94%;
+  }
+}
+@media (max-width: 720px) {
+  .lab-width {
+    width: 92%;
+  }
+  .lab-page {
+    gap: 14px;
+  }
+}
+/* Screen titles: 48 to 70px on a desktop. */
+:root[data-lab] h1:not(.sr-only) {
+  font-size: clamp(2.25rem, 5.5vw, 4.375rem);
+  line-height: 1.05;
 }
 
 /* Page headings. Unlayered, over the weight utilities: the face has one weight. */

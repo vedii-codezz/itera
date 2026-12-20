@@ -24,17 +24,9 @@ test('the reflection pauses off screen', async ({ page }) => {
   await page.setViewportSize({ width: page.viewportSize().width, height: 420 })
   await page.goto('/library/bubble')
   const button = page.getByRole('button', { name: 'Open in Visualizer' })
+  await button.scrollIntoViewIfNeeded()
   await expect.poll(() => drift(button)).toBe('running')
   await page.mouse.wheel(0, 4000)
   await expect(button).not.toBeInViewport()
   await expect.poll(() => drift(button)).toBe('paused')
-})
-
-test('a disabled button is dimmed, not see-through', async ({ page }) => {
-  await page.goto('/sketch')
-  const next = page.getByRole('button', { name: 'Next' })
-  while (await next.isEnabled()) await next.click()
-  await expect(next).toHaveCSS('opacity', '1')
-  await expect(next).toHaveCSS('color', 'rgb(141, 169, 173)') // --muted
-  await expect.poll(() => drift(next)).toBe('paused')
 })

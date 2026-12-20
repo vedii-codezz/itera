@@ -38,10 +38,10 @@ test('draws one bar per value, up to 48', () => {
 })
 
 test.each([
-  ['compare', 'fill-accent', 'compare'],
-  ['swap', 'fill-accent', 'swap'],
-  ['write', 'fill-accent', 'write'],
-  ['pivot', 'fill-accent', 'pivot'],
+  ['compare', 'fill-active', 'compare'],
+  ['swap', 'fill-active', 'swap'],
+  ['write', 'fill-active', 'write'],
+  ['pivot', 'fill-active', 'pivot'],
   ['sorted', 'fill-accent', 'check'],
   ['found', 'fill-accent', 'check'],
 ])('shows %s with its color and a non-color cue', (role, color, cue) => {

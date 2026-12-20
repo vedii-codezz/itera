@@ -31,7 +31,7 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
       await expectStill(page) // at rest before the step, whatever the preference
       const before = await draws(page)
       await page.getByRole('button', { name: 'Next' }).click()
-      await expect(page.getByText('Step 2 /')).toBeVisible()
+      await expect(page.locator('[data-position]', { hasText: /^2 \// })).toBeVisible()
       await expect.poll(() => draws(page)).toBeGreaterThan(before)
       await frames(page, 60) // longer than the 500 ms tween
       if (still) expect(await draws(page)).toBe(before + 1)

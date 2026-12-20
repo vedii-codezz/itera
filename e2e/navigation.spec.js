@@ -13,7 +13,6 @@ test('the top bar reaches every screen', async ({ page }) => {
   await page.goto('/visualizer')
   const screens = [
     ['Visualizer', '/visualizer', 'Visualizer'],
-    ['Input Studio', '/input', 'Input Studio'],
     ['Race Mode', '/race', 'Race Mode'],
     ['Library', '/library', 'Algorithm Library'],
     ['Approach Sketch', '/sketch', 'Approach Sketch'],

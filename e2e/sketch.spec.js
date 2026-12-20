@@ -24,6 +24,6 @@ test('suggests two pointers and steps through the container example', async ({ p
     await expect(caption).toHaveText(text)
   }
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled()
-  await page.getByRole('button', { name: 'Previous' }).click()
+  await page.getByRole('button', { name: 'Back' }).click()
   await expect(caption).toHaveText(captions.at(-2))
 })

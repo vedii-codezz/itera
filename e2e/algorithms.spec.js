@@ -19,11 +19,11 @@ for (const entry of algorithms.filter((a) => !FIRST.includes(a.id))) {
     await expect(page.getByRole('combobox', { name: 'Algorithm' })).toHaveValue(entry.id)
     await expect(current).toHaveText(line(0))
     for (const i of [1, 2]) {
-      await page.getByRole('button', { name: 'Step forward' }).click()
+      await page.getByRole('button', { name: 'Next' }).click()
       await expect(current).toHaveText(line(i))
       await expect(page.getByText(snapshots[i].explanation)).toBeVisible()
     }
-    await page.getByRole('button', { name: 'Step back' }).click()
+    await page.getByRole('button', { name: 'Back' }).click()
     await expect(current).toHaveText(line(1))
   })
 }
@@ -37,16 +37,16 @@ for (const entry of algorithms.filter((a) => a.input)) {
     await page.getByRole('button', { name: 'Largest' }).click()
     await page.getByRole('button', { name: 'Visualize' }).click()
     await expect(page.locator('[data-particles]')).toBeVisible()
-    await page.getByRole('group', { name: 'Speed' }).getByText('4x').click()
+    await page.getByRole('combobox', { name: 'Speed' }).selectOption('4')
 
-    await page.getByRole('slider', { name: 'Seek' }).evaluate((seek) => {
+    await page.getByRole('slider', { name: 'Timeline' }).evaluate((seek) => {
       window.__steps = [performance.now()]
       new MutationObserver(() => window.__steps.push(performance.now())).observe(seek, {
         attributeFilter: ['aria-valuetext'],
       })
     })
     await page.getByRole('button', { name: 'Play', exact: true }).click()
-    const total = Number(await page.getByRole('slider', { name: 'Seek' }).getAttribute('max'))
+    const total = Number(await page.getByRole('slider', { name: 'Timeline' }).getAttribute('max'))
     await page.waitForFunction((n) => window.__steps.length > n, Math.min(20, total))
     const steps = await page.evaluate(() => window.__steps)
     const slowest = Math.max(...steps.slice(1).map((time, i) => time - steps[i]))
@@ -70,8 +70,8 @@ for (const id of ['stack', 'singly-linked-list', 'hash-chaining', 'lcs', 'tree-t
   test(`${id} in the Visualizer has no serious axe violations`, async ({ page }) => {
     await page.goto(`/library/${id}`)
     await page.getByRole('button', { name: 'Open in Visualizer' }).click()
+    await page.getByRole('button', { name: 'Next' }).click()
     await page.getByRole('button', { name: 'Edit input' }).click()
-    await page.getByRole('button', { name: 'Step forward' }).click()
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id)).toEqual([])
   })

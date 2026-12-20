@@ -23,7 +23,7 @@ test('takes two to four sorts, and no other algorithm', async ({ page }) => {
 test('lanes run in step and the winner shows at the end', async ({ page }) => {
   const ids = ['bubble', 'merge', 'quick']
   const session = createRaceSession(presets[0].values, ids)
-  const seek = page.getByRole('slider', { name: 'Seek' })
+  const seek = page.getByRole('slider', { name: 'Timeline' })
 
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect.poll(async () => Number(await seek.inputValue())).toBeGreaterThanOrEqual(3)

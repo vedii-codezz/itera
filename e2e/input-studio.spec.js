@@ -17,7 +17,7 @@ test('valid input reaches the Visualizer', async ({ page }) => {
 for (const [name, text, error] of [
   ['empty', '', 'Enter at least one number.'],
   ['not a number', '1, abc', 'Value 2 ("abc") is not a whole number.'],
-  ['too many values', Array(49).fill(1).join(' '), 'Too many values: 49. The most is 48.'],
+  ['too many values', Array(19).fill(1).join(' '), 'Too many values: 19. The most is 18.'],
 ]) {
   test(`${name} input shows an error and stays`, async ({ page }) => {
     await values(page).fill(text)

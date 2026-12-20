@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 for (const [path, ready] of [
   ['/', 'Enter'],
   ['/home', 'Open Visualizer'],
-  ['/visualizer', 'Step forward'],
+  ['/visualizer', 'Next'],
   ['/input', 'Visualize'],
   ['/race', 'Edit input'],
   ['/library', 'Bubble Sort'],

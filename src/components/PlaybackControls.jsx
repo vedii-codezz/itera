@@ -1,80 +1,87 @@
-import { Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
-import { useId } from 'react'
+import { useEffect } from 'react'
 import { SPEEDS } from '../playback/playbackController.js'
 import { useShortcuts } from '../playback/useShortcuts.js'
-import MetallicButton from './MetallicButton.jsx'
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
-const iconButton = `grid size-10 place-items-center rounded-lg border border-line disabled:opacity-40 ${focusRing}`
+const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+const button = `min-h-11 min-w-16 rounded-lg border px-3 text-sm font-semibold disabled:opacity-40 ${ring}`
+const plain = `${button} border-line bg-bg`
 
 /**
+ * The shared player of the Visualizer, Race Mode and Approach Sketch.
+ *
  * @param {{playback: ReturnType<typeof import('../playback/usePlayback.js').usePlayback>,
- *          speed: number, onSpeedChange: (speed: number) => void}} props
+ *          speed: number, onSpeedChange: (speed: number) => void, onEdit?: () => void}} props
+ *        `onEdit` opens the input, for the E key.
  */
-export default function PlaybackControls({ playback, speed, onSpeedChange }) {
+export default function PlaybackControls({ playback, speed, onSpeedChange, onEdit }) {
   const { index, length, isPlaying, done, play, pause, stepForward, stepBack, restart, seek } = playback
-  const speedName = useId()
   const atStart = index === 0
-  const PlayIcon = isPlaying ? Pause : Play
-  const position = `Step ${index + 1} / ${length}`
+  const main = isPlaying ? 'Pause' : done && length > 1 ? 'Replay' : 'Play'
 
-  useShortcuts(playback)
+  useShortcuts(playback, { onEdit })
+
+  // A hidden tab does not play on.
+  useEffect(() => {
+    const hide = () => document.hidden && pause()
+    document.addEventListener('visibilitychange', hide)
+    return () => document.removeEventListener('visibilitychange', hide)
+  }, [pause])
+
+  const act = () => {
+    if (isPlaying) return pause()
+    if (done) restart()
+    play()
+  }
 
   return (
     <div role="group" aria-label="Playback controls" className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <div className="flex gap-2">
-        <button type="button" aria-label="Restart" onClick={restart} disabled={atStart} className={iconButton}>
-          <RotateCcw size={18} aria-hidden="true" />
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={restart} disabled={atStart} className={plain}>
+          Reset
         </button>
-        <button type="button" aria-label="Step back" onClick={stepBack} disabled={atStart} className={iconButton}>
-          <StepBack size={18} aria-hidden="true" />
+        <button type="button" onClick={stepBack} disabled={atStart} className={plain}>
+          Back
         </button>
-        <MetallicButton
-          size="icon"
-          aria-label={isPlaying ? 'Pause' : 'Play'}
-          onClick={isPlaying ? pause : play}
-          disabled={done}
-        >
-          <PlayIcon size={18} aria-hidden="true" />
-        </MetallicButton>
-        <button type="button" aria-label="Step forward" onClick={stepForward} disabled={done} className={iconButton}>
-          <StepForward size={18} aria-hidden="true" />
+        <button type="button" onClick={act} disabled={length < 2} className={`${button} border-accent bg-accent/15 text-accent`}>
+          {main}
+        </button>
+        <button type="button" onClick={stepForward} disabled={done} className={plain}>
+          Next
         </button>
       </div>
 
-      <div className="flex min-w-64 flex-1 items-center gap-3">
-        <span className="font-mono text-[14px] whitespace-nowrap tabular-nums">{position}</span>
+      {/* Above the buttons on a small screen. */}
+      <div className="flex min-w-48 flex-1 items-center gap-3 max-[720px]:order-first max-[720px]:basis-full">
         <input
           type="range"
           min="0"
           max={length - 1}
           value={index}
-          onChange={(event) => seek(Number(event.target.value))}
-          aria-label="Seek"
-          aria-valuetext={position}
-          className={`h-10 min-w-0 flex-1 accent-accent ${focusRing}`}
+          onChange={(event) => {
+            pause()
+            seek(Number(event.target.value))
+          }}
+          aria-label="Timeline"
+          aria-valuetext={`Step ${index + 1} of ${length}`}
+          className={`h-11 min-w-0 flex-1 accent-accent ${ring}`}
         />
+        <span data-position className="font-mono text-sm whitespace-nowrap tabular-nums">
+          {index + 1} / {length}
+        </span>
       </div>
 
-      <fieldset className="flex rounded-lg border border-line">
-        <legend className="sr-only">Speed</legend>
+      <select
+        aria-label="Speed"
+        value={speed}
+        onChange={(event) => onSpeedChange(Number(event.target.value))}
+        className={`min-h-11 rounded-lg border border-line bg-bg px-2 font-mono text-sm ${ring}`}
+      >
         {SPEEDS.map((value) => (
-          <label
-            key={value}
-            className="grid h-10 min-w-11 cursor-pointer place-items-center rounded-lg px-2 font-mono text-[14px] has-checked:bg-text has-checked:font-bold has-checked:text-bg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
-          >
-            <input
-              type="radio"
-              name={speedName}
-              value={value}
-              checked={speed === value}
-              onChange={() => onSpeedChange(value)}
-              className="sr-only"
-            />
+          <option key={value} value={value}>
             {value}x
-          </label>
+          </option>
         ))}
-      </fieldset>
+      </select>
     </div>
   )
 }

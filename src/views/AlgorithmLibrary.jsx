@@ -11,7 +11,7 @@ import NotFound from './NotFound.jsx'
 import MetallicButton from '../components/MetallicButton.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
-const page = 'mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4'
+const page = 'lab-width lab-page'
 const statuses = [
   ['all', 'All'],
   ['visualized', 'Visualized'],
@@ -49,7 +49,7 @@ export default function AlgorithmLibrary() {
 
   return (
     <div className={page}>
-      <h1 className="text-2xl font-semibold">Algorithm Library</h1>
+      <h1>Algorithm Library</h1>
       <div className="grid gap-4 min-[900px]:grid-cols-[15rem_1fr] min-[900px]:items-start">
         <CategoryTree entries={catalog} {...{ category, subcategory }} onSelect={(c, s) => setPlace([c, s])} />
         <div className="flex min-w-0 flex-col gap-4">
@@ -197,7 +197,7 @@ function Heading({ name, entry }) {
     <>
       {back}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold text-text">{name}</h1>
+        <h1 className="text-text">{name}</h1>
         <Badge status={entry.status} />
       </div>
       <p className="text-sm text-muted">
