@@ -30,7 +30,7 @@ function Lane({ lane, tick, hasAux, speed, input }) {
       className="flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface p-4"
     >
       <div className="flex min-h-14 flex-wrap content-start items-baseline justify-between gap-x-2">
-        <h2 id={titleId} className="font-semibold">
+        <h2 id={titleId} className="!font-sans font-semibold">
           {nameOf(lane.algorithmId)}
         </h2>
         <p className="font-mono text-sm text-muted">{lane.run.length} steps</p>
@@ -41,7 +41,7 @@ function Lane({ lane, tick, hasAux, speed, input }) {
           </p>
         )}
       </div>
-      <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} input={input} />
+      <Bars snapshot={snapshot} hasAux={hasAux} speed={speed} input={input} plot={140} />
       {/* Room for two lines, so that the counts of all lanes stay level. */}
       <p data-action className="min-h-12 text-sm">
         {snapshot.explanation}
@@ -190,8 +190,8 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
         {best && `${summary('comparisons')} ${summary('writes')}`}
       </p>
       <p className="text-sm text-muted">Steps are animation events, not CPU time.</p>
-      {/* On a phone the player stays at the foot of the screen; the result is above it in the page. */}
-      <div className="max-[720px]:sticky max-[720px]:bottom-0 max-[720px]:z-10 max-[720px]:border-t max-[720px]:border-line max-[720px]:bg-bg max-[720px]:py-2">
+      {/* The player stays at the foot of the screen; the result is above it in the page. */}
+      <div className="sticky bottom-0 z-10 border-t border-line bg-bg py-2">
         <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} onEdit={edit} />
       </div>
     </div>

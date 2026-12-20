@@ -306,7 +306,7 @@ The wireframe shows the `/input` screen. The same content is also a panel on `/v
 - A lane: name and total steps, "Finished", the chart, the action sentence, then comparisons, writes and steps so far. All lanes share one scale and zero line.
 - One player under the group. A finished lane stays on its last frame; seeking back restores it.
 - At the end the sorts tied for the fewest comparisons and for the fewest writes are named. "Steps are animation events, not CPU time."
-- Up to 720px the lanes stack and the player stays at the foot of the screen.
+- The player stays at the foot of the screen; up to 720px the lanes stack.
 - "Add to Race" in the Library replaces the last lane when three are taken.
 
 ### Algorithm Library
