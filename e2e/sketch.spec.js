@@ -51,6 +51,9 @@ for (const [name, width, height] of [['360x800', 360, 800], ['800x360', 800, 360
     await page.getByRole('button', { name: /Answer/ }).click()
     await expect(page.locator('[data-cell]')).toHaveCount(8)
     await expect(page.locator('[data-second]').last()).toHaveText('-132')
+    // No sign or digit spills out of its cell: the row scrolls instead.
+    const spilled = await page.locator('[data-cell] span').evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent))
+    expect(spilled).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
     // The last cell can be reached by scrolling the row itself.
     await page.locator('[data-cell="7"]').scrollIntoViewIfNeeded()

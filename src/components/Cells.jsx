@@ -1,6 +1,6 @@
 // The row of indexed cells of a worked pattern, with pointer labels above and an optional second row.
 
-const box = 'flex h-11 items-center justify-center rounded-lg border font-mono text-[16px] tabular-nums'
+const box = 'flex h-11 items-center justify-center rounded-lg border px-0.5 font-mono text-[16px] tabular-nums'
 
 /** @param {{values: number[], frame: import('../data/walks.js').Frame, rowName?: string}} props */
 export default function Cells({ values, frame, rowName }) {
@@ -20,7 +20,7 @@ export default function Cells({ values, frame, rowName }) {
               data-cell={i}
               data-active={active || undefined}
               data-dim={dim || undefined}
-              className="flex w-8 flex-col gap-1 text-center sm:w-14"
+              className="flex min-w-8 flex-col gap-1 text-center sm:min-w-14"
             >
               <span data-pointer className="h-5 font-mono text-sm whitespace-nowrap text-active">
                 {frame.pointers[i]}

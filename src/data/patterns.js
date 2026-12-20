@@ -187,7 +187,7 @@ export const patterns = [
     examples: [
       {
         name: 'Best window of a fixed width',
-        keywords: [],
+        keywords: ['window of size', 'fixed size', 'of size k', 'consecutive'],
       },
       {
         name: 'Longest Substring Without Repeating Characters',
