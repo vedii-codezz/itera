@@ -98,6 +98,13 @@ Each task fits one sitting. Do milestones in order.
 - [x] Batch e: tree traversals and BST insert
 - [x] Batch f: breadth-first search, depth-first search and Dijkstra
 
+## Redesign of the inner screens (Itera Redesign Guide)
+- [x] 1. Foundations: scoped styles, header with Keys and Settings, shared player, input dialog, with tests
+- [ ] 2. Visualizer
+- [ ] 3. Race Mode
+- [ ] 4. Library
+- [ ] 5. Approach Sketch
+
 ## Later (not MVP)
 - [ ] AI tutor
 - [ ] Quizzes

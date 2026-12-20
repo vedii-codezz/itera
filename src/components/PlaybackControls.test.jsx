@@ -39,26 +39,30 @@ afterEach(() => {
 })
 
 const find = (selector) => container.querySelector(selector)
-const button = (name) => find(`button[aria-label="${name}"]`)
+const button = (name) => [...container.querySelectorAll('button')].find((b) => b.textContent === name)
 const click = (element) => act(() => element.click())
-const disabled = () => ['Restart', 'Step back', 'Play', 'Step forward'].map((name) => button(name)?.disabled)
+const disabled = () => [...container.querySelectorAll('button')].map((b) => b.disabled)
 const press = (key, target = document.body, extra = {}) => {
   const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra })
   act(() => void target.dispatchEvent(event))
   return event
 }
-const step = () => container.textContent.match(/Step (\d+) \/ 4/)[1]
+const step = () => find('[data-position]').textContent.split(' / ')[0]
 
 test('disables what cannot act at the start and at the end', () => {
   expect(disabled()).toEqual([true, true, false, false])
-  for (let i = 0; i < 3; i++) click(button('Step forward'))
+  for (let i = 0; i < 3; i++) click(button('Next'))
   expect(step()).toBe('4')
-  expect(disabled()).toEqual([false, false, true, true])
+  expect(disabled()).toEqual([false, false, false, true])
+  // At the end Play replays from the first step.
+  click(button('Replay'))
+  expect(step()).toBe('1')
+  expect(button('Pause')).not.toBeNull()
 })
 
 test('space plays and pauses, arrows step', () => {
   expect(press(' ').defaultPrevented).toBe(true)
-  expect(button('Pause')).not.toBeNull()
+  expect(button('Pause')).toBeDefined()
   act(() => scheduler.advance(STEP_MS))
   expect(step()).toBe('2')
   press(' ')
@@ -75,13 +79,32 @@ test.each(['input[type="text"]', 'select'])('ignores shortcuts in %s', (selector
   expect(button('Play')).not.toBeNull()
 })
 
-test('leaves space to a focused button and arrows to a speed radio', () => {
-  expect(press(' ', button('Step forward')).defaultPrevented).toBe(false)
-  expect(press('ArrowRight', find('input[type="radio"]')).defaultPrevented).toBe(false)
+test('leaves space to a focused button and arrows to the slider', () => {
+  expect(press(' ', button('Next')).defaultPrevented).toBe(false)
+  expect(press('ArrowRight', find('input[type="range"]')).defaultPrevented).toBe(false)
   press('ArrowRight', document.body, { ctrlKey: true })
   press(' ', document.body, { repeat: true })
   expect(step()).toBe('1')
-  expect(button('Play')).not.toBeNull()
+  expect(button('Play')).toBeDefined()
+})
+
+test('R resets, and keys wait while a dialog is open', () => {
+  press('ArrowRight')
+  press('r')
+  expect(step()).toBe('1')
+  const dialog = document.body.appendChild(document.createElement('dialog'))
+  dialog.setAttribute('open', '')
+  press('ArrowRight')
+  expect(step()).toBe('1')
+  dialog.remove()
+})
+
+test('a hidden tab pauses', () => {
+  click(button('Play'))
+  Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+  act(() => void document.dispatchEvent(new Event('visibilitychange')))
+  expect(button('Play')).toBeDefined()
+  delete document.hidden
 })
 
 test('seeks with the slider', () => {
@@ -92,13 +115,16 @@ test('seeks with the slider', () => {
     slider.dispatchEvent(new Event('input', { bubbles: true }))
   })
   expect(step()).toBe('3')
-  expect(slider.getAttribute('aria-valuetext')).toBe('Step 3 / 4')
+  expect(slider.getAttribute('aria-valuetext')).toBe('Step 3 of 4')
 })
 
-test('offers the five speeds and reports the chosen one', () => {
-  const radios = [...container.querySelectorAll('input[type="radio"]')]
-  expect(radios.map((r) => r.value)).toEqual(['0.25', '0.5', '1', '2', '4'])
-  expect(radios[2].checked).toBe(true)
-  click(radios[4])
+test('offers the six speeds and reports the chosen one', () => {
+  const menu = find('select[aria-label="Speed"]')
+  expect([...menu.options].map((o) => o.value)).toEqual(['0.25', '0.5', '1', '1.5', '2', '4'])
+  expect(menu.value).toBe('1')
+  act(() => {
+    menu.value = '4'
+    menu.dispatchEvent(new Event('change', { bubbles: true }))
+  })
   expect(speeds).toEqual([4])
 })

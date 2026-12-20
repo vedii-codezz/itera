@@ -4,16 +4,16 @@ const STEPS = 30
 const STEP_BUDGET_MS = 500 // a step lasts 150 ms at 4x
 const LONG_TASK_MS = 200
 
-test('stays responsive with 48 values at 4x', async ({ page }, info) => {
+test('stays responsive with 18 values at 4x', async ({ page }, info) => {
   await page.goto('/input')
-  const values = Array.from({ length: 48 }, (_, i) => 48 - i)
+  const values = Array.from({ length: 18 }, (_, i) => 18 - i)
   await page.getByRole('textbox', { name: /^Values/ }).fill(values.join(' '))
   await page.getByRole('button', { name: 'Visualize' }).click()
   await expect(page.locator('[data-particles]')).toBeVisible()
-  await page.getByRole('group', { name: 'Speed' }).getByText('4x').click()
+  await page.getByRole('combobox', { name: 'Speed' }).selectOption('4')
 
   // Record, in the page, when each step appears and every long task from here on.
-  await page.getByRole('slider', { name: 'Seek' }).evaluate((seek) => {
+  await page.getByRole('slider', { name: 'Timeline' }).evaluate((seek) => {
     window.__steps = [performance.now()]
     window.__long = []
     new MutationObserver(() => window.__steps.push(performance.now())).observe(seek, {

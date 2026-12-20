@@ -73,13 +73,31 @@ All faces are self-hosted with `@fontsource`, latin subset, `font-display: swap`
 | UI and body text; navigation is Medium | Inter (`--font-sans`) |
 | Algorithm labels, values, pseudocode, metrics | JetBrains Mono (`--font-mono`) |
 
+## Inner screens (Itera Redesign Guide)
+Visualizer, Input Studio, Race Mode, Algorithm Library and Approach Sketch. `AppShell` marks `<html data-lab>` on them; the Splash and Landing pages keep their own look.
+
+| Variable | Hex | Use |
+|---|---|---|
+| `--color-bg` | `#0A0C0D` | Canvas |
+| `--color-surface` | `#111416` | Panels, header |
+| `--color-text` | `#F2F2EB` | Text |
+| `--color-accent` | `#A5E5CF` | Action, focus, current line |
+| `--color-active` | `#F1D78B` | What a step compares or moves |
+| `--color-line` | `#5A686B` | Borders |
+| `--color-muted` | `#9DAAA9` | Secondary text, bars at rest |
+
+- Type: Instrument Serif titles (48 to 70px on a desktop), Inter at 16px, DM Mono for code and values.
+- Grid: content 90% wide, at most 1370px; panel radius 17px; gutters 20px; header 76px.
+- Up to 1160px: 94% wide. Up to 940px: the links move to a second row and scroll sideways inside it, and the chart stacks above the details. Up to 720px: 92% wide, 14px gaps.
+
 ## Layout
-- Top bar: logo, Visualizer, Input Studio, Race Mode, Approach Sketch, Library.
-- The nav label "Library" means the Algorithm Library.
-- The links are a `GooeyNav` (below): the current one sits on an `accent` pill. Below 640px the links collapse behind a menu button; Escape or choosing a link closes it.
-- Desktop: Visualizer left (about 2/3), Pseudocode Panel and Metrics Panel right.
-- Below about 900px: single column (Visualizer, Playback Controls, Metrics Panel, Pseudocode Panel).
+- Header: the Itera mark (to `/home`), Visualizer, Race Mode, Library, Approach Sketch (a `GooeyNav`), then Keys and Settings, which open dialogs.
+- Input Studio is not in the header: it is the "Edit input" dialog of the Visualizer and Race Mode, and `/input` still opens it as a screen.
+- Desktop: the chart about two thirds, the inspector at least 335px.
 - 4/8px spacing scale.
+
+## Settings
+Solid bars, Show bar values, Reduce motion (from the device until chosen), kept in `localStorage` under `itera-settings`. Solid bars are also what shows when particles cannot be drawn.
 
 ## Key screens
 | Screen | Purpose |
@@ -97,14 +115,14 @@ All faces are self-hosted with `@fontsource`, latin subset, `font-display: swap`
 | Component | Style |
 |---|---|
 | Buttons | Primary = `MetallicButton`: `surface` face, `text` label, a 2px rim from `muted` to `text` with a slow reflection, pill shape, at least 44px tall. Secondary = 8px radius, `line` outline (`muted` on `surface`); hover `accent` border; disabled 40% opacity. Focus: 2px `accent` ring. A disabled primary has a flat `line` rim and a `muted` label |
-| Primary actions | "Open visualizer", "Enter", Play, "Visualize", "Open in Visualizer", "Add to Race", "Next" on Approach Sketch |
+| Primary actions | "Visualize", "Open in Visualizer", "Add to Race" |
 | Reflection | Still with reduced motion, off screen, in a hidden tab, when disabled, and without hardware WebGL |
 | Icon buttons | Lucide icons, 40px minimum hit area, `aria-label` |
 | Cards | `surface`, 1px `line` border, 12px radius, 16px padding, no shadow. Spacing steps: 4, 8, 12, 16, 24, 32px |
 | Inputs | 1px border, visible focus ring, error text below with an icon |
-| Speed control | Segmented: 0.25x, 0.5x, 1x, 2x, 4x; the chosen one is filled and bold |
-| Seek | Slider next to a "Step 12 / 48" counter |
-| Shortcuts | Space = play/pause, Left/Right = step. Ignored with a modifier key, while typing and on a select. Space is also left to a focused button or link, arrows to a speed radio |
+| Speed control | A menu: 0.25x, 0.5x, 1x, 1.5x, 2x, 4x. 1x is 710ms a step, 2400ms in Approach Sketch |
+| Timeline | A slider with "12 / 48" beside it; dragging pauses; above the buttons up to 720px |
+| Shortcuts | Space = play, pause or replay; Left/Right = step; R = reset; E = edit input; Esc = close. Ignored with a modifier key, in a dialog, while typing and on a select. Space is left to a focused button, arrows to a slider |
 | Bars | Particles under SVG (see Visualizer bars); value labels when space allows; negative values go below a zero baseline |
 | Code line | Active line: background tint, `text` left bar, ">" marker and bold. Long lines wrap. A step without a valid line keeps the previous one |
 
@@ -133,7 +151,7 @@ All faces are self-hosted with `@fontsource`, latin subset, `font-display: swap`
 | Colours | Pill `accent` with `bg` text; inactive `muted`; hover and focus text `text`; hover highlight `line`; frame edge `line`; focus ring `accent` |
 | Motion | The pill travels as droplets, 500 ms. With reduced motion, or without hardware WebGL, it jumps. Nothing draws while at rest or in a hidden tab |
 | No item | On unknown addresses no item is marked and there is no pill. `/home` has its own bar |
-| Phones (below 640px) | Behind the Menu button; the items wrap. Tap targets 44px |
+| Phones (up to 940px) | A second row that scrolls sideways, the current link kept in view. Tap targets 44px |
 | No WebGL2 | A plain `accent` pill behind the current item |
 
 ## Landing page

@@ -40,7 +40,7 @@ const alerts = () => [...container.querySelectorAll('[role="alert"]')].map((a) =
 test('starts from the applied input, with a count and a preview', () => {
   show()
   expect(text().value).toBe(presets[0].values.join(', '))
-  expect(container.textContent).toContain('12 / 48')
+  expect(container.textContent).toContain('12 / 18')
   expect(container.querySelectorAll('[data-preview] rect')).toHaveLength(12)
 })
 

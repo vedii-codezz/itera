@@ -11,13 +11,13 @@ for (const id of ['bubble', 'binary-search', 'kadane']) {
   test(`${entry.name}: play, step, change speed and follow the pseudocode`, async ({ page }) => {
     await page.goto('/visualizer')
     await page.getByRole('combobox', { name: 'Algorithm' }).selectOption(id)
-    const seek = page.getByRole('slider', { name: 'Seek' })
+    const seek = page.getByRole('slider', { name: 'Timeline' })
     const metrics = page.getByRole('region', { name: 'Metrics' })
     const code = page.getByRole('region', { name: 'Pseudocode' })
 
     // The highlighted line and the metrics are the ones of the step shown.
     async function expectStep(index) {
-      await expect(seek).toHaveAttribute('aria-valuetext', `Step ${index + 1} / ${snapshots.length}`)
+      await expect(seek).toHaveAttribute('aria-valuetext', `Step ${index + 1} of ${snapshots.length}`)
       await expect(code.locator('[aria-current="step"] code')).toHaveText(entry.pseudocode[snapshots[index].line], {
         useInnerText: false,
       })
@@ -30,17 +30,16 @@ for (const id of ['bubble', 'binary-search', 'kadane']) {
     await page.getByRole('button', { name: 'Pause', exact: true }).click()
     await expectStep(Number(await seek.inputValue()))
 
-    await page.getByRole('button', { name: 'Restart' }).click()
+    await page.getByRole('button', { name: 'Reset' }).click()
     const last = Math.min(8, snapshots.length - 1)
     for (let i = 1; i <= last; i++) {
-      await page.getByRole('button', { name: 'Step forward' }).click()
+      await page.getByRole('button', { name: 'Next' }).click()
       await expectStep(i)
     }
-    await page.getByRole('button', { name: 'Step back' }).click()
+    await page.getByRole('button', { name: 'Back' }).click()
     await expectStep(last - 1)
 
-    await page.getByRole('group', { name: 'Speed' }).getByText('4x').click()
-    await expect(page.getByRole('radio', { name: '4x' })).toBeChecked()
+    await page.getByRole('combobox', { name: 'Speed' }).selectOption('4')
     await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect.poll(async () => Number(await seek.inputValue())).toBeGreaterThanOrEqual(last) // the step back left it at last - 1
   })

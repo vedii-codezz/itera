@@ -1,6 +1,7 @@
 import { CircleCheck, Pencil, Trophy } from 'lucide-react'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import Bars from '../components/Bars.jsx'
+import Dialog from '../components/Dialog.jsx'
 import InputStudio from '../components/InputStudio.jsx'
 import { LABELS } from '../components/metricLabels.js'
 import PlaybackControls from '../components/PlaybackControls.jsx'
@@ -10,6 +11,7 @@ import { usePlayback } from '../playback/usePlayback.js'
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 // Particles for all lanes together; each lane gets an equal share, so four lanes draw fewer each.
 const RACE_PARTICLES = 24000
+const STEP_MS = 710 // at 1x (the Redesign Guide)
 
 function Lane({ lane, tick, won, hasAux, speed, budget }) {
   const titleId = useId()
@@ -66,15 +68,17 @@ function Lane({ lane, tick, won, hasAux, speed, budget }) {
 // `ids` is held by App, so that the Algorithm Library can add a lane.
 export default function RaceMode({ input, setInput, ids, setIds }) {
   const [editing, setEditing] = useState(false)
-  const editButton = useRef(null)
-  const studioId = useId()
 
   // The same session between renders: a new one would reset playback.
   const session = useMemo(() => createRaceSession(input.values, ids), [input, ids])
   // One value for every lane, so that their baselines line up.
   const hasAux = useMemo(() => session.lanes.some(({ run }) => run.some((s) => s.aux)), [session])
-  const playback = usePlayback(session.timeline)
-  const { setSpeed } = playback
+  const playback = usePlayback(session.timeline, { stepMs: STEP_MS })
+  const { setSpeed, pause } = playback
+  const edit = useCallback(() => {
+    pause()
+    setEditing(true)
+  }, [pause])
   // Kept here, so that it survives a new session (which starts at 1x).
   const [speed, chooseSpeed] = useState(1)
   useEffect(() => setSpeed(speed), [setSpeed, speed])
@@ -87,7 +91,7 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
     setIds(racers.map((a) => a.id).filter((other) => (other === id ? !ids.includes(id) : ids.includes(other))))
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4">
+    <div className="lab-width lab-page">
       <h1 className="sr-only">Race Mode</h1>
       <div className="flex flex-wrap items-center gap-4">
         <fieldset className="flex flex-wrap items-center gap-x-4 text-sm">
@@ -108,10 +112,8 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
         <p className="text-sm">Input: {input.name}</p>
         <button
           type="button"
-          ref={editButton}
-          aria-expanded={editing}
-          aria-controls={studioId}
-          onClick={() => setEditing(!editing)}
+          aria-haspopup="dialog"
+          onClick={edit}
           className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-line px-3 text-sm ${focusRing}`}
         >
           <Pencil size={16} aria-hidden="true" />
@@ -121,20 +123,20 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
       <p className="text-sm text-muted">
         Pick at least {MIN_LANES}. Only the sorting algorithms are offered: Race Mode compares sorts.
       </p>
-      <div id={studioId} hidden={!editing}>
-        {editing && (
+      {editing && (
+        <Dialog title="Edit input" onClose={() => setEditing(false)}>
           <InputStudio
             applied={input}
             // A sorting entry, so there is no target field.
             entry={racers[0]}
+            onCancel={() => setEditing(false)}
             onApply={(next) => {
               setInput(next)
               setEditing(false)
-              editButton.current.focus()
             }}
           />
-        )}
-      </div>
+        </Dialog>
+      )}
 
       <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(17rem,100%),1fr))]">
         {session.lanes.map((lane) => (
@@ -153,7 +155,7 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
       <p className="text-sm text-muted">
         A step is one snapshot, not equal CPU time: compare the counts, not only who finishes first.
       </p>
-      <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} />
+      <PlaybackControls playback={playback} speed={speed} onSpeedChange={chooseSpeed} onEdit={edit} />
     </div>
   )
 }

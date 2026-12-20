@@ -36,7 +36,7 @@ export function stepMotion(previous, next) {
 }
 
 // At rest muted; every highlighted role is the accent, and is told apart by its spread and its marker.
-const colorOf = (role) => (role === 'default' ? 'muted' : 'accent')
+const colorOf = (role) => (role === 'default' ? 'muted' : role === 'sorted' || role === 'found' ? 'accent' : 'active')
 // Highlighted bars spread sideways; never up or down, which would change the value read.
 const SPREAD = { compare: 1.5, swap: 3, write: 3, pivot: 2, found: 2, sorted: 0.5 }
 
@@ -60,7 +60,7 @@ function places(view, snapshot, color) {
   view.buffers.forEach((buffer, n) => {
     const { start } = snapshot.aux[n]
     buffer.bars.forEach((bar, i) => {
-      const name = bar.used ? 'line' : bar.next && buffer.label !== 'key' ? 'accent' : 'muted'
+      const name = bar.used ? 'line' : bar.next && buffer.label !== 'key' ? 'active' : 'muted'
       found.set(`aux${start + i}`, column(bar, color(name)))
     })
   })

@@ -39,13 +39,12 @@ const render = (path) =>
 const click = (element) => act(() => element.click())
 const byText = (selector, text) => [...container.querySelectorAll(selector)].find((e) => e.textContent === text)
 const current = () => [...container.querySelectorAll('nav a[aria-current="page"]')].map((a) => a.textContent)
-const menu = () => container.querySelector('button[aria-label="Menu"]')
 
 test.each([
   ['/', 'IteraAn interactive algorithm labEnter', []],
   ['/home', 'Watch each comparison', []],
   ['/visualizer', 'Edit input', ['Visualizer']],
-  ['/input', 'Values (integers', ['Input Studio']],
+  ['/input', 'Values (integers', []],
   ['/race', 'Only the sorting algorithms are offered', ['Race Mode']],
   ['/sketch', 'Pattern', ['Approach Sketch']],
   ['/library', 'Algorithm Library', ['Library']],
@@ -66,28 +65,24 @@ test('the skip link points at the main content', async () => {
   expect(container.querySelector(skip.getAttribute('href')).tagName).toBe('MAIN')
 })
 
-test('the menu opens, and closes on a link or Escape', async () => {
+test('the top bar has four links, Keys and Settings', async () => {
   await render('/library')
-  click(menu())
-  expect(menu().getAttribute('aria-expanded')).toBe('true')
-  click(byText('nav a', 'Race Mode'))
-  expect(menu().getAttribute('aria-expanded')).toBe('false')
-  expect(current()).toEqual(['Race Mode'])
-
-  click(menu())
-  act(() => void byText('nav a', 'Library').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
-  expect(menu().getAttribute('aria-expanded')).toBe('false')
-  expect(document.activeElement).toBe(menu())
+  expect([...container.querySelectorAll('nav a')].map((a) => a.textContent)).toEqual(['Visualizer', 'Race Mode', 'Library', 'Approach Sketch'])
+  click(byText('button', 'Keys'))
+  expect(container.querySelector('dialog').textContent).toContain('Reset playback')
+  click(byText('button', 'Close'))
+  click(byText('button', 'Settings'))
+  expect(container.querySelectorAll('dialog input[type="checkbox"]')).toHaveLength(3)
 })
 
-test('Input Studio hands its input to the Visualizer, which keeps it', async () => {
+test('the input dialog hands its input to the Visualizer, which keeps it', async () => {
   await render('/visualizer')
   const select = () => container.querySelector('select')
   act(() => {
     select().value = 'binary-search'
     select().dispatchEvent(new Event('change', { bubbles: true }))
   })
-  click(byText('nav a', 'Input Studio'))
+  click(byText('button', 'Edit input'))
   // The chosen algorithm comes along, so its target can be set.
   expect(container.textContent).toContain('Target (Binary Search only)')
   click(byText('button', 'Small'))
@@ -100,7 +95,6 @@ test('Input Studio hands its input to the Visualizer, which keeps it', async () 
     expect(container.querySelectorAll('[data-bar]')).toHaveLength(5)
   }
   check()
-  expect(document.activeElement).toBe(container.querySelector('main'))
   click(byText('nav a', 'Race Mode'))
   click(byText('nav a', 'Visualizer'))
   check()

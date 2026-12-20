@@ -51,7 +51,7 @@ test('shows the winner only at the end, and restart clears it', () => {
   expect(lanes().every((l) => l.textContent.includes('Finished in'))).toBe(true)
   expect(container.querySelectorAll('[data-winner]')).toHaveLength(1)
   expect(container.querySelector('[aria-live="polite"]').textContent).toContain('Winner:')
-  act(() => container.querySelector('button[aria-label="Restart"]').click())
+  act(() => [...container.querySelectorAll('button')].find((b) => b.textContent === 'Reset').click())
   expect(container.querySelector('[data-winner]')).toBeNull()
   expect(container.textContent).not.toContain('Finished in')
 })

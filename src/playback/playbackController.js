@@ -1,6 +1,6 @@
 /** Duration of one step at 1x, in milliseconds. TODO: tune. */
 export const STEP_MS = 600
-export const SPEEDS = [0.25, 0.5, 1, 2, 4]
+export const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4]
 
 // Wrapped, because browsers reject setTimeout called as another object's method.
 const timers = {
@@ -12,9 +12,9 @@ const timers = {
  * Moves an index over a finished run. Holds no algorithm logic and no React.
  *
  * @param {readonly import('../engine/types.js').Snapshot[]} snapshots at least one
- * @param {{scheduler?: {setTimeout: Function, clearTimeout: Function}}} [options]
+ * @param {{scheduler?: {setTimeout: Function, clearTimeout: Function}, stepMs?: number}} [options]
  */
-export function createPlayback(snapshots, { scheduler = timers } = {}) {
+export function createPlayback(snapshots, { scheduler = timers, stepMs = STEP_MS } = {}) {
   const length = snapshots.length
   if (length === 0) throw new Error('Playback needs at least one snapshot.')
 
@@ -39,7 +39,7 @@ export function createPlayback(snapshots, { scheduler = timers } = {}) {
 
   function schedule(speed = state.speed) {
     cancel()
-    timer = scheduler.setTimeout(tick, STEP_MS / speed)
+    timer = scheduler.setTimeout(tick, stepMs / speed)
   }
 
   function tick() {

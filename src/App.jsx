@@ -34,8 +34,8 @@ export default function App() {
     document.getElementById('main').focus()
   }
   const studio = (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4">
-      <h1 className="text-2xl font-semibold">Input Studio</h1>
+    <div className="lab-width lab-page">
+      <h1>Input Studio</h1>
       {entry.input ? (
         <StructureInput
           key={entry.input}

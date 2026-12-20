@@ -34,18 +34,18 @@ const set = (element, value, type) =>
   })
 const select = () => container.querySelector('select')
 
-test('Next, Previous, Restart and the step list move through the keyframes', () => {
+test('Next, Back, Reset and the step list move through the keyframes', () => {
   const list = captions('two-pointers')
   expect(caption()).toBe(list[0])
-  expect(button('Previous').disabled).toBe(true)
+  expect(button('Back').disabled).toBe(true)
   click('Next')
   expect(caption()).toBe(list[1])
   expect(current()).toBe(`2.${list[1]}`)
-  click('Previous')
+  click('Back')
   expect(caption()).toBe(list[0])
   click(`4.${list[3]}`)
   expect(caption()).toBe(list[3])
-  click('Restart')
+  click('Reset')
   expect(caption()).toBe(list[0])
 })
 
@@ -57,14 +57,14 @@ test('arrow keys step, but not while typing', () => {
   expect(current()).toContain('2.')
 })
 
-test('auto-play advances slowly and stops at the last step', () => {
+test('play advances slowly, stops at the last step and offers a replay', () => {
   vi.useFakeTimers()
-  click('Auto-play')
+  click('Play')
   act(() => vi.advanceTimersByTime(2000))
   expect(current()).toContain('1.')
   act(() => vi.advanceTimersByTime(60000))
   expect(current()).toContain(`${captions('two-pointers').length}.`)
-  expect(button('Auto-play').disabled).toBe(true)
+  expect(button('Replay')).toBeDefined()
 })
 
 test('pasted text only suggests; choosing the pattern restarts at step 1', () => {

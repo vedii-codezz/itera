@@ -124,9 +124,9 @@ Roles: `compare`, `swap`, `write`, `pivot`, `pointer`, `range`, `sorted`, `found
 | `length` | number | Snapshots in the run (longest lane in Race Mode) |
 | `isPlaying` | boolean | False at the end |
 | `done` | boolean | True when `index` is the last one |
-| `speed` | `0.25 \| 0.5 \| 1 \| 2 \| 4` | Multiplier |
+| `speed` | `0.25 \| 0.5 \| 1 \| 1.5 \| 2 \| 4` | Multiplier |
 
-Step duration at 1x: `STEP_MS` = 600 ms, in `src/playback/playbackController.js`. A step takes `STEP_MS / speed`. TODO: tune.
+Step duration at 1x: 710 ms in the Visualizer and Race Mode, 2400 ms in Approach Sketch, and `STEP_MS` = 600 ms (the default, used by the Landing page's demo). A step takes that time divided by `speed`.
 
 Behavior (assumed, please confirm):
 - Reaching the last Snapshot pauses. `play` then does nothing; use `restart` first.
@@ -146,7 +146,7 @@ Behavior (assumed, please confirm):
 |---|---|---|
 | `id` | string | |
 | `name` | string | |
-| `values` | number[] | Up to 48 integers |
+| `values` | number[] | 2 to 18 integers from -99 to 99 |
 | `target` | number | Used by Binary Search; same range as values |
 
 The 8 presets (fixed values, so runs are repeatable):
@@ -176,7 +176,7 @@ The 8 presets (fixed values, so runs are repeatable):
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,
  *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */
 /** @typedef {{snapshots: readonly Snapshot[], truncated: boolean}} RunResult */
-/** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|2|4, done: boolean}} PlaybackState */
+/** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|1.5|2|4, done: boolean}} PlaybackState */
 /** @typedef {{input: number[], lanes: {algorithmId: string, run: readonly Snapshot[]}[],
  *             timeline: readonly Snapshot[]}} RaceSession */
 /** @typedef {{id: string, name: string, values: number[], target: number}} Preset */

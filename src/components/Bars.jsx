@@ -1,5 +1,6 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useCallback, useState } from 'react'
+import { useSettings } from '../settings/useSettings.js'
 import BarParticles from './BarParticles.jsx'
 import { layoutBars } from './barsLayout.js'
 import { useWidth } from './useWidth.js'
@@ -7,11 +8,11 @@ import { useWidth } from './useWidth.js'
 // Written out in full so Tailwind can find the class names.
 const FILL = {
   default: 'fill-muted',
-  swap: 'fill-accent',
-  write: 'fill-accent',
-  compare: 'fill-accent',
-  pivot: 'fill-accent',
-  pointer: 'fill-accent',
+  swap: 'fill-active',
+  write: 'fill-active',
+  compare: 'fill-active',
+  pivot: 'fill-active',
+  pointer: 'fill-active',
   sorted: 'fill-accent',
   found: 'fill-accent',
 }
@@ -50,7 +51,7 @@ function Marker({ role, x, y }) {
  */
 export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 16000 }) {
   const [ref, width] = useWidth()
-  const reducedMotion = useReducedMotion()
+  const { reducedMotion, solidBars, showValues } = useSettings()
   const transition = { duration: reducedMotion ? 0 : 0.12 } // shorter than a step at 4x
   const view = layoutBars(snapshot, width, { hasAux })
   const clamp = (x) => Math.min(Math.max(x, 22), width - 22)
@@ -58,7 +59,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
   const [renderer, setRenderer] = useState(() => (window.WebGL2RenderingContext ? 'loading' : 'failed'))
   const onReady = useCallback(() => setRenderer((now) => (now === 'failed' ? now : 'ready')), [])
   const onError = useCallback(() => setRenderer('failed'), [])
-  const useParticles = !reducedMotion && renderer !== 'failed'
+  const useParticles = !solidBars && !reducedMotion && renderer !== 'failed'
   // The SVG shapes stay solid until the particles are on screen.
   const drawn = useParticles && renderer === 'ready'
 
@@ -134,7 +135,7 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
                   target
                 </text>
               )}
-              {view.showValues && (
+              {showValues && view.showValues && (
                 <text x={centre} y={under + 14} textAnchor="middle" className={LABEL}>
                   {bar.value}
                 </text>
@@ -213,10 +214,10 @@ export default function Bars({ snapshot, hasAux = false, speed = 1, budget = 160
                     y={bar.y}
                     width={bar.width}
                     height={bar.height}
-                    className={drawn ? 'fill-transparent' : `${moving ? 'fill-accent' : 'fill-muted'} stroke-text`}
+                    className={drawn ? 'fill-transparent' : `${moving ? 'fill-active' : 'fill-muted'} stroke-text`}
                   />
                   {moving && <Marker role="compare" x={bar.x + bar.width / 2} y={bar.y - 12} />}
-                  {view.showValues && (
+                  {showValues && view.showValues && (
                     <text x={bar.x + bar.width / 2} y={AUX_VALUES} textAnchor="middle" className={LABEL}>
                       {bar.value}
                     </text>

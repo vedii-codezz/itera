@@ -14,24 +14,19 @@ const countNavDraws = (page) =>
   })
 const navDraws = (page) => page.evaluate(() => window.__nav)
 const nav = (page) => page.getByRole('navigation', { name: 'Main' })
-const openMenu = async (page) => {
-  const menu = page.getByRole('button', { name: 'Menu' })
-  if (await menu.isVisible()) await menu.click()
-}
 
 test('exactly the current page is marked, or none', async ({ page }) => {
   for (const [path, name] of [
     ['/nope', null],
     ['/visualizer', 'Visualizer'],
-    ['/input', 'Input Studio'],
+    ['/input', null],
     ['/race', 'Race Mode'],
     ['/sketch', 'Approach Sketch'],
     ['/library', 'Library'],
     ['/library/bubble', 'Library'],
   ]) {
     await page.goto(path)
-    await openMenu(page)
-    await expect(nav(page).locator('a')).toHaveCount(5)
+    await expect(nav(page).locator('a')).toHaveCount(4)
     await expect(nav(page).locator('[aria-current="page"]')).toHaveText(name ? [name] : [])
   }
 })
@@ -46,21 +41,18 @@ test('the links change screen without reloading, by mouse and by keyboard', asyn
   ]) {
     await goTo(page, name)
     await expect(page).toHaveURL(path)
-    // By id: on a narrow screen the menu has closed again by now.
-    await expect(page.locator(`#main-nav a[href="${path}"]`)).toHaveAttribute('aria-current', 'page')
+    await expect(nav(page).locator(`a[href="${path}"]`)).toHaveAttribute('aria-current', 'page')
   }
-  await openMenu(page)
   await nav(page).getByRole('link', { name: 'Visualizer' }).focus()
   await page.keyboard.press('Tab')
-  await expect(nav(page).getByRole('link', { name: 'Input Studio' })).toBeFocused()
+  await expect(nav(page).getByRole('link', { name: 'Race Mode' })).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL('/input')
+  await expect(page).toHaveURL('/race')
   expect(await page.evaluate(() => window.__same)).toBe(true)
 })
 
 test('the links are at least 44px tall and nothing overflows', async ({ page }) => {
   await page.goto('/visualizer')
-  await openMenu(page)
   for (const link of await nav(page).locator('a').all()) {
     expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44)
   }
@@ -79,7 +71,6 @@ for (const [gpu, reducedMotion, travels] of [
     if (gpu) await pretendGpu(page)
     await page.emulateMedia({ reducedMotion })
     await page.goto('/visualizer')
-    await openMenu(page)
     await expect.poll(() => navDraws(page)).toBeGreaterThan(0)
     await page.mouse.move(0, 400)
     await frames(page, 40)
@@ -105,12 +96,11 @@ test('without WebGL2 a plain pill still marks the page', async ({ page }) => {
     }
   })
   await page.goto('/race')
-  await openMenu(page)
   const pill = await page.locator('.gooey-nav__fallback').boundingBox()
   const link = await nav(page).getByRole('link', { name: 'Race Mode' }).boundingBox()
   expect(Math.abs(pill.x - link.x)).toBeLessThan(2)
   expect(Math.abs(pill.width - link.width)).toBeLessThan(2)
-  await expect(page.locator('.gooey-nav__fallback')).toHaveCSS('background-color', 'rgb(200, 199, 147)')
+  await expect(page.locator('.gooey-nav__fallback')).toHaveCSS('background-color', 'rgb(165, 229, 207)')
 })
 
 test('leaving and returning many times does not pile up WebGL contexts', async ({ page }) => {

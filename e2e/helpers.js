@@ -1,9 +1,7 @@
 import { expect } from '@playwright/test'
 
-/** Follows a top bar link. On narrow screens the links are behind the Menu button. */
+/** Follows a top bar link. */
 export async function goTo(page, name) {
-  const menu = page.getByRole('button', { name: 'Menu' })
-  if (await menu.isVisible()) await menu.click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
 }
 
