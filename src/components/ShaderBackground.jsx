@@ -12,6 +12,7 @@ const ENTER_MS = 900
 const RIPPLE_S = 2 // by then it has died down
 const SWAP_MS = 100 // shorter than a step of the hero's sort
 const SHAPE_MS = 450
+const LIGHT_RADIUS = 60 // how far from a mouse the hero's particles brighten
 // The pointer's push is a spring, so particles overshoot a little on their way back.
 const STIFFNESS = 180
 const DAMPING = 16
@@ -21,8 +22,9 @@ const list = (text) => (text ? text.split(',').map(Number) : [])
  * Draws the landing background from the page's `[data-morph]` sections. `animate` moves it with time,
  * `morph` blends between sections; without it each shape is still. Scrolling always redraws.
  *
- * With `morph` on, particles make way for the pointer, a click on `[data-ripple]` sends a ripple through
- * them, and particles held by the Splash page travel into the first shape.
+ * With `morph` on, a mouse brightens the hero's particles where they are, particles make way for the pointer
+ * in the other sections, a click on `[data-ripple]` sends a ripple through them, and particles held by the
+ * Splash page travel into the first shape.
  */
 export default function ShaderBackground({ animate, morph, onReady, onError }) {
   const canvasRef = useRef(null)
@@ -88,9 +90,6 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
       if (atRest) [pointer.strength, pointer.speed] = [goal, 0]
       const age = wave ? Math.max(now - wave.start, 0) / 1000 : -1
       if (age > RIPPLE_S) wave = null
-      const effects = morph
-        ? { pointer: [pointer.x, pointer.y, radius, pointer.strength], ripple: wave ? [wave.x, wave.y, age] : [0, 0, -1] }
-        : {}
       const settling =
         wave !== null ||
         !atRest ||
@@ -166,6 +165,16 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
         sampled = key
         renderer.set(...ends.map((end) => end.make()))
       }
+      // The hero's bars keep their shape under the pointer: a mouse only brightens them.
+      const onHero = sections[amount < 0.5 ? from : to].dataset.morph === 'live'
+      const lit = onHero && aim !== null && !aim.touch
+      const effects = morph
+        ? {
+            pointer: [pointer.x, pointer.y, radius, onHero ? 0 : pointer.strength],
+            light: lit ? [aim.x, aim.y, LIGHT_RADIUS] : [0, 0, 0],
+            ripple: wave ? [wave.x, wave.y, age] : [0, 0, -1],
+          }
+        : {}
       renderer.draw({ morph: amount, size, time, drift: 1.5, detail: small ? 0 : 1, ...effects })
       if (!ready) {
         ready = true
@@ -197,7 +206,7 @@ export default function ShaderBackground({ animate, morph, onReady, onError }) {
     window.addEventListener('resize', request)
     const move = (event) => {
       if (!settings.current.morph) return
-      aim = { x: event.clientX, y: event.clientY }
+      aim = { x: event.clientX, y: event.clientY, touch: event.pointerType === 'touch' }
       request()
     }
     const leave = () => {
