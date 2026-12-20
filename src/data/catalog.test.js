@@ -51,9 +51,11 @@ describe('prerequisites', () => {
 test('"visualized" is exactly the registry, with the same times', () => {
   const visualized = catalog.filter((e) => e.status === 'visualized').map((e) => e.id)
   expect(visualized.sort()).toEqual(algorithms.map((a) => a.id).sort())
-  for (const { id, complexity } of algorithms) {
-    const { best, average, worst } = complexity
+  for (const { id, name, complexity, about, useWhen, avoidWhen } of algorithms) {
+    const { best, average, worst, space } = complexity
     expect(byId.get(id).time, id).toEqual({ best, average, worst })
+    expect(space, id).toContain(byId.get(id).space) // Quick Sort's also states the average
+    for (const text of [name, about, useWhen, avoidWhen]) expect(text, id).toEqual(expect.stringMatching(/\S/))
   }
 })
 
