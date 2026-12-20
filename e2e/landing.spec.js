@@ -39,7 +39,8 @@ test('the entrance can be skipped with a key', async ({ page }) => {
   await page.goto('/')
   await expect.poll(() => draws(page)).toBeGreaterThan(0)
   await page.getByRole('link', { name: 'Enter' }).click()
-  await expect(page).toHaveURL('/home')
+  // The address changes a moment before the page is there.
+  await expect(page.locator('[data-after]').first()).toBeAttached()
   await page.keyboard.press('Shift')
   await expect(page.locator('[data-after]').first()).toHaveCSS('opacity', '1', { timeout: 500 })
 })

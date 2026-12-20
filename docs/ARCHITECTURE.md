@@ -54,30 +54,18 @@ registry (AlgorithmEntry)  +  input (values, target)
 - `vercel.json` rewrites all paths to `/index.html`, so that refreshing a route does not return 404. Real files are served first.
 - The chosen algorithm and the Race Mode lanes are `App` state, not part of the URL: the Library sets them and then navigates.
 
-## Landing page background
-- `particleRenderer.js` is the only WebGL2 point renderer. No library. `ShaderBackground`, `BarParticles`, `SketchCanvas`, `SplashWord` and `ParticleOrb` all use it.
-- `BarParticles` sits behind the SVG of `Bars`, one canvas per view or lane. `barsParticles.js` (pure) takes positions from `barsLayout.js`, gives every bar a fixed share of particles, and compares two snapshots to find where a value came from. The engine and playback are unchanged.
-- Bar canvases draw only while particles travel, and not while off screen or the tab is hidden.
-- `ShaderBackground` draws on one fixed canvas, transparent so that `GradientBackground` (ShaderGradient, loaded lazily) shows through.
-- Pointer push, the hero's light and the ripple are uniforms of the same vertex shader, so nothing extra is uploaded or worked out per particle on the CPU.
-- `handoff.js` holds the Splash particles for a moment; `ShaderBackground` draws its first frame in a layout effect, so no blank frame appears between the two pages.
-- The hero is `HeroSort`: `usePlayback` over Bubble Sort runs. It draws nothing; it puts the values, compared indices and hovered name in `data-` attributes on the field, and `ShaderBackground` watches them and draws with `heroField.js` (pure).
-- `morphTargets.js` (pure) describes each target as 16 rounded bars, spreads a fixed number of particles over them, and reads the scroll position. Particle i is the same particle in every target; the vertex shader mixes its two positions by `uMorph`.
-- Particles are sampled again only when the shapes move. Colors come from the CSS variables.
-- Shapes are placed from the DOM: `[data-morph]` sections and their `[data-block]` elements.
-- Frames are drawn while animating, and otherwise only on scroll or resize; never while the tab is hidden or the canvas is off screen.
-- No WebGL2, a shader that does not link, or a lost context shows the plain page.
-
-## Approach Sketch
-- `data/patterns.js` holds every pattern as data; `components/sketchParticles.js` (pure) turns a keyframe into particles with a fixed share per slot.
-- `SketchCanvas` draws only while particles travel after a step (and once on resize or a new pattern), with 7000 particles at most, 2800 below 640px.
-- `usePlayback` moves over the keyframes. No engine code is involved.
+## Splash and Landing particles
+- `particleRenderer.js` is the only WebGL2 point renderer. `ParticleStage`, `BarParticles`, `SketchCanvas` and `ParticleOrb` use it.
+- `ParticleStage` is mounted in `App` beside the routes, on `/` and `/home` only, so one canvas carries the Splash wordmark into the chart. It draws what the page asks for through `data-scene` elements and their `data-` attributes.
+- Pure modules: `heroDemos.js` (runs the engine's algorithms for the demo, keeps each value's id), `heroScenes.js` (shapes of the chart, tree and walkthrough), `heroMotion.js` (pointer physics, swap and entrance paths), `morphTargets.js` (fills shapes with particles, reads the scroll position).
+- Particles are worked out on the CPU each frame. GSAP drives the entrance, the swap tweens and ScrollTrigger; each is reverted on unmount.
+- `HeroDemo` plays a run with `usePlayback`. `StageDiagram` draws the same shapes as SVG, seen only when `<html data-particles="off">`.
+- `handoff.js` says whether `/home` was just opened from the Splash page.
 
 ## Splash page
 - `ParticleOrb` (+ `orbPoints.js`, pure) is mounted in `App` before the routes, so that it can fade out over the Landing page.
-- `SplashWord` draws "Itera" in Oswald on a hidden canvas once the font has loaded, and `splashParticles.js` (pure) samples at most 5000 points from it (1900 below 640px).
-- Spring and pointer forces run on the CPU, only while particles move. The idle drift is the renderer's own, so nothing is uploaded at rest. No frames while the tab is hidden; with reduced motion, one still frame.
-- Without WebGL2, or if the font or a canvas fails, the word is plain Oswald text.
+- `ParticleStage` draws "Itera" in Instrument Serif on a hidden canvas once the font has loaded, and `splashParticles.js` (pure) samples at most 5000 points from it (1900 below 640px).
+- Without WebGL2, or if the font or a canvas fails, the word is plain serif text.
 
 ## Libraries
 | Library | Reason |
@@ -88,10 +76,8 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Tailwind CSS | Theme tokens and consistent spacing without custom CSS files |
 | Motion (`motion` package) | Eases bar heights in the SVG fallback |
 | React Router (`react-router`) | Clean, shareable URLs for each screen |
-| ShaderGradient (`@shadergradient/react`) | The slow gradient behind the Landing page, loaded lazily |
-| `three`, `@react-three/fiber`, `three-stdlib`, `camera-controls` | Needed by ShaderGradient |
-| Oswald (`@fontsource-variable/oswald`, OFL-1.1) | Self-hosted wordmark font |
-| Harmattan (`@fontsource/harmattan`) | Self-hosted body font |
+| GSAP (`gsap`, its standard no-charge licence, not open source) | The entrance, swap tweens and ScrollTrigger |
+| Barlow Condensed, Instrument Serif, Inter, JetBrains Mono (`@fontsource/*`, OFL-1.1) | Self-hosted fonts |
 | SVG | Crisp, inspectable, accessible drawing at this data size |
 | Lucide (`lucide-react`) | Consistent icon set |
 | Vitest | Unit tests that share the Vite config |
@@ -118,7 +104,7 @@ itera/
       buildRun.js      drains a generator into the run cache
       raceSession.js   one run per Race Mode lane, lane position and winners
     playback/          playbackController.js (no React), usePlayback.js, useShortcuts.js
-    components/        shared UI: AppShell, CategoryTree, MetallicButton (+ MetallicButton.css, cn.js), GooeyNav (+ GooeyNav.css), PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), LandingBackground, ParticleOrb (+ orbPoints.js), GradientBackground, ShaderBackground (+ morphTargets.js, heroField.js, handoff.js), HeroSort, BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), SplashWord (+ splashParticles.js), InputStudio, StructureInput, StructureView (+ structureLayout.js, StructureParticles.jsx)
+    components/        shared UI: AppShell, CategoryTree, MetallicButton (+ MetallicButton.css, cn.js), GooeyNav (+ GooeyNav.css), PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), ParticleOrb (+ orbPoints.js), ParticleStage (+ heroScenes.js, heroMotion.js, morphTargets.js, splashParticles.js, handoff.js), HeroDemo (+ heroDemos.js), HeroNav, LabButton, StageDiagram, BarParticles (+ barsParticles.js, particleRenderer.js), SketchCanvas (+ sketchParticles.js), InputStudio, StructureInput, StructureView (+ structureLayout.js, StructureParticles.jsx)
     views/             Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary (list and detail), NotFound
     data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js, algorithmSketches.js, catalog.js (+ catalogMarkdown.js), filterCatalog.js, structureInputs.js
     styles/            index.css (palette and theme tokens)
