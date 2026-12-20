@@ -1,7 +1,7 @@
 .gooey-nav {
   --gn-pad: 6px;
   --gn-gap: 4px;
-  /* Harmattan draws small: the app's text sizes, not the component's 14px and 13px. */
+  /* The app's text sizes, not the component's 14px and 13px. */
   --gn-font: 1.125rem;
   --gn-x: 16px;
   --gn-y: 9px;
