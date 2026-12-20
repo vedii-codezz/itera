@@ -1,30 +1,41 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useLocation } from 'react-router'
 import { markPoints, orbFrame, spherePoints, spring } from './orbPoints.js'
 import { createParticleRenderer, cssColor, watchVisibility } from './particleRenderer.js'
 
-// Its own small canvas and its own low count: the hero's canvas morphs one fixed set between sections.
-const DESKTOP = { shell: 700, mark: 260, size: 2 }
-const PHONE = { shell: 320, mark: 120, size: 1.8 }
+// The wordmark's particles and these share the cap of 7000, or 2800 on a phone (see SplashWord).
+const DESKTOP = { shell: 1400, mark: 600, size: 2.2 }
+const PHONE = { shell: 600, mark: 300, size: 1.8 }
 const FRAME_MS = 30 // about 30 frames a second is enough for a slow sway
 const REVEAL_S = 1.2
 const PRESS = 3 // the speed a click gives the squeeze
 
-/**
- * A sphere of particles with the Itera "I" inside, behind the headline. Decoration: it takes no pointer
- * events, and listens on the window so that nothing above it is blocked.
- *
- * @param {{paused: boolean}} props
- */
-export default function ParticleOrb({ paused }) {
-  const canvasRef = useRef(null)
-  const stopped = useRef(paused)
-  const wake = useRef(() => {})
-  const [lost, setLost] = useState(false)
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
+const subscribe = (onChange) => {
+  const media = window.matchMedia(reducedMotionQuery)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
 
-  useEffect(() => {
-    stopped.current = paused
-    wake.current()
-  }, [paused])
+/**
+ * The Splash page's sphere of particles with the Itera "I" inside, behind the wordmark. It lives outside the
+ * routes, so that on leaving the Splash page it can fade out over the next one. Decoration: it takes no
+ * pointer events, and listens on the window so that nothing is blocked.
+ */
+export default function ParticleOrb() {
+  const onSplash = useLocation().pathname === '/'
+  const still = useSyncExternalStore(subscribe, () => window.matchMedia(reducedMotionQuery).matches)
+  const [shown, setShown] = useState(onSplash)
+  if (onSplash && !shown) setShown(true)
+  // With reduced motion there is no fade: a plain cut, like the rest of the page.
+  if (!onSplash && shown && still) setShown(false)
+  return shown ? <Orb still={still} leaving={!onSplash} onGone={() => setShown(false)} /> : null
+}
+
+/** @param {{still: boolean, leaving: boolean, onGone: () => void}} props `still` draws one frame only. */
+function Orb({ still, leaving, onGone }) {
+  const canvasRef = useRef(null)
+  const [lost, setLost] = useState(false)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -51,7 +62,7 @@ export default function ParticleOrb({ paused }) {
       time += dt
       squeeze = spring(...squeeze, dt)
       for (const i of [0, 1]) tilt[i] += (aim[i] - tilt[i]) * Math.min(dt * 4, 1)
-      const progress = Math.min(time / REVEAL_S, 1)
+      const progress = still ? 1 : Math.min(time / REVEAL_S, 1)
       const particles = orbFrame({
         ...points,
         ...colors,
@@ -63,18 +74,16 @@ export default function ParticleOrb({ paused }) {
       })
       renderer.set(particles, particles)
       renderer.draw({ morph: 1, size: dot })
-      request()
+      if (!still) request()
     }
     function request() {
-      if (frame === null && visible && !stopped.current) frame = requestAnimationFrame(draw)
+      if (frame === null && visible) frame = requestAnimationFrame(draw)
     }
     function stop() {
       cancelAnimationFrame(frame)
       frame = null
       last = null
     }
-    wake.current = () => (stopped.current ? stop() : request())
-
     // The pointer against the orb's circle: -1 to 1 across it, or null outside.
     const over = ({ clientX, clientY }) => {
       const box = canvas.getBoundingClientRect()
@@ -85,11 +94,16 @@ export default function ParticleOrb({ paused }) {
     const move = (event) => {
       aim = (event.pointerType === 'mouse' && over(event)) || [0, 0]
     }
+    // Any click here also opens the Landing page: the squeeze is seen as the orb fades.
     const press = (event) => {
-      if (over(event) && !event.target.closest?.('a, button')) squeeze = [squeeze[0], PRESS]
+      if (over(event)) squeeze = [squeeze[0], PRESS]
     }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerdown', press)
+    if (!still) {
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerdown', press)
+    }
+    // A still frame has to be drawn again at the new size.
+    window.addEventListener('resize', request)
     const unwatch = watchVisibility(canvas, (onScreen) => {
       visible = onScreen
       if (visible) request()
@@ -99,22 +113,24 @@ export default function ParticleOrb({ paused }) {
 
     return () => {
       stop()
-      wake.current = () => {}
       unwatch()
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerdown', press)
+      window.removeEventListener('resize', request)
       renderer.destroy()
     }
-  }, [])
+  }, [still])
 
   if (lost) return null
-  // Faint, so that the text over it keeps its contrast (orbPoints.test.js works it out).
+  // About 70% of the screen's height, or 90% of a narrow screen's width: the sphere is 0.88 of the canvas.
   return (
-    <canvas
-      ref={canvasRef}
-      data-orb
-      aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-[40%] -z-10 aspect-square h-full max-w-full -translate-x-1/2 opacity-35"
-    />
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+      <canvas
+        ref={canvasRef}
+        data-orb
+        onTransitionEnd={leaving ? onGone : undefined}
+        className={`absolute top-1/2 left-1/2 aspect-square w-[min(102vw,80svh)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ${leaving ? 'opacity-0' : ''}`}
+      />
+    </div>
   )
 }

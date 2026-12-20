@@ -83,7 +83,7 @@ Body text is Harmattan (`@fontsource/harmattan`, OFL-1.1, latin 400, 600 and 700
 ## Key screens
 | Screen | Purpose |
 |---|---|
-| Splash page | The name alone, as `muted` particles on `bg`, and an "Enter" link (route `/`) |
+| Splash page | The name as `text` particles on `bg` in front of the particle orb, and an "Enter" link (route `/`) |
 | Landing page | Introduce Itera and lead into the app (route `/home`) |
 | Visualizer | Run one algorithm |
 | Input Studio | Build or pick input |
@@ -167,13 +167,13 @@ One fixed layer behind the whole page: a slow ShaderGradient water plane in `bg`
 | Phones (below 640px) | Fewer particles; no stagger or curved paths |
 | Fallback without WebGL | Plain `bg`; the sort links get a border |
 
-The hero's text sits on `bg` beside or above the field; particles cross it only while travelling or rippling, apart from the faint orb behind it (see Particle orb; `orbPoints.test.js` checks its contrast). Elsewhere, text over the particles sits on opaque `surface` panels. So the ratios above apply.
+The hero's text sits on `bg` beside or above the field; particles cross it only while travelling or rippling. Elsewhere, text over the particles sits on opaque `surface` panels. So the ratios above apply.
 
 ### Particle orb
-- Behind the headline and pitch, slightly left, as tall as they are: it never reaches the buttons or the bars.
-- A shell of `muted` points on a Fibonacci sphere (700, or 320 below 640px) around an `accent` "I" (260, or 120). At 35% opacity, so text over it keeps at least 4.5:1.
-- It appears particle by particle, turns and sways slowly, leans towards a mouse over it, and a click or tap squeezes it before it springs back.
-- Its own canvas; it takes no pointer events. It waits while paused, off screen or in a hidden tab. No orb with reduced motion, without WebGL2 or in software rendering.
+- On the Splash page only, centred behind the wordmark: about 70% of the screen's height, or 90% of its width below 640px.
+- A shell of `muted` points on a Fibonacci sphere (1400, or 600 below 640px) around a denser `accent` "I" (600, or 300). The wordmark is `text`, the brightest thing there. The two share the cap of 7000 particles (2800 below 640px).
+- It appears particle by particle, turns and sways slowly and leans towards a mouse over it. A click squeezes it; as a click also opens the Landing page, this is seen while it fades out (700 ms).
+- Its own canvas; it takes no pointer events. It waits in a hidden tab. With reduced motion it is one still frame and leaves with a plain cut. No orb without WebGL2.
 - Written for Itera from scratch.
 
 ### Reduced motion
@@ -185,7 +185,7 @@ The hero's text sits on `bg` beside or above the field; particles cross it only 
 ### Interaction
 | Item | Direction |
 |---|---|
-| Enter | The Splash particles travel into the hero bars in 900 ms while the hero text fades in |
+| Enter | The Splash particles travel into the hero bars in 900 ms while the hero text fades in and the orb fades out (700 ms) |
 | Mouse on the hero | `muted` particles within 60px turn towards `text`, without moving. The compared pair stays `accent`. Touch has no effect |
 | Pointer and touch below the hero | Particles within 90px (55px below 640px) move away and turn `accent`; they spring back |
 | Ripple | A click or tap on the hero (the field also reshuffles), outside links and buttons: an `accent` front moves out, and particles swing and settle |

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Route, Routes, useNavigate } from 'react-router'
 import AppShell from './components/AppShell.jsx'
 import InputStudio from './components/InputStudio.jsx'
+import ParticleOrb from './components/ParticleOrb.jsx'
 import StructureInput from './components/StructureInput.jsx'
 import { presets } from './data/presets.js'
 import { defaultInputs } from './data/structureInputs.js'
@@ -70,28 +71,32 @@ export default function App() {
   }
 
   return (
-    <Routes>
-      {/* Outside the shell: nothing but the name is on the first screen. */}
-      <Route path="/" element={<Splash />} />
-      <Route element={<AppShell />}>
-        <Route path="/home" element={<Landing />} />
-        <Route
-          path="/visualizer"
-          element={<Visualizer {...{ algorithmId, setAlgorithmId, input, setInput, structures, setStructure }} />}
-        />
-        <Route path="/input" element={studio} />
-        <Route
-          path="/race"
-          element={<RaceMode input={input} setInput={setInput} ids={raceIds} setIds={setRaceIds} />}
-        />
-        <Route path="/sketch" element={<Sketch />} />
-        <Route path="/library" element={<AlgorithmLibrary />} />
-        <Route
-          path="/library/:id"
-          element={<AlgorithmDetail onVisualize={openInVisualizer} onRace={addToRace} />}
-        />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+    <>
+      {/* Before the routes, so that the Splash page is drawn over it. */}
+      <ParticleOrb />
+      <Routes>
+        {/* Outside the shell: nothing but the name is on the first screen. */}
+        <Route path="/" element={<Splash />} />
+        <Route element={<AppShell />}>
+          <Route path="/home" element={<Landing />} />
+          <Route
+            path="/visualizer"
+            element={<Visualizer {...{ algorithmId, setAlgorithmId, input, setInput, structures, setStructure }} />}
+          />
+          <Route path="/input" element={studio} />
+          <Route
+            path="/race"
+            element={<RaceMode input={input} setInput={setInput} ids={raceIds} setIds={setRaceIds} />}
+          />
+          <Route path="/sketch" element={<Sketch />} />
+          <Route path="/library" element={<AlgorithmLibrary />} />
+          <Route
+            path="/library/:id"
+            element={<AlgorithmDetail onVisualize={openInVisualizer} onRace={addToRace} />}
+          />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </>
   )
 }

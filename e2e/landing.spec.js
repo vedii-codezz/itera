@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { countDraws, draws, frames, pretendGpu } from './helpers.js'
+import { countDraws, draws, frames } from './helpers.js'
 
 /** Records, on every frame from now on, the page shown and how many draws there have been. */
 const record = (page) =>
@@ -8,7 +8,9 @@ const record = (page) =>
     window.__entering = false
     const note = () => {
       window.__entering ||= document.querySelector('canvas[data-entering]') !== null
-      window.__frames.push({ path: location.pathname, draws: window.__draws })
+      const orb = document.querySelector('canvas[data-orb]')
+      const opacity = orb ? Number(getComputedStyle(orb).opacity) : null
+      window.__frames.push({ path: location.pathname, draws: window.__draws, opacity })
       if (window.__frames.length < 90) requestAnimationFrame(note)
     }
     requestAnimationFrame(note)
@@ -32,6 +34,9 @@ test('Enter morphs the name into the Landing page, with no still frame between',
   const home = seen.findIndex((f) => f.path === '/home')
   const stalls = seen.flatMap((f, i) => (i > 1 && f.draws === seen[i - 1].draws ? [i - home] : []))
   expect(stalls).toEqual([])
+  // The orb is still there on the Landing page, part faded, and then goes.
+  expect(seen.some((f) => f.path === '/home' && f.opacity > 0 && f.opacity < 1)).toBe(true)
+  await expect(page.locator('canvas[data-orb]')).toHaveCount(0)
   await expect(page.locator('canvas[data-entering]')).toHaveCount(0)
 })
 
@@ -163,75 +168,3 @@ test('the whole hero fits the screen, with the headline above the field on a nar
   const names = await page.getByRole('list', { name: 'Algorithms', exact: true }).boundingBox()
   expect(names.y + names.height).toBeLessThanOrEqual(page.viewportSize().height)
 })
-
-const orb = (page) => page.locator('canvas[data-orb]')
-
-/** Counts the orb's own draws. */
-const countOrbDraws = (page) =>
-  page.addInitScript(() => {
-    window.__orb = 0
-    const draw = WebGL2RenderingContext.prototype.drawArrays
-    WebGL2RenderingContext.prototype.drawArrays = function (...args) {
-      if (this.canvas.hasAttribute('data-orb')) window.__orb++
-      return draw.apply(this, args)
-    }
-  })
-const orbDraws = (page) => page.evaluate(() => window.__orb)
-
-test('the orb sits behind the headline, clear of the buttons and the bars', async ({ page }) => {
-  await pretendGpu(page)
-  await page.goto('/home')
-  await expect(orb(page)).toBeVisible()
-  await expect(orb(page)).toHaveCSS('pointer-events', 'none')
-  const box = await orb(page).boundingBox()
-  const overlaps = async (target) => {
-    const other = await target.boundingBox()
-    return box.x < other.x + other.width && other.x < box.x + box.width && box.y < other.y + other.height && other.y < box.y + box.height
-  }
-  expect(await overlaps(page.getByRole('heading', { level: 1 }))).toBe(true)
-  for (const target of [
-    page.getByRole('link', { name: 'Open visualizer' }).first(),
-    page.getByRole('link', { name: 'Browse algorithms' }),
-    page.locator('[data-values]'),
-    page.getByText('Click to shuffle'),
-  ]) {
-    expect(await overlaps(target)).toBe(false)
-  }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-})
-
-test('the orb moves, and waits while paused and while off screen', async ({ page }) => {
-  // A pretended graphics card also turns on the gradient, which the tests draw in software.
-  test.slow()
-  await pretendGpu(page)
-  await countOrbDraws(page)
-  await page.goto('/home')
-  await expect.poll(() => orbDraws(page)).toBeGreaterThan(5)
-  const holds = async () => {
-    await frames(page)
-    const before = await orbDraws(page)
-    await frames(page, 30)
-    expect(await orbDraws(page)).toBe(before)
-  }
-  await page.getByRole('button', { name: 'Pause background animation' }).click()
-  await holds()
-  await page.getByRole('button', { name: 'Play background animation' }).click()
-  const paused = await orbDraws(page)
-  await expect.poll(() => orbDraws(page)).toBeGreaterThan(paused)
-  await page.locator('footer').scrollIntoViewIfNeeded()
-  await holds()
-})
-
-for (const [why, gpu, reducedMotion] of [
-  ['with reduced motion', true, 'reduce'],
-  ['without a graphics card', false, 'no-preference'],
-]) {
-  test(`there is no orb ${why}`, async ({ page }) => {
-    if (gpu) await pretendGpu(page)
-    await page.emulateMedia({ reducedMotion })
-    await page.goto('/home')
-    await expect(page.getByRole('button', { name: 'Shuffle and restart the sort' })).toBeVisible()
-    await frames(page)
-    await expect(orb(page)).toHaveCount(0)
-  })
-}

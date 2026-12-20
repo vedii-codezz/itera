@@ -13,7 +13,7 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
 
     test('Splash page', async ({ page }) => {
       await page.goto('/')
-      await expect(page.locator('canvas')).toBeAttached()
+      await expect(page.locator('canvas:not([data-orb])')).toBeAttached()
       // The heading stays hidden only while the particles stand in for it.
       await expect(page.getByRole('heading', { name: 'Itera' })).toHaveClass('sr-only')
       await check(page)

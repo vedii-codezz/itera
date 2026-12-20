@@ -1,14 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import LandingBackground from '../components/LandingBackground.jsx'
 import HeroSort from '../components/HeroSort.jsx'
 import MetallicButton from '../components/MetallicButton.jsx'
 import { heldParticles } from '../components/handoff.js'
-import { hasFastWebGL, hasWebGL } from '../components/particleRenderer.js'
+import { hasWebGL } from '../components/particleRenderer.js'
 import { algorithms as all, featured as algorithms } from '../engine/registry.js'
-
-// Decoration, so it is fetched after the page has been painted.
-const ParticleOrb = lazy(() => import('../components/ParticleOrb.jsx'))
 
 const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const button = 'inline-flex min-h-11 items-center justify-center rounded-lg px-6'
@@ -48,13 +45,6 @@ export default function Landing() {
   const [paused, setPaused] = useState(false)
   // Coming from the Splash page, the text fades in while the name turns into bars.
   const [fromSplash] = useState(() => heldParticles() !== null)
-  const [painted, setPainted] = useState(false)
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setPainted(true))
-    return () => cancelAnimationFrame(frame)
-  }, [])
-  // Not with reduced motion, nor where WebGL is missing or only runs in software.
-  const orb = painted && shader === 'ready' && !reducedMotion && hasFastWebGL()
   const edge = shader === 'ready' ? '' : 'border border-line'
   const stage = shader === 'failed' ? 'hidden' : 'block h-56 w-full max-w-3xl md:h-72'
 
@@ -65,19 +55,11 @@ export default function Landing() {
       <section data-morph="live" data-ripple aria-labelledby="hero-title" className={`${section} max-md:gap-3 max-md:py-4`}>
         <HeroSort running={shader === 'ready' && !reducedMotion && !paused} visible={shader !== 'failed'}>
           <div className={`flex min-w-0 flex-col items-start gap-3 md:gap-6 ${fromSplash ? 'enter-fade' : ''}`}>
-            {/* The orb is as tall as the headline and pitch, so it never reaches the buttons. */}
-            <div className="relative isolate flex w-full flex-col gap-3 md:gap-6">
-              {orb && (
-                <Suspense fallback={null}>
-                  <ParticleOrb paused={paused} />
-                </Suspense>
-              )}
-              <h1 id="hero-title" className="font-display text-4xl leading-tight font-semibold md:text-7xl">
-                See algorithms think.
-              </h1>
-              {/* TODO: final pitch copy (docs/SPEC.md) */}
-              <p className="md:text-2xl">Watch algorithms run step by step, synced with pseudocode.</p>
-            </div>
+            <h1 id="hero-title" className="font-display text-4xl leading-tight font-semibold md:text-7xl">
+              See algorithms think.
+            </h1>
+            {/* TODO: final pitch copy (docs/SPEC.md) */}
+            <p className="md:text-2xl">Watch algorithms run step by step, synced with pseudocode.</p>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:gap-3">
               <MetallicButton to="/visualizer" size="lg">
                 Open visualizer

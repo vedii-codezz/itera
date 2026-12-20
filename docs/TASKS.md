@@ -73,7 +73,8 @@ Each task fits one sitting. Do milestones in order.
 ## Interactive Landing page
 - [x] Splash to Landing morph, pointer push and ripple, playground (since removed), tests
 - [x] Full-width hero with a live sort field, step caption and algorithm names
-- [x] Particle orb behind the headline, with tests
+- [x] Particle orb behind the headline, with tests (since moved to the Splash page)
+- [x] Particle orb on the Splash page, fading out on Enter, with tests
 
 ## Top bar
 - [x] GooeyNav links: router wiring, palette, fallbacks, tests
