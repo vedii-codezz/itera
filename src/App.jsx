@@ -7,7 +7,7 @@ import ParticleStage from './components/ParticleStage.jsx'
 import StructureInput from './components/StructureInput.jsx'
 import { presets } from './data/presets.js'
 import { defaultInputs } from './data/structureInputs.js'
-import { racers } from './engine/raceSession.js'
+import { MAX_LANES, racers } from './engine/raceSession.js'
 import { algorithms } from './engine/registry.js'
 import AlgorithmLibrary, { AlgorithmDetail } from './views/AlgorithmLibrary.jsx'
 import Landing from './views/Landing.jsx'
@@ -63,9 +63,12 @@ export default function App() {
     navigate(`/visualizer/${id}`)
     document.getElementById('main').focus()
   }
-  // Adds a lane, in registry order, and opens Race Mode.
+  // Adds a lane, in registry order, and opens Race Mode. With every lane taken, the last one gives way.
   const addToRace = (id) => {
-    setRaceIds((ids) => racers.map((a) => a.id).filter((other) => other === id || ids.includes(other)))
+    setRaceIds((ids) => {
+      const next = ids.includes(id) ? ids : [...ids.slice(0, MAX_LANES - 1), id]
+      return racers.map((a) => a.id).filter((other) => next.includes(other))
+    })
     navigate('/race')
     document.getElementById('main').focus()
   }

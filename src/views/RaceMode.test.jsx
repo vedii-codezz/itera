@@ -2,11 +2,11 @@
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test } from 'vitest'
-import { presets } from '../data/presets.js'
 import RaceMode from './RaceMode.jsx'
 
 let root
 let container
+const five = { name: 'Small', values: [9, 4, 17, 2, 12], target: 8 }
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -14,7 +14,7 @@ beforeEach(() => {
   root = createRoot(container)
   const Harness = () => {
     const [ids, setIds] = useState(['bubble', 'merge', 'quick'])
-    return <RaceMode input={presets[0]} setInput={() => {}} {...{ ids, setIds }} />
+    return <RaceMode input={five} setInput={() => {}} {...{ ids, setIds }} />
   }
   act(() => root.render(<Harness />))
 })
@@ -24,34 +24,67 @@ afterEach(() => {
 })
 
 const lanes = () => [...container.querySelectorAll('section')]
+const names = () => lanes().map((l) => l.querySelector('h2').textContent)
+const press = (name) => act(() => [...container.querySelectorAll('button')].find((b) => b.textContent === name).click())
 const box = (name) => [...container.querySelectorAll('label')].find((l) => l.textContent === name).firstChild
+const choose = (...wanted) => {
+  press('Choose algorithms')
+  for (const input of container.querySelectorAll('dialog input')) {
+    if (input.checked !== wanted.includes(input.parentElement.textContent)) act(() => input.click())
+  }
+  press('Apply')
+}
+const seek = (frame) =>
+  act(() => {
+    const slider = container.querySelector('input[type="range"]')
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(slider, String(frame - 1))
+    slider.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+const counts = () => lanes().map((l) => [...l.querySelectorAll('dd')].map((d) => Number(d.textContent)))
+const finished = () => lanes().map((l) => l.querySelector('[data-finished]') !== null)
+const result = () => container.querySelector('[data-result]').textContent
 
-test('offers only the sorts, keeps two lanes, and names each one', () => {
-  expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(7)
-  expect(container.textContent).toContain('Only the sorting algorithms are offered')
-  expect(lanes().map((l) => document.getElementById(l.getAttribute('aria-labelledby')).textContent)).toEqual([
-    'Bubble Sort',
-    'Merge Sort',
-    'Quick Sort',
-  ])
-  act(() => box('Merge Sort').click())
-  expect(lanes()).toHaveLength(2)
-  expect(box('Bubble Sort').disabled).toBe(true)
-  act(() => box('Insertion Sort').click())
-  expect(box('Bubble Sort').disabled).toBe(false)
+test('starts with three lanes and accepts two or three, saying why not', () => {
+  expect(names()).toEqual(['Bubble Sort', 'Merge Sort', 'Quick Sort'])
+  press('Choose algorithms')
+  expect(container.querySelectorAll('dialog input')).toHaveLength(6)
+  act(() => box('Heap Sort').click())
+  press('Apply')
+  expect(container.querySelector('[role="alert"]').textContent).toBe('Choose 2 or 3 algorithms: 4 chosen.')
+  expect(names()).toHaveLength(3)
+  press('Cancel')
+  choose('Bubble Sort')
+  expect(container.querySelector('[role="alert"]')).not.toBeNull()
+  press('Cancel')
+  choose('Heap Sort', 'Bubble Sort')
+  expect(names()).toEqual(['Bubble Sort', 'Heap Sort'])
 })
 
-test('shows the winner only at the end, and restart clears it', () => {
-  const seek = container.querySelector('input[type="range"]')
-  expect(container.querySelector('[data-winner]')).toBeNull()
-  act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(seek, seek.max)
-    seek.dispatchEvent(new Event('input', { bubbles: true }))
-  })
-  expect(lanes().every((l) => l.textContent.includes('Finished in'))).toBe(true)
-  expect(container.querySelectorAll('[data-winner]')).toHaveLength(1)
-  expect(container.querySelector('[aria-live="polite"]').textContent).toContain('Winner:')
-  act(() => [...container.querySelectorAll('button')].find((b) => b.textContent === 'Reset').click())
-  expect(container.querySelector('[data-winner]')).toBeNull()
-  expect(container.textContent).not.toContain('Finished in')
+// The engine's own counts for 9, 4, 17, 2, 12 (comparisons, writes, steps).
+test('both groups finish with the engine’s counts', () => {
+  seek(29)
+  expect(counts()).toEqual([[10, 10, 20], [8, 12, 29], [7, 6, 18]])
+  choose('Insertion Sort', 'Selection Sort', 'Heap Sort')
+  seek(22)
+  expect(counts()).toEqual([[7, 8, 21], [10, 6, 19], [10, 18, 22]])
+})
+
+test('a finished lane freezes, and seeking back restores it', () => {
+  seek(19)
+  expect(finished()).toEqual([false, false, true])
+  expect(counts().map((c) => c[2])).toEqual([19, 19, 18])
+  expect(result()).toBe('')
+  seek(16)
+  expect(finished()).toEqual([false, false, false])
+  expect(counts().map((c) => c[2])).toEqual([16, 16, 16])
+})
+
+test('the end names every tie, for comparisons and for writes', () => {
+  choose('Quick Sort', 'Insertion Sort', 'Selection Sort')
+  seek(99)
+  expect(result()).toBe(
+    'Fewest comparisons: Insertion Sort and Quick Sort (7). Fewest writes: Quick Sort and Selection Sort (6).',
+  )
+  press('Reset')
+  expect(result()).toBe('')
 })

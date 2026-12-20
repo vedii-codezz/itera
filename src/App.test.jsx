@@ -45,7 +45,7 @@ test.each([
   ['/home', 'Watch each comparison', []],
   ['/visualizer', 'Edit input', ['Visualizer']],
   ['/input', 'Values (integers', []],
-  ['/race', 'Only the sorting algorithms are offered', ['Race Mode']],
+  ['/race', 'Choose algorithms', ['Race Mode']],
   ['/sketch', 'Pattern', ['Approach Sketch']],
   ['/library', 'Algorithm Library', ['Library']],
   ['/library/bubble', 'When not to use it', ['Library']],
@@ -123,8 +123,9 @@ test('"Open in Visualizer" selects the algorithm', async () => {
 test('"Add to Race" adds the sort to the lanes', async () => {
   await render('/library/insertion')
   await click(byText('main button', 'Add to Race'))
-  const checked = [...container.querySelector('main fieldset').querySelectorAll('label')].filter((l) => l.firstChild.checked)
-  expect(checked.map((l) => l.textContent)).toEqual(['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort'])
+  // Three lanes is the most, so Quick Sort gives way.
+  const lanes = [...container.querySelectorAll('main section h2')].map((h) => h.textContent)
+  expect(lanes).toEqual(['Bubble Sort', 'Insertion Sort', 'Merge Sort'])
 })
 
 test('an unknown path shows the not-found heading, links and title', async () => {
