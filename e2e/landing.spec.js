@@ -45,12 +45,6 @@ test('the entrance can be skipped with a key', async ({ page }) => {
   await expect(page.locator('[data-after]').first()).toHaveCSS('opacity', '1', { timeout: 500 })
 })
 
-test('"Open lab" on the Splash page goes straight to the Visualizer', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Open lab' }).click()
-  await expect(page).toHaveURL('/visualizer')
-})
-
 test('the demo sorts by itself; pause holds it, replay starts it again, shuffle rearranges', async ({ page }) => {
   await page.goto('/home')
   await expect(caption(page)).toHaveText('Comparing 12 and 27')

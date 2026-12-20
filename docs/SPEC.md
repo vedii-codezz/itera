@@ -3,7 +3,7 @@
 ## MVP
 | Feature | Includes |
 |---|---|
-| Splash page | Route `/`: "Itera" as particles in front of a particle orb; "Enter" or a click anywhere carries the particles into the Landing page's chart; "Open lab" goes to the Visualizer |
+| Splash page | Route `/`: "Itera" as particles in front of a particle orb, a line under it, and "Enter", a link to the Landing page |
 | Landing page | Route `/home`, after the Itera Hero Design Guide (see DESIGN.md): headline "See algorithms think.", "Open Visualizer" and "Explore", a live demo (Bubble, Quick, Merge, Binary Search, Tree Traversal) with Shuffle, Pause and Replay, a scroll walkthrough (Sorting, Searching, Arrays, Graphs, Trees) and a closing "Open Visualizer" |
 | Algorithms | Bubble Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Kadane |
 | More visualizers | Added after the MVP, in batches: Selection Sort, Heap Sort, Counting Sort (all in Race Mode); Stack, Queue and Linked list, each running a list of up to 16 operations (at most 12 values held); a hash table with chaining (7 buckets) and Two Sum (at most 12 values); Fibonacci (n up to 15), 0/1 Knapsack (8 items, capacity 12) and longest common subsequence (12 characters each); tree traversals and BST insert (15 values from -99 to 99); breadth-first search, depth-first search and Dijkstra on an undirected graph (12 vertices, 30 edges, weights 0 to 99). |

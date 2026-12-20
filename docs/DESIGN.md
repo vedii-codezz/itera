@@ -69,7 +69,7 @@ All faces are self-hosted with `@fontsource`, latin subset, `font-display: swap`
 | Use | Font |
 |---|---|
 | Wordmark in the top bars; the hero's "See algorithms" | Barlow Condensed Bold (`--font-display`) |
-| The hero's "think."; page headings (`h1`, `h2`); the particle "Itera" | Instrument Serif, italic for "think." (`--font-serif`) |
+| The hero's "think."; page headings (`h1`, `h2`); the Splash page's line | Instrument Serif, italic for "think." (`--font-serif`) |
 | UI and body text; navigation is Medium | Inter (`--font-sans`) |
 | Algorithm labels, values, pseudocode, metrics | JetBrains Mono (`--font-mono`) |
 
@@ -84,7 +84,7 @@ All faces are self-hosted with `@fontsource`, latin subset, `font-display: swap`
 ## Key screens
 | Screen | Purpose |
 |---|---|
-| Splash page | The name as particles in front of the particle orb, an "Enter" button and an "Open lab" link (route `/`) |
+| Splash page | One centred column: the particle orb with "Itera" in front, "An interactive algorithm lab", and the "Enter" link (route `/`) |
 | Landing page | Introduce Itera and lead into the app (route `/home`) |
 | Visualizer | Run one algorithm |
 | Input Studio | Build or pick input |
@@ -174,18 +174,17 @@ Variables in `index.css`; the hero and walkthrough use only these.
 ### Particles
 `particleConfig = { interactionRadius: 110, repulsionStrength: 0.35, returnStrength: 0.08, friction: 0.92, particleSize: 1.3, idleDrift: 0.15 }`, in CSS pixels, stepped by elapsed time. A mouse moves nearby particles; the chart's floor and labels stay. No repulsion on touch or with reduced motion. Dots are drawn 1.7px wide in the chart and 2.2px in the wordmark (1.3 times `particleSize`, or 1.7 times). 5000 particles, or 1900 below 640px.
 
-### Entrance (about 2 s)
-One canvas stays mounted from `/` to `/home`.
+### Entrance (about 1.3 s from Enter)
+The wordmark's canvas stays mounted from `/` to `/home`.
 
-| Time | What happens |
+| Time from Enter | What happens |
 |---|---|
-| 0.0 to 0.3 s | The Enter button compresses and fades |
-| 0.3 to 1.6 s | The wordmark releases its particles, which stream right and settle into bars |
-| 1.2 to 1.8 s | The headline appears line by line |
-| 1.5 to 2.0 s | Description, actions and demo controls appear |
-| 2.0 s | The first step |
+| 0 to 0.42 s | The Splash page's way out (see Splash page) |
+| 0.42 to 1.02 s | On `/home`: the wordmark's particles stream right into bars; the headline appears line by line |
+| 0.6 to 1.1 s | Description, actions and demo controls appear |
+| about 1.1 s | The first step |
 
-A second click, a key or a press skips it. "Open lab" on the Splash page goes straight to the Visualizer. With reduced motion there is no entrance.
+A key or a press skips it. With reduced motion there is no entrance.
 
 ### Walkthrough
 The same canvas, one scene per section, moved on by scrolling (GSAP ScrollTrigger). From 1024px wide and 600px high each section is pinned for 45% of a screen; otherwise it scrolls as usual.
@@ -202,18 +201,21 @@ The same canvas, one scene per section, moved on by scrolling (GSAP ScrollTrigge
 Each section links to its algorithms' Library pages.
 
 ### Fallback and reduced motion
-- No WebGL2 or a lost context: no canvas. The chart and each scene are still SVG diagrams of the same shapes, and the demo still works. The name is plain serif text.
+- No WebGL2 or a lost context: no canvas. The chart and each scene are still SVG diagrams of the same shapes, and the demo still works. The name is plain text.
 - With reduced motion: no entrance, drift, repulsion or curves; sections show their finished picture; the demo waits until Play is pressed.
 
-### Particle orb
-- On the Splash page only, centred behind the wordmark: about 70% of the screen's height, or 90% of its width below 640px.
-- A shell of `muted` points on a Fibonacci sphere (1400, or 600 below 640px) around a denser `accent` "I" (600, or 300). The wordmark is `text`, the brightest thing there. The two share the cap of 7000 particles (2800 below 640px).
-- It appears particle by particle, turns and sways slowly and leans towards a mouse over it. A click squeezes it; as a click also opens the Landing page, this is seen while it fades out (700 ms).
-- Its own canvas; it takes no pointer events. It waits in a hidden tab. With reduced motion it is one still frame and leaves with a plain cut. No orb without WebGL2.
-- Written for Itera from scratch.
+### Splash page (Itera Entrance Screen Guide)
+- One centred column on `#060809` (`--color-night`): the artwork, `width: min(82vw, 80svh, 900px)` at 4:3; "An interactive algorithm lab" in Instrument Serif Italic; "Enter →", a mint pill at least 152 by 54px. A short screen shrinks the artwork first, then scrolls.
+- The orb is as tall as the artwork (60% of a 800px screen's height). "Itera" is sampled from Barlow Condensed Bold and takes 0.8 of the artwork's width, about 40% of a wide screen. The name does not stir or follow the pointer.
+- "Itera" is the `h1`; it shows as text when the particles cannot be drawn. Both canvases are `aria-hidden`.
+- Enter is a real link to `/home` and the one way in. A modified click opens a new tab as usual.
 
-### Orb and reduced motion
-With reduced motion the orb is a still frame and Enter is a plain cut.
+### Particle orb
+- A shell of 1400 points (600 below 640px) in mint, dimmer on the far side, cleared where the wordmark crosses it. Gold (`--color-champagne`) only as a small arc on the rim, up and to the left.
+- One revolution in 52 s. A pause button (bottom right) holds it.
+- Hover or keyboard focus on Enter: the arrow moves 4px in 180ms and ten gold particles drift from the arc to the button, which stays still, with a focus outline.
+- On Enter: 0 to 120ms the pill compresses; 120 to 420ms the rim loosens and the name fades a little; at 420ms `/home` opens and the orb is drawn into a narrow stream to the right until 700ms. A second press skips the wait.
+- Its own canvas; it takes no pointer events and waits in a hidden tab. With reduced motion it is one still frame, there is no pause button and Enter navigates at once. No orb without WebGL2.
 
 ## Wireframes
 

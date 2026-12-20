@@ -36,20 +36,38 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('the name is a heading, with Enter and a way straight into the lab', () => {
+const link = () => container.querySelector('a')
+const path = () => container.querySelector('output').textContent
+const press = (element) => act(() => element.click())
+
+test('the name, a line under it, and one way in', () => {
   expect(container.querySelector('h1').textContent).toBe('Itera')
-  expect(container.querySelector('main').textContent).toBe('IteraEnterOpen lab')
+  expect(container.querySelector('main').textContent).toBe('IteraAn interactive algorithm labEnter→')
+  expect(container.querySelectorAll('a')).toHaveLength(1)
+  expect(link().getAttribute('href')).toBe('/home')
 })
 
-test.each(['main', 'a'])('a click on %s goes to /home once the button has given way', async (selector) => {
-  act(() => container.querySelector(selector).click())
-  expect(container.querySelector('output').textContent).toBe('/') // the button's 0.3 s
-  await act(() => new Promise((done) => setTimeout(done, 700)))
+test('a click beside the link goes nowhere', () => {
+  press(container.querySelector('main'))
+  expect(path()).toBe('/')
+})
+
+test('Enter goes to /home once the way out has played', async () => {
+  press(link())
+  expect(path()).toBe('/')
+  await act(() => new Promise((done) => setTimeout(done, 800)))
   expect(container.textContent).toBe('home/home')
 })
 
-test('a second click skips the wait', () => {
-  act(() => container.querySelector('main').click())
-  act(() => container.querySelector('main').click())
+test('a second press skips the wait', () => {
+  const enter = link()
+  press(enter)
+  press(enter)
   expect(container.textContent).toBe('home/home')
+})
+
+test('the animation can be paused', () => {
+  press(container.querySelector('button[aria-label="Pause animation"]'))
+  expect(container.querySelector('main').hasAttribute('data-orb-paused')).toBe(true)
+  expect(container.querySelector('button[aria-label="Play animation"]')).not.toBeNull()
 })

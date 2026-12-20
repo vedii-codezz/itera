@@ -1,7 +1,11 @@
-// Pure: the Splash page's particle orb. A shell of points spread evenly over a sphere, with the Itera
-// "I" inside it, turned and drawn flat. Written for Itera; no third-party example code.
+// Pure: the Splash page's particle orb. A shell of points spread evenly over a sphere, turned and drawn
+// flat, with a small gold arc on its rim. Written for Itera; no third-party example code.
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
+const TURN_S = 52 // one revolution: the guide asks for 45 to 60 seconds
+const PITCH = 0.3 // leans the sphere, so that its turning shows
+const ARC = [225, 255] // degrees, clockwise from three o'clock: up and to the left
+export const LURE_COUNT = 10
 
 /** `count` points on a sphere of radius 1, by the Fibonacci lattice: [x, y, z, ...]. */
 export function spherePoints(count) {
@@ -14,73 +18,74 @@ export function spherePoints(count) {
   return out
 }
 
-// The "I": a stem with a bar above and below, as [centre y, half width, half height]. It is tall, so that
-// its bars clear the wordmark drawn over it (at about 0.5 either way).
-const STROKES = [
-  [-0.64, 0.24, 0.07],
-  [0, 0.06, 0.57],
-  [0.64, 0.24, 0.07],
-]
-
-/** `count` points filling the "I", shared out by area, with a little depth. */
-export function markPoints(count) {
-  const out = new Float32Array(count * 3)
-  const area = STROKES.map(([, w, h]) => w * h)
-  const total = area.reduce((sum, a) => sum + a, 0)
-  for (let i = 0; i < count; i++) {
-    // Three sequences that fill evenly: which stroke, then where across and down it.
-    let pick = (((i + 0.5) * 0.618034) % 1) * total
-    let k = 0
-    while (k < STROKES.length - 1 && pick > area[k]) pick -= area[k++]
-    const [y, w, h] = STROKES[k]
-    const across = ((i + 0.5) * 0.754878) % 1
-    const down = ((i + 0.5) * 0.569840) % 1
-    out.set([(across * 2 - 1) * w, y + (down * 2 - 1) * h, ((i % 5) - 2) * 0.02], i * 3)
-  }
-  return out
-}
-
-function turn(points, i, yaw, pitch) {
+/** Turned about the upright axis, then leaned: [x, y, z], z towards the viewer. */
+function turn(points, i, yaw) {
   const [x, y, z] = [points[i], points[i + 1], points[i + 2]]
-  const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)]
+  const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(PITCH), Math.sin(PITCH)]
   const [x1, z1] = [x * cy + z * sy, z * cy - x * sy]
-  return [x1, y * cp - z1 * sp]
+  return [x1, y * cp - z1 * sp, y * sp + z1 * cp]
 }
+
+const clamp = (t) => Math.min(Math.max(t, 0), 1)
+const smooth = (t) => t * t * (3 - 2 * t)
+
+/** How much of the shell shows at height y (in radii): none where the wordmark crosses it. */
+export const clearBand = (y) => smooth(clamp((Math.abs(y) - 0.44) / 0.2))
 
 /**
- * The particles for one frame, [x, y, r, g, b] each, in a square `size` pixels wide.
+ * The particles for one frame, [x, y, r, g, b] each, in CSS pixels: the shell, the arc, then the few
+ * that drift towards the Enter link.
  *
- * @param {{shell: Float32Array, mark: Float32Array, size: number, time: number, reveal: number,
- *          tilt: [number, number], squeeze: number, muted: number[], accent: number[]}} frame
- *   `reveal` goes from 0 (nothing) to 1; `tilt` leans towards the pointer, each from -1 to 1;
- *   `squeeze` is 0 at rest and above 0 while pressed in.
+ * @param {{shell: Float32Array, arc: number, center: {x: number, y: number}, radius: number, time: number,
+ *          reveal: number, lure: {x: number, y: number}|null, release: number, stream: number,
+ *          target: {x: number, y: number}, colors: {bg: number[], mint: number[], champagne: number[]}}} frame
+ *   `reveal`, `release` and `stream` go from 0 to 1; `release` loosens the rim on the way out, and
+ *   `stream` draws the particles in a narrow line to `target`.
  */
-export function orbFrame({ shell, mark, size, time, reveal, tilt, squeeze, muted, accent }) {
+export function orbFrame({ shell, arc, center, radius, time, reveal, lure, release, stream, target, colors }) {
   const shellCount = shell.length / 3
-  const out = new Float32Array((shellCount + mark.length / 3) * 5).fill(-100)
-  // It opens a little wider than it rests, and settles. 0.44 leaves room for that and for the springing.
-  const radius = size * 0.44 * (1 + 0.1 * (1 - reveal)) * (1 - squeeze)
-  const sway = Math.sin(time * 0.4) * 0.35
-  const nod = Math.sin(time * 0.27) * 0.15
-  const place = (at, x, y, color) => out.set([size / 2 + x * radius, size / 2 + y * radius, ...color], at * 5)
+  const out = new Float32Array((shellCount + arc + LURE_COUNT) * 5).fill(-100)
+  const { bg, mint, champagne } = colors
 
-  for (let i = 0; i < shellCount; i++) {
-    // Each particle appears at its own moment.
-    if ((i * 0.618034) % 1 >= reveal) continue
-    const [x, y] = turn(shell, i * 3, time * 0.12 + sway + tilt[0] * 0.4, nod + tilt[1] * 0.4)
-    place(i, x, y, muted)
+  /** x and y in radii from the centre. */
+  function place(at, x, y, color) {
+    const n = (at * 0.618034) % 1
+    if (n >= reveal) return // each particle appears at its own moment
+    const loose = 1 + 0.2 * release * clamp((Math.hypot(x, y) - 0.6) / 0.4)
+    let px = center.x + x * loose * radius
+    let py = center.y + y * loose * radius
+    const t = smooth(clamp((stream - n * 0.35) / 0.65))
+    if (t > 0) {
+      // By way of a point level with the target, which gathers them into one narrow stream.
+      const [mx, my, a] = [(px + target.x) / 2, target.y, 1 - t]
+      px = a * a * px + 2 * a * t * mx + t * t * target.x
+      py = a * a * py + 2 * a * t * my + t * t * target.y
+    }
+    out.set([px, py, ...color], at * 5)
   }
-  // The mark only sways, so that it stays readable.
-  for (let i = 0; i < mark.length / 3; i++) {
-    if ((i * 0.618034) % 1 >= reveal) continue
-    const [x, y] = turn(mark, i * 3, sway * 0.6 + tilt[0] * 0.2, nod * 0.6 + tilt[1] * 0.2)
-    place(shellCount + i, x, y, accent)
+
+  const yaw = (time / TURN_S) * 2 * Math.PI
+  for (let i = 0; i < shellCount; i++) {
+    const [x, y, z] = turn(shell, i * 3, yaw)
+    // Dimmer on the far side, and clear where the letters are.
+    const alpha = clearBand(y) * (0.18 + (0.5 * (z + 1)) / 2)
+    if (alpha > 0.07) place(i, x, y, bg.map((c, k) => c + (mint[k] - c) * alpha))
+  }
+  const rim = (t) => {
+    const angle = ((ARC[0] + (ARC[1] - ARC[0]) * t) * Math.PI) / 180
+    return [Math.cos(angle), Math.sin(angle)]
+  }
+  for (let i = 0; i < arc; i++) place(shellCount + i, ...rim((i + 0.5) / arc), champagne)
+
+  if (lure) {
+    const [x, y] = rim(0.5)
+    const from = { x: center.x + x * radius, y: center.y + y * radius }
+    for (let k = 0; k < LURE_COUNT; k++) {
+      const t = (time * 0.5 + k / LURE_COUNT) % 1
+      const px = from.x + (lure.x - from.x) * t + Math.sin(k * 7 + t * 5) * 8
+      const py = from.y + (lure.y - from.y) * t
+      out.set([px, py, ...champagne], (shellCount + arc + k) * 5)
+    }
   }
   return out
-}
-
-/** One step of the spring that brings a squeeze back. Returns [position, speed]. */
-export function spring(position, speed, dt) {
-  const next = speed + (-220 * position - 11 * speed) * dt
-  return [position + next * dt, next]
 }

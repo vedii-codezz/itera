@@ -13,8 +13,8 @@ for (const [gpu, reducedMotion, state] of [
   test(`the reflection is ${state} (GPU: ${gpu}, motion: ${reducedMotion})`, async ({ page }) => {
     if (gpu) await pretendGpu(page)
     await page.emulateMedia({ reducedMotion })
-    await page.goto('/')
-    const button = page.getByRole('link', { name: 'Enter' })
+    await page.goto('/library/bubble')
+    const button = page.getByRole('button', { name: 'Open in Visualizer' })
     await expect.poll(() => drift(button)).toBe(state)
   })
 }
@@ -37,18 +37,4 @@ test('a disabled button is dimmed, not see-through', async ({ page }) => {
   await expect(next).toHaveCSS('opacity', '1')
   await expect(next).toHaveCSS('color', 'rgb(141, 169, 173)') // --muted
   await expect.poll(() => drift(next)).toBe('paused')
-})
-
-test('the links are real links, 44px tall, and follow without a reload', async ({ page }) => {
-  await page.goto('/')
-  await page.evaluate(() => (window.__same = true))
-  const link = page.getByRole('link', { name: 'Enter' })
-  await expect(link).toHaveAttribute('href', '/home')
-  expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44)
-  await link.focus()
-  await expect(link).toHaveCSS('outline-style', 'solid')
-  await page.keyboard.press('Enter')
-  await expect(page).toHaveURL('/home')
-  expect((await page.getByRole('link', { name: 'Open Visualizer' }).first().boundingBox()).height).toBe(52)
-  expect(await page.evaluate(() => window.__same)).toBe(true)
 })

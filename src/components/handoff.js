@@ -6,5 +6,7 @@ let at = -Infinity
 
 export const markEntrance = () => (at = performance.now())
 export const isEntering = () => performance.now() - at < FRESH_MS
+/** The Splash page is being left: its orb lets go. */
+export const LEAVE_EVENT = 'itera:leave-splash'
 /** Ends the entrance at once, everywhere that takes part in it. */
 export const SKIP_EVENT = 'itera:skip-entrance'
