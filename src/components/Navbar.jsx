@@ -66,7 +66,7 @@ function Sheet({ active, home, onClose, onDialog }) {
   return (
     <dialog
       ref={ref}
-      id="nav-sheet" // inside the header, which lets clicks through: this one does not
+      id="nav-sheet"
       aria-label="Menu"
       onCancel={(event) => {
         event.preventDefault()
@@ -78,7 +78,7 @@ function Sheet({ active, home, onClose, onDialog }) {
         event.stopPropagation()
         onClose()
       }}
-      className="pointer-events-auto fixed inset-x-0 top-0 m-0 max-h-none w-full max-w-none rounded-b-3xl border-b border-brand-silver/20 bg-brand-black/95 p-3 text-ivory backdrop-blur-xl backdrop:bg-night/70"
+      className="fixed inset-x-0 top-0 m-0 max-h-none w-full max-w-none rounded-b-3xl border-b border-brand-silver/20 bg-brand-black/95 p-3 text-ivory backdrop-blur-xl backdrop:bg-night/70"
     >
       <div className="flex items-center justify-between pl-1">
         <Mark onClick={onClose} />
@@ -145,51 +145,54 @@ export default function Navbar() {
   // The wrapper keeps the old header's height on the inner screens, and none on the Landing page (the hero sits
   // under the bar), so that no page moves. Only the bar changes when scrolled.
   return (
-    <header className={`pointer-events-none sticky top-0 z-30 ${home ? 'h-0' : 'h-[76px]'}`}>
-      <div
-        data-scrolled={scrolled || undefined}
-        className={`pointer-events-auto mx-auto flex w-[min(94vw,68rem)] items-center justify-between gap-1 rounded-full border border-brand-silver/20 pr-2 pl-4 ${
-          scrolled ? 'mt-2 bg-brand-black/80 py-1 backdrop-blur-xl' : 'mt-3 bg-brand-black/70 py-2 backdrop-blur-md'
-        } ${reducedMotion ? '' : 'transition-[margin,padding,background-color] duration-200 ease-out'}`}
-      >
-        <Mark />
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {items.map((item, i) => {
-            const on = i === active
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                aria-current={on ? 'page' : undefined}
-                className={`relative inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium lg:px-4 ${ring} ${
-                  on ? 'text-brand-black' : 'text-brand-silver hover:text-ivory hover:underline hover:underline-offset-4'
-                } ${reducedMotion ? '' : 'transition-colors'}`}
-              >
-                {on && (reducedMotion ? <span className={pill} /> : <motion.span layoutId="nav-pill" transition={{ type: 'spring', stiffness: 500, damping: 40 }} className={pill} />)}
-                <span className="relative">{item.label}</span>
+    <>
+      <header className={`pointer-events-none sticky top-0 z-30 ${home ? 'h-0' : 'h-[76px]'}`}>
+        <div
+          data-scrolled={scrolled || undefined}
+          className={`pointer-events-auto mx-auto flex w-[min(94vw,68rem)] items-center justify-between gap-1 rounded-full border border-brand-silver/20 pr-2 pl-4 ${
+            scrolled ? 'mt-2 bg-brand-black/80 py-1 backdrop-blur-xl' : 'mt-3 bg-brand-black/70 py-2 backdrop-blur-md'
+          } ${reducedMotion ? '' : 'transition-[margin,padding,background-color] duration-200 ease-out'}`}
+        >
+          <Mark />
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+            {items.map((item, i) => {
+              const on = i === active
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  aria-current={on ? 'page' : undefined}
+                  className={`relative inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium lg:px-4 ${ring} ${
+                    on ? 'text-brand-black' : 'text-brand-silver hover:text-ivory hover:underline hover:underline-offset-4'
+                  } ${reducedMotion ? '' : 'transition-colors'}`}
+                >
+                  {on && (reducedMotion ? <span className={pill} /> : <motion.span layoutId="nav-pill" transition={{ type: 'spring', stiffness: 500, damping: 40 }} className={pill} />)}
+                  <span className="relative">{item.label}</span>
+                </Link>
+              )
+            })}
+          </nav>
+          <div className="flex items-center gap-1">
+            <button type="button" aria-label="Keys" onClick={() => setDialog('keys')} aria-haspopup="dialog" className={tool}>
+              <Keyboard size={18} aria-hidden="true" />
+              <span className="hidden lg:inline">Keys</span>
+            </button>
+            <button type="button" aria-label="Settings" onClick={() => setDialog('settings')} aria-haspopup="dialog" className={tool}>
+              <SlidersHorizontal size={18} aria-hidden="true" />
+              <span className="hidden lg:inline">Settings</span>
+            </button>
+            {home && (
+              <Link to="/visualizer" className={`hidden min-h-11 items-center rounded-full bg-mint px-5 text-sm font-medium text-brand-black md:inline-flex ${ring}`}>
+                Open lab
               </Link>
-            )
-          })}
-        </nav>
-        <div className="flex items-center gap-1">
-          <button type="button" aria-label="Keys" onClick={() => setDialog('keys')} aria-haspopup="dialog" className={tool}>
-            <Keyboard size={18} aria-hidden="true" />
-            <span className="hidden lg:inline">Keys</span>
-          </button>
-          <button type="button" aria-label="Settings" onClick={() => setDialog('settings')} aria-haspopup="dialog" className={tool}>
-            <SlidersHorizontal size={18} aria-hidden="true" />
-            <span className="hidden lg:inline">Settings</span>
-          </button>
-          {home && (
-            <Link to="/visualizer" className={`hidden min-h-11 items-center rounded-full bg-mint px-5 text-sm font-medium text-brand-black md:inline-flex ${ring}`}>
-              Open lab
-            </Link>
-          )}
-          <button type="button" aria-label="Menu" aria-expanded={sheet} aria-controls="nav-sheet" aria-haspopup="dialog" onClick={() => setSheet(true)} className={`grid size-11 place-items-center rounded-full border border-brand-silver/30 text-ivory md:hidden ${ring}`}>
-            <Menu size={18} aria-hidden="true" />
-          </button>
+            )}
+            <button type="button" aria-label="Menu" aria-expanded={sheet} aria-controls="nav-sheet" aria-haspopup="dialog" onClick={() => setSheet(true)} className={`grid size-11 place-items-center rounded-full border border-brand-silver/30 text-ivory md:hidden ${ring}`}>
+              <Menu size={18} aria-hidden="true" />
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
+      {/* Outside the header: it lets clicks through to the page, and a dialog inside it would too. */}
       {sheet && (
         <Sheet
           active={active}
@@ -202,6 +205,6 @@ export default function Navbar() {
         />
       )}
       <NavDialogs open={dialog} onClose={() => setDialog(null)} />
-    </header>
+    </>
   )
 }

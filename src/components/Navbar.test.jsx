@@ -76,8 +76,8 @@ test('the menu sheet opens with the links and locks scroll; Esc closes it and un
   expect(menu().getAttribute('aria-expanded')).toBe('true')
   expect(sheet().querySelector('nav[aria-label="Main"] [aria-current="page"]').textContent).toBe('Approach Sketch')
   expect(document.documentElement.style.overflow).toBe('hidden')
-  // The header lets clicks through to the page; the sheet inside it must not (it did, once).
-  expect(sheet().classList.contains('pointer-events-auto')).toBe(true)
+  // Not inside the header, which lets clicks through to the page: a dialog in it could not be clicked.
+  expect(sheet().closest('header')).toBeNull()
   act(() => sheet().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
   expect(sheet()).toBeNull()
   expect(document.documentElement.style.overflow).toBe('')
@@ -94,6 +94,7 @@ test('Keys and Settings open their dialogs, from the sheet too', () => {
   draw('/visualizer')
   act(() => container.querySelector('button[aria-label="Keys"]').click())
   expect(document.querySelector('dialog h2').textContent).toBe('Keys')
+  expect(document.querySelector('dialog').closest('header')).toBeNull()
   act(() => document.querySelector('dialog button').click()) // its Close
   act(() => menu().click())
   act(() => [...sheet().querySelectorAll('button')].find((b) => b.textContent === 'Settings').click())

@@ -50,7 +50,7 @@ test('the links change screen without reloading, by mouse and by keyboard', asyn
 test('the controls are at least 44px tall and nothing overflows', async ({ page }) => {
   await page.goto('/visualizer')
   await openNav(page)
-  const controls = page.locator('header').locator('a:visible, button:visible')
+  const controls = page.locator('header, #nav-sheet').locator('a:visible, button:visible')
   expect(await controls.count()).toBeGreaterThan(2)
   for (const control of await controls.all()) {
     expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44)
