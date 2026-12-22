@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { countDraws, draws, frames } from './helpers.js'
+import { countDraws, draws, frames, goTo, openNav } from './helpers.js'
 
 test.beforeEach(({ page }) => countDraws(page))
 
@@ -128,15 +128,17 @@ test('without WebGL2 the chart is a still diagram that still works', async ({ pa
   await expect(caption(page)).not.toBeEmpty()
 })
 
-test('Algorithms, Library and Open lab are in the top bar, by menu on a phone', async ({ page }) => {
+test('the shared Navbar has the four screens and Open lab; the screens open from it', async ({ page }) => {
   await page.goto('/home')
-  const menu = page.getByRole('button', { name: 'Menu' })
-  await expect(page.getByRole('link', { name: 'Open lab' })).toBeVisible()
-  if (page.viewportSize().width < 640) await menu.click()
+  await openNav(page)
   const nav = page.getByRole('navigation', { name: 'Main' })
-  await expect(nav.getByRole('link', { name: 'Algorithms' })).toBeVisible()
+  await expect(nav.getByRole('link')).toHaveText(['Visualizer', 'Race Mode', 'Library', 'Approach Sketch'])
+  await expect(page.getByRole('link', { name: 'Open lab' })).toBeVisible()
   await nav.getByRole('link', { name: 'Library' }).click()
   await expect(page).toHaveURL('/library')
+  await expect(page.getByRole('link', { name: 'Open lab' })).toHaveCount(0) // only on the Landing page
+  await goTo(page, 'Race Mode')
+  await expect(page).toHaveURL('/race')
 })
 
 test('a label travels with its value on a swap', async ({ page }) => {
@@ -163,6 +165,7 @@ test('leaving for the Visualizer and back many times does not pile up WebGL cont
   page.on('console', (message) => /WebGL contexts/i.test(message.text()) && warnings.push(message.text()))
   await page.goto('/home')
   for (let i = 0; i < 18; i++) {
+    await openNav(page)
     await page.getByRole('link', { name: 'Open lab' }).click()
     await expect(page).toHaveURL('/visualizer')
     await page.goBack()

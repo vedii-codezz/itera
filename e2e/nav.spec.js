@@ -1,19 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { frames, goTo, pretendGpu } from './helpers.js'
+import { frames, goTo, openNav } from './helpers.js'
 
-/** Counts the nav's draws: it alone draws a four-corner strip. */
-const countNavDraws = (page) =>
-  page.addInitScript(() => {
-    window.__nav = 0
-    const gl = WebGL2RenderingContext.prototype
-    const draw = gl.drawArrays
-    gl.drawArrays = function (...args) {
-      if (args[0] === this.TRIANGLE_STRIP) window.__nav++
-      return draw.apply(this, args)
-    }
-  })
-const navDraws = (page) => page.evaluate(() => window.__nav)
 const nav = (page) => page.getByRole('navigation', { name: 'Main' })
+const phone = (page) => page.viewportSize().width < 768
+const menu = (page) => page.getByRole('button', { name: 'Menu', exact: true })
+const sheet = (page) => page.locator('#nav-sheet')
 
 test('exactly the current page is marked, or none', async ({ page }) => {
   for (const [path, name] of [
@@ -24,8 +15,10 @@ test('exactly the current page is marked, or none', async ({ page }) => {
     ['/sketch', 'Approach Sketch'],
     ['/library', 'Library'],
     ['/library/bubble', 'Library'],
+    ['/home', null],
   ]) {
     await page.goto(path)
+    await openNav(page)
     await expect(nav(page).locator('a')).toHaveCount(4)
     await expect(nav(page).locator('[aria-current="page"]')).toHaveText(name ? [name] : [])
   }
@@ -41,8 +34,11 @@ test('the links change screen without reloading, by mouse and by keyboard', asyn
   ]) {
     await goTo(page, name)
     await expect(page).toHaveURL(path)
+    await openNav(page)
     await expect(nav(page).locator(`a[href="${path}"]`)).toHaveAttribute('aria-current', 'page')
+    if (phone(page)) await page.keyboard.press('Escape')
   }
+  await openNav(page)
   await nav(page).getByRole('link', { name: 'Visualizer' }).focus()
   await page.keyboard.press('Tab')
   await expect(nav(page).getByRole('link', { name: 'Race Mode' })).toBeFocused()
@@ -51,56 +47,114 @@ test('the links change screen without reloading, by mouse and by keyboard', asyn
   expect(await page.evaluate(() => window.__same)).toBe(true)
 })
 
-test('the links are at least 44px tall and nothing overflows', async ({ page }) => {
+test('the controls are at least 44px tall and nothing overflows', async ({ page }) => {
   await page.goto('/visualizer')
-  for (const link of await nav(page).locator('a').all()) {
-    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44)
+  await openNav(page)
+  const controls = page.locator('header').locator('a:visible, button:visible')
+  expect(await controls.count()).toBeGreaterThan(2)
+  for (const control of await controls.all()) {
+    expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44)
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
 
-for (const [gpu, reducedMotion, travels] of [
-  [true, 'no-preference', true],
-  [true, 'reduce', false],
-  [false, 'no-preference', false],
-]) {
-  test(`the pill ${travels ? 'travels' : 'jumps'}, then stops drawing (GPU: ${gpu}, motion: ${reducedMotion})`, async ({
-    page,
-  }) => {
-    await countNavDraws(page)
-    if (gpu) await pretendGpu(page)
+test('the bar floats, stays on screen, and shrinks after 24px of scroll', async ({ page }) => {
+  await page.goto('/home')
+  const bar = page.locator('header > div')
+  const at = async () => ({ top: (await bar.boundingBox()).y, height: (await bar.boundingBox()).height })
+  const first = await at()
+  expect(first.top).toBeGreaterThan(0) // detached from the top edge
+  expect(await bar.evaluate((el) => getComputedStyle(el).borderRadius)).not.toBe('0px')
+  await page.mouse.wheel(0, 20)
+  await frames(page, 4)
+  await expect(bar).not.toHaveAttribute('data-scrolled')
+  await page.mouse.wheel(0, 600)
+  await expect(bar).toHaveAttribute('data-scrolled', 'true')
+  await expect.poll(async () => (await at()).height).toBeLessThan(first.height)
+  await expect.poll(async () => (await at()).top).toBeLessThan(first.top)
+  expect((await bar.boundingBox()).y).toBeGreaterThanOrEqual(0) // still on screen: sticky
+  await page.mouse.wheel(0, -2000)
+  await expect(bar).not.toHaveAttribute('data-scrolled')
+})
+
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test(`the Mint pill ${reducedMotion === 'reduce' ? 'jumps' : 'slides'} to the new page (motion: ${reducedMotion})`, async ({ page }) => {
+    test.skip(phone(page), 'the pill is in the desktop bar')
     await page.emulateMedia({ reducedMotion })
     await page.goto('/visualizer')
-    await expect.poll(() => navDraws(page)).toBeGreaterThan(0)
-    await page.mouse.move(0, 400)
-    await frames(page, 40)
-    const before = await navDraws(page)
-    await nav(page).getByRole('link', { name: 'Library' }).focus()
-    await page.keyboard.press('Enter')
+    const pill = nav(page).locator('a[aria-current="page"] > span.absolute')
+    await expect(pill).toHaveCount(1)
+    // The pill's left edge in every frame after the click.
+    await page.evaluate(() => {
+      window.__xs = []
+      const sample = () => {
+        const el = document.querySelector('nav a[aria-current="page"] > span.absolute')
+        if (el) window.__xs.push(Math.round(el.getBoundingClientRect().x))
+        window.__raf = requestAnimationFrame(sample)
+      }
+      sample()
+    })
+    await goTo(page, 'Library')
     await expect(page).toHaveURL('/library')
-    // A jump is one drawing; droplets take many.
-    if (travels) {
-      await expect.poll(async () => (await navDraws(page)) - before).toBeGreaterThan(5)
-    } else {
-      await frames(page, 20)
-      expect((await navDraws(page)) - before).toBeLessThanOrEqual(3)
-    }
+    await frames(page, 40)
+    const xs = await page.evaluate(() => (cancelAnimationFrame(window.__raf), new Set(window.__xs).size))
+    // From one place to another: two positions with a jump, and positions in between with a slide.
+    if (reducedMotion === 'reduce') expect(xs).toBe(2)
+    else expect(xs).toBeGreaterThan(3)
+    // At rest it covers the link exactly.
+    const link = await nav(page).getByRole('link', { name: 'Library' }).boundingBox()
+    const box = await pill.boundingBox()
+    expect(Math.abs(box.x - link.x)).toBeLessThan(2)
+    expect(Math.abs(box.width - link.width)).toBeLessThan(2)
   })
 }
 
-test('without WebGL2 a plain pill still marks the page', async ({ page }) => {
-  await page.addInitScript(() => {
-    const get = HTMLCanvasElement.prototype.getContext
-    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
-      return type === 'webgl2' ? null : get.call(this, type, ...rest)
+test.describe('the phone menu', () => {
+  test.beforeEach(({ page }) => test.skip(!phone(page), 'a phone has the menu button'))
+
+  test('opens a sheet that keeps focus inside, locks scrolling, and closes on Esc', async ({ page }) => {
+    await page.goto('/home')
+    await expect(nav(page)).toHaveCount(0) // the links are behind the button
+    await menu(page).click()
+    await expect(sheet(page)).toBeVisible()
+    await expect(menu(page)).toHaveAttribute('aria-expanded', 'true')
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden')
+    // Tab never reaches the page behind the sheet (it may leave to the browser's own controls, which is body).
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press('Tab')
+      expect(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement.closest('#nav-sheet')))).toBe(true)
     }
+    // The page behind does not scroll.
+    await page.mouse.wheel(0, 600)
+    await frames(page, 4)
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    await page.keyboard.press('Escape')
+    await expect(sheet(page)).toHaveCount(0)
+    await expect(menu(page)).toBeFocused()
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('')
+    await page.mouse.wheel(0, 600)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
   })
-  await page.goto('/race')
-  const pill = await page.locator('.gooey-nav__fallback').boundingBox()
-  const link = await nav(page).getByRole('link', { name: 'Race Mode' }).boundingBox()
-  expect(Math.abs(pill.x - link.x)).toBeLessThan(2)
-  expect(Math.abs(pill.width - link.width)).toBeLessThan(2)
-  await expect(page.locator('.gooey-nav__fallback')).toHaveCSS('background-color', 'rgb(165, 229, 207)')
+
+  test('has big tap targets, and a link closes it and changes screen', async ({ page }) => {
+    await page.goto('/home')
+    await menu(page).click()
+    for (const control of await sheet(page).locator('a:visible, button:visible').all()) {
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44)
+    }
+    await sheet(page).getByRole('link', { name: 'Race Mode' }).click()
+    await expect(page).toHaveURL('/race')
+    await expect(sheet(page)).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('')
+  })
+
+  test('Keys opens from the sheet', async ({ page }) => {
+    await page.goto('/visualizer')
+    await menu(page).click()
+    await sheet(page).getByRole('button', { name: 'Keys' }).click()
+    await expect(page.getByRole('dialog', { name: 'Keys' })).toBeVisible()
+    await expect(sheet(page)).toHaveCount(0)
+  })
 })
 
 test('leaving and returning many times does not pile up WebGL contexts', async ({ page }) => {

@@ -66,7 +66,7 @@ function Sheet({ active, home, onClose, onDialog }) {
   return (
     <dialog
       ref={ref}
-      id="nav-sheet"
+      id="nav-sheet" // inside the header, which lets clicks through: this one does not
       aria-label="Menu"
       onCancel={(event) => {
         event.preventDefault()
@@ -78,7 +78,7 @@ function Sheet({ active, home, onClose, onDialog }) {
         event.stopPropagation()
         onClose()
       }}
-      className="fixed inset-x-0 top-0 m-0 max-h-none w-full max-w-none rounded-b-3xl border-b border-brand-silver/20 bg-brand-black/95 p-3 text-ivory backdrop-blur-xl backdrop:bg-night/70"
+      className="pointer-events-auto fixed inset-x-0 top-0 m-0 max-h-none w-full max-w-none rounded-b-3xl border-b border-brand-silver/20 bg-brand-black/95 p-3 text-ivory backdrop-blur-xl backdrop:bg-night/70"
     >
       <div className="flex items-center justify-between pl-1">
         <Mark onClick={onClose} />
