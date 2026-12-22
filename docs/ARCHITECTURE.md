@@ -41,7 +41,7 @@ flowchart LR
 | Views | Render the current Snapshot | Compute or mutate algorithm state |
 
 - The whole run is generated before playback, so step back, step forward, seek and restart are index changes. Speeds are 0.25x, 0.5x, 1x, 1.5x, 2x and 4x (`SPEEDS`); one step lasts `STEP_MS / speed`.
-- At 48 values the longest run should be far below the cap. If the cap is hit: stop, keep what exists, show a notice (assumption).
+- At the 18-value limit (`LAB_LIMITS`) the longest run should be far below the cap. If the cap is hit: stop, keep what exists, show a notice (assumption).
 - **Race Mode**: one run per lane, one shared tick. Each lane shows `min(tick, lastIndex)`.
   - A tick is one Snapshot, not equal CPU time. Compare metrics, not just who finishes first; the UI should say so.
 - Adding an algorithm = one generator file + one registry entry + one test.

@@ -291,7 +291,7 @@ The wireframe shows the `/input` screen. The same content is also a panel on `/v
 | [Random] [Sorted] [Reversed] [Nearly sorted]                     |
 | [Few unique] [All equal] [Mixed signs] [Small]                   |
 |                                                                  |
-| Values (integers, comma or space separated)          7 / 48      |
+| Values (integers, comma or space separated)          7 / 18      |
 | [ 7, 12, 9, 3, 15, 5, 8                                       ]  |
 |                                                                  |
 | Target (Binary Search only)  [ 9   ]                             |
