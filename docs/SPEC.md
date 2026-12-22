@@ -36,7 +36,7 @@ A run is a list of snapshots, one per step. A snapshot of an array has `array`; 
 - Backend, API, database, server-side rendering
 - Accounts, login, cloud sync
 - Running user-written code (the code editor is "later")
-- Non-integer array input, or more than 48 values (words and vertex names are input only where an algorithm needs them)
+- Non-integer array input, or more than 18 values in the Visualizer and Race Mode (words and vertex names are input only where an algorithm needs them)
 - Racing anything but the sorts
 - Mentioning "later" features on the Landing page
 
@@ -63,7 +63,7 @@ Note on S9: since the Splash page was added, a visitor to `/` needs one more cli
 - Browsers: TODO (assumed: current Chrome, Firefox, Safari, Edge).
 
 ## Decisions
-- Input length is 1-48; values are integers from -999 to 999.
+- Input length is 2-18 and values are integers from -99 to 99 in the Visualizer and Race Mode (`LAB_LIMITS`); Approach Sketch takes 2-8 from -20 to 20 (`SKETCH_LIMITS`); structure inputs take 1-48 from -999 to 999 (`parseValues` defaults).
 - Binary Search sorts unsorted input first and shows a notice; already-sorted input shows none.
 - Race Mode compares the six comparison sorts, with two or three lanes.
 - Speed has six fixed steps: 0.25x, 0.5x, 1x, 1.5x, 2x, 4x.
