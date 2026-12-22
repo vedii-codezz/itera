@@ -1,6 +1,7 @@
 import { CircleCheck, ListChecks, Pencil } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import Bars from '../components/Bars.jsx'
+import DiagramLegend from '../components/DiagramLegend.jsx'
 import Dialog from '../components/Dialog.jsx'
 import InputStudio from '../components/InputStudio.jsx'
 import PlaybackControls from '../components/PlaybackControls.jsx'
@@ -35,7 +36,7 @@ function Lane({ lane, tick, hasAux, speed, input }) {
         </h2>
         <p className="font-mono text-sm text-muted">{lane.run.length} steps</p>
         {finished && (
-          <p data-finished className="flex w-full items-center gap-1 text-sm font-semibold text-accent">
+          <p data-finished className="flex w-full items-center gap-1 text-sm font-semibold text-state-sorted">
             <CircleCheck size={16} aria-hidden="true" />
             Finished
           </p>
@@ -178,6 +179,9 @@ export default function RaceMode({ input, setInput, ids, setIds }) {
           />
         </Dialog>
       )}
+
+      {/* The same key as the Visualizer: one colour and one shape for each state. */}
+      <DiagramLegend />
 
       <div className={`grid gap-5 max-[720px]:gap-3.5 ${COLUMNS[session.lanes.length]}`}>
         {session.lanes.map((lane) => (
