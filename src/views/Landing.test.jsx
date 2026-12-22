@@ -58,8 +58,10 @@ test("has the guide's headline, description, actions and nav", async () => {
   const links = [...container.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])
   expect(links).toContainEqual(['Open Visualizer', '/visualizer'])
   expect(links).toContainEqual(['Explore', '#sorting'])
-  expect(links).toContainEqual(['Algorithms', '#sorting'])
-  expect(links).toContainEqual(['Library', '/library'])
+  // The bar is the shared Navbar: the four screens, and Open lab only here.
+  for (const [name, href] of [['Visualizer', '/visualizer'], ['Race Mode', '/race'], ['Library', '/library'], ['Approach Sketch', '/sketch']]) {
+    expect(links).toContainEqual([name, href])
+  }
   expect(links).toContainEqual(['Open lab', '/visualizer'])
 })
 

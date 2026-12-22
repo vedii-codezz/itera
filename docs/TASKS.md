@@ -80,7 +80,8 @@ Each task fits one sitting. Do milestones in order.
 - [x] /home rebuilt to the Itera Hero Design Guide, with tests
 
 ## Top bar
-- [x] GooeyNav links: router wiring, palette, fallbacks, tests
+- [x] GooeyNav links: router wiring, palette, fallbacks, tests (replaced by the shared Navbar below)
+- [x] One shared `Navbar` for every screen: floating pill, sliding Mint current-page pill, shrink on scroll, phone menu sheet; `HeroNav`, `LabHeader` and `GooeyNav` removed
 
 ## Primary button
 - [x] Metallic Button for the primary actions

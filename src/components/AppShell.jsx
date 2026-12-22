@@ -1,9 +1,8 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import HeroNav from './HeroNav.jsx'
-import LabHeader from './LabHeader.jsx'
+import Navbar from './Navbar.jsx'
 
-/** The top bar around every screen. The Landing page has its own bar and keeps its own look. */
+/** The shared top bar around every screen but the Splash page. */
 export default function AppShell() {
   const home = useLocation().pathname === '/home'
 
@@ -16,11 +15,11 @@ export default function AppShell() {
     <div className="flex min-h-screen flex-col">
       <a
         href="#main"
-        className="sr-only rounded-lg bg-surface focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:px-4 focus:py-2"
+        className="sr-only rounded-lg bg-surface focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-40 focus:px-4 focus:py-2"
       >
         Skip to content
       </a>
-      {home ? <HeroNav /> : <LabHeader />}
+      <Navbar />
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
         <Outlet />
       </main>

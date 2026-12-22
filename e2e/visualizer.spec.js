@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { openNav } from './helpers.js'
 import { presets } from '../src/data/presets.js'
 import { buildRun } from '../src/engine/buildRun.js'
 import { algorithms } from '../src/engine/registry.js'
@@ -55,7 +56,9 @@ for (const [name, width, height] of [['360x800', 360, 800], ['800x360', 800, 360
     test.skip(viewport.width < 640)
     await page.setViewportSize({ width, height })
     await page.goto('/visualizer/heap-sort')
+    await openNav(page)
     await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Visualizer' })).toHaveAttribute('aria-current', 'page')
+    await page.keyboard.press('Escape') // a phone's menu sheet
     await page.getByRole('button', { name: 'Edit input' }).click()
     await page.getByRole('textbox', { name: /^Values/ }).fill(Array.from({ length: 18 }, (_, i) => (i % 2 ? -99 + i : 99 - i)).join(' '))
     await page.getByRole('button', { name: 'Visualize' }).click()

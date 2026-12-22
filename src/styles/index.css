@@ -18,6 +18,9 @@
   --color-champagne: #d5cf98;
   --color-silver: #a3aeaf;
   --color-night: #060809; /* the Splash page */
+  /* The shared Navbar: brand Black and Silver. (`silver` above is the hero's grey.) */
+  --color-brand-black: #0b0b0e;
+  --color-brand-silver: #c8cdd2;
 
   /* Diagram states, in the brand palette: one meaning on every page. Red is only ever a fill with a
      Milky outline or label: on Black it is 2.5:1, under the 3:1 a line needs. */
@@ -38,6 +41,8 @@
 
 :root {
   color-scheme: dark;
+  /* The floating Navbar is about 72px: an anchor such as #sorting must not land under it. */
+  scroll-padding-top: 5rem;
 }
 
 @layer base {

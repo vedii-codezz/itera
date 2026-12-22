@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { goTo } from './helpers.js'
 
 const STEPS = 30
 const STEP_BUDGET_MS = 500 // a step lasts 150 ms at 4x
@@ -8,7 +9,7 @@ test('three race lanes of 18 values stay responsive at 4x', async ({ page }, inf
   await page.goto('/input')
   await page.getByRole('textbox', { name: /^Values/ }).fill(Array.from({ length: 18 }, (_, i) => 18 - i).join(' '))
   await page.getByRole('button', { name: 'Visualize' }).click()
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Race Mode' }).click()
+  await goTo(page, 'Race Mode')
   await expect(page.locator('[data-bar]')).toHaveCount(54)
   await page.getByRole('combobox', { name: 'Speed' }).selectOption('4')
   await page.getByRole('slider', { name: 'Timeline' }).evaluate((seek) => {

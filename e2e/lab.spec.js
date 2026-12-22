@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { goTo, openNav } from './helpers.js'
 
 // The inner screens' shared parts, at the Redesign Guide's sizes.
 const SIZES = [
@@ -22,24 +23,21 @@ for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height })
     await page.goto('/visualizer')
     const header = page.locator('header')
-    const controls = header.locator('a, button')
-    await expect(controls).toHaveCount(7)
+    const controls = header.locator('a:visible, button:visible')
+    // Under 768px: the mark and the menu button. Above: the mark, the four screens, Keys and Settings.
+    const links = ['Visualizer', 'Race Mode', 'Library', 'Approach Sketch']
+    const expected = width < 768 ? ['Itera', 'Menu'] : ['Itera', ...links, 'Keys', 'Settings']
+    await expect(controls).toHaveCount(expected.length)
     const names = []
     await page.keyboard.press('Tab') // the skip link
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < expected.length; i++) {
       await page.keyboard.press('Tab')
       const focused = page.locator(':focus')
       await expect(focused).toHaveCSS('outline-style', 'solid')
-      names.push((await focused.textContent()).trim())
+      names.push(((await focused.getAttribute('aria-label')) ?? (await focused.textContent())).trim())
     }
-    const links = ['Visualizer', 'Race Mode', 'Library', 'Approach Sketch']
-    // Below 940px the links are the second row.
-    expect(names).toEqual(width > 940 ? ['Itera', ...links, 'Keys', 'Settings'] : ['Itera', 'Keys', 'Settings', ...links])
+    expect(names).toEqual(expected)
     expect(await overflow(page)).toBeLessThanOrEqual(0)
-    // One row of links: it scrolls sideways inside itself rather than wrapping.
-    const rows = await header.locator('nav a').evaluateAll((links) => new Set(links.map((a) => a.offsetTop)).size)
-    expect(rows).toBe(1)
-    if (width > 940) expect((await header.boundingBox()).height).toBeGreaterThanOrEqual(76)
     expect(await severe(page)).toEqual([])
   })
 }
@@ -48,9 +46,6 @@ test('the screens take the guide’s colours and fonts; the Landing page keeps i
   await page.goto('/visualizer')
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 12, 13)')
   await expect(page.locator('[data-position]')).toHaveCSS('font-family', /DM Mono/)
-  // The nav reads its colour once, so it has to be there from the first render.
-  await page.goto('/sketch')
-  await expect(page.locator('.gooey-nav__fallback, .gooey-nav canvas').first()).toBeAttached()
   await page.goto('/home')
   await expect(page.locator('html')).not.toHaveAttribute('data-lab')
 })
@@ -125,14 +120,17 @@ test('leaving a playing screen for the Library stops its timer', async ({ page }
   await page.goto('/visualizer')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect.poll(waiting).toBe(1)
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library' }).click()
+  await goTo(page, 'Library')
   await expect(page).toHaveURL('/library')
   // Sooner than a step: a timer left behind would still be there.
   await expect.poll(waiting, { timeout: 500 }).toBe(0)
 })
 
-test('on a phone the current link is scrolled into view', async ({ page }) => {
+test('on a phone the menu lists the screens and marks the current one', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/sketch')
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Approach Sketch' })).toBeInViewport({ ratio: 1 })
+  await openNav(page)
+  const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link')
+  await expect(links).toHaveText(['Visualizer', 'Race Mode', 'Library', 'Approach Sketch'])
+  await expect(links.nth(3)).toHaveAttribute('aria-current', 'page')
 })

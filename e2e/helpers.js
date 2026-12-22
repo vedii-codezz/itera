@@ -1,7 +1,14 @@
 import { expect } from '@playwright/test'
 
-/** Follows a top bar link. */
+/** On a phone the top bar is a menu button: opens the sheet. On a wider screen the links are already there. */
+export async function openNav(page) {
+  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+  if (await menu.isVisible()) await menu.click()
+}
+
+/** Follows a top bar link, by the menu on a phone. */
 export async function goTo(page, name) {
+  await openNav(page)
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
 }
 
