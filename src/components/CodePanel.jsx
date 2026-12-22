@@ -68,7 +68,7 @@ export default function CodePanel({ entry, snapshots, index }) {
   return (
     <section aria-label="Code">
       <div className="mb-2 flex items-center gap-2">
-        <div role="tablist" aria-label="Language" onKeyDown={arrows} className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+        <div role="tablist" aria-label="Language" onKeyDown={arrows} className="flex min-w-0 flex-1 overflow-x-auto">
           {languages.map(({ id, label }) => (
             <button
               key={id}
@@ -80,7 +80,7 @@ export default function CodePanel({ entry, snapshots, index }) {
               aria-controls="code-view"
               tabIndex={id === language.id ? 0 : -1}
               onClick={() => choose(id)}
-              className={`min-h-11 shrink-0 border-b-2 border-transparent px-2 text-sm font-semibold whitespace-nowrap text-muted aria-selected:border-mint aria-selected:text-text ${ring}`}
+              className={`min-h-11 shrink-0 border-b-2 border-transparent px-1.5 text-sm font-semibold whitespace-nowrap text-muted aria-selected:border-mint aria-selected:text-text ${ring}`}
             >
               {label}
             </button>
@@ -90,10 +90,10 @@ export default function CodePanel({ entry, snapshots, index }) {
           type="button"
           onClick={copy}
           aria-label={`Copy ${language.label} code`}
-          className={`inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-line px-3 text-sm font-semibold ${ring}`}
+          title="Copy"
+          className={`inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-line ${ring}`}
         >
           <CopyIcon size={16} aria-hidden="true" />
-          Copy
         </button>
       </div>
       <p role="status" className="sr-only">
