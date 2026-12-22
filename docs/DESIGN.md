@@ -177,7 +177,7 @@ One `Navbar` on every screen but the Splash page (`src/components/Navbar.jsx`). 
 | Centre | Visualizer, Race Mode, Library, Approach Sketch. The same four on the Landing page (all four exist; the hero's "Explore" is the link to its Algorithms section) |
 | Right | Keys and Settings (icon only below 1024px, with an `aria-label`), and on the Landing page a Mint "Open lab" button |
 | Current page | `aria-current="page"`, black text on a Mint pill that slides between links (Motion `layoutId`, a spring). A Library entry page marks Library; an unknown address marks nothing |
-| Hover, focus | Inactive links are Silver (6:1 over the translucent bar); hover is Milky with an underline. Focus ring: 2px Mint, 2px offset. Links are at least 44px tall |
+| Hover, focus | Inactive links are Silver (12:1 over the page, 6:1 over the Mint hero particles, 4.7:1 even over pure white); hover is Milky with an underline. Focus ring: 2px Mint, 2px offset. Links are at least 44px tall |
 | Scroll | Sticky on every page. After 24px: the bar sits 4px higher, loses 8px of height, goes to 80% Black and `backdrop-blur-xl`. The wrapper keeps its height, so no page moves. On the Landing page the wrapper has none (the hero sits under the bar), as the old bar did |
 | Reduced motion | The pill jumps, and the shrink and hover transitions are off. Either the device setting or the "Reduce motion" setting |
 | Under 768px | The mark and a menu button (`aria-label="Menu"`). It opens a full-width sheet, a native modal `<dialog>`: the four links, Keys, Settings and (on the Landing page) Open lab, all at least 48px tall. Tab stays inside, Esc and the close button shut it and give focus back to the menu button, and the page behind cannot scroll. A link closes it |
