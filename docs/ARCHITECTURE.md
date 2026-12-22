@@ -1,9 +1,7 @@
 # Itera: Architecture
 
 ## System overview
-- Static single-page app. Everything runs in the browser.
-- **There is no API and no backend**, so there is no `docs/API.md`.
-- No accounts, no database. Hosted as static files on Vercel.
+Itera is a static, browser-only single-page app (React, Vite, Tailwind, Motion, SVG) that visualizes data structures and algorithms. There is no API, no backend, no accounts and no database, so there is no `docs/API.md`; it is hosted as static files on Vercel. Each algorithm is a generator that yields immutable Snapshots; the whole run is built first, and a playback controller moves an index over it while the views draw the current Snapshot.
 
 ## Data flow
 ```
@@ -22,6 +20,18 @@ registry (AlgorithmEntry)  +  input (values, target)
      views: Visualizer, Pseudocode Panel, Metrics Panel
 ```
 
+```mermaid
+flowchart LR
+  R["registry.js<br/>AlgorithmEntry list"] --> G["entry.run(values, target)<br/>generator function*"]
+  I["input<br/>values, target"] --> G
+  G -->|"yields Snapshot"| B["buildRun<br/>clone + deep freeze, cap 20,000"]
+  B --> C[("Snapshot[]<br/>run cache")]
+  C --> P["createPlayback<br/>index, speed 0.25x-4x,<br/>play, pause, step, seek"]
+  P --> V["Visualizer: Bars / StructureView<br/>Pseudocode Panel, Metrics Panel"]
+  C --> RS["createRaceSession<br/>one run per lane"]
+  RS --> RM["Race Mode<br/>lane shows min(tick, last)"]
+```
+
 ## How the parts fit
 | Part | Responsibility | Must not |
 |---|---|---|
@@ -30,7 +40,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Playback controller | Move an index over the cache on a timer | Run algorithm logic |
 | Views | Render the current Snapshot | Compute or mutate algorithm state |
 
-- The whole run is generated before playback, so step back and restart are index changes.
+- The whole run is generated before playback, so step back, step forward, seek and restart are index changes. Speeds are 0.25x, 0.5x, 1x, 1.5x, 2x and 4x (`SPEEDS`); one step lasts `STEP_MS / speed`.
 - At the 18-value limit (`LAB_LIMITS`) the longest run should be far below the cap. If the cap is hit: stop, keep what exists, show a notice (assumption).
 - **Race Mode**: one run per lane, one shared tick. Each lane shows `min(tick, lastIndex)`.
   - A tick is one Snapshot, not equal CPU time. Compare metrics, not just who finishes first; the UI should say so.
@@ -93,31 +103,34 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Vercel | Free static hosting with preview deploys |
 | `clsx`, `tailwind-merge` | Class names for `MetallicButton`, so that a caller's class replaces the default |
 
-## Folder structure (planned)
+## Folder structure (`src/`)
 ```
-itera/
-  AGENTS.md
-  README.md
-  docs/
-  public/
-  src/
-    engine/
-      algorithms/      bubbleSort.js, insertionSort.js, mergeSort.js,
-                       quickSort.js, binarySearch.js, kadane.js, selectionSort.js,
-                       heapSort.js, countingSort.js, linear.js, hashing.js, dp.js, trees.js, graphs.js (+ *.test.js)
-      types.js         JSDoc shapes
-      registry.js
-      buildRun.js      drains a generator into the run cache
-      raceSession.js   one run per Race Mode lane, lane position and winners
-    playback/          playbackController.js (no React), usePlayback.js, useShortcuts.js
-    components/        shared UI: AppShell, CardDiagram, MetallicButton (+ MetallicButton.css, cn.js), GooeyNav (+ GooeyNav.css), PlaybackControls, PseudocodePanel, MetricsPanel, Bars (+ barsLayout.js), ParticleOrb (+ orbPoints.js), ParticleStage (+ heroScenes.js, heroMotion.js, morphTargets.js, splashParticles.js, handoff.js), HeroDemo (+ heroDemos.js), HeroNav, LabButton, StageDiagram, AlgorithmPicker, Inspector, Dialog, LabHeader, particleRenderer.js, SketchCanvas (+ sketchParticles.js), InputStudio, StructureInput, StructureView (+ structureLayout.js, StructureParticles.jsx)
-    views/             Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary (list and detail), NotFound
-    data/              presets.js, parseInput.js, randomValues.js, patterns.js, patternHint.js, algorithmSketches.js, catalog.js (+ catalogMarkdown.js), filterCatalog.js, structureInputs.js
-    styles/            index.css (palette and theme tokens)
-    App.jsx
-    main.jsx
-  e2e/                 Playwright specs
+src/
+  engine/          pure: no React, no DOM, no timers, no randomness
+    algorithms/    one file per family (bubbleSort.js ... graphs.js): generators + pseudocode arrays
+    registry.js    the algorithms array (AlgorithmEntry) and `featured`
+    buildRun.js    drains a generator into a frozen Snapshot[]; SNAPSHOT_CAP = 20000
+    raceSession.js one run per Race Mode lane, laneAt, fewest
+    types.js       JSDoc shapes
+  playback/        playbackController.js (createPlayback, no React), usePlayback.js, useShortcuts.js, fakeScheduler.js (test helper)
+  components/      shared UI: Bars, StructureView, Cells, PlaybackControls, PseudocodePanel, MetricsPanel,
+                   InputStudio, AlgorithmPicker, particles and hero pieces, and their pure helpers
+  views/           Splash, Landing, Visualizer, RaceMode, Sketch, AlgorithmLibrary, NotFound
+  data/            presets, input parsing, structureInputs, catalog, algorithmSketches, patterns, walks
+  settings/        useSettings.js, useSaved.js (localStorage)
+  styles/          index.css (theme tokens)
+  App.jsx, main.jsx
 ```
+Tests sit next to the source as `*.test.js(x)`; end-to-end specs are in `e2e/`.
+
+## Add an algorithm
+1. Write the generator in `src/engine/algorithms/` (`export function*`). Copy the shape of `bubbleSort.js`: a `pseudocode` string array, and each `yield` a Snapshot whose `line` indexes that array and whose `metrics` keys are listed in the entry.
+2. Add an `AlgorithmEntry` to `algorithms` in `registry.js`, in SPEC order.
+3. Add its id to `VISUALIZED` in `data/catalog.js` (`catalog.test.js` requires "visualized" to equal the registry) and a drawing to `data/algorithmSketches.js` (every algorithm needs one).
+4. Only if needed: a new metric name goes in `components/metricLabels.js`; an input that is not a plain array needs a kind in `data/structureInputs.js` and `input` on the entry.
+5. Tests: a generator test (its final Snapshot against a plain reference loop, as in `engine/reference.test.js`) and the id added to the order list in `registry.test.js`. Run `npm test`.
+
+The Visualizer, Pseudocode Panel, Metrics Panel and playback need no change. Race Mode takes only the six comparison sorts in `RACER_IDS` (`raceSession.js`).
 
 ## Assumptions
 - Tailwind v4, with theme tokens in CSS (`@theme`).
