@@ -104,10 +104,10 @@ Visualizer, Input Studio, Race Mode, Algorithm Library and Approach Sketch. `App
 
 - Type: Instrument Serif titles (48 to 70px on a desktop), Inter at 16px, DM Mono for code and values.
 - Grid: content 90% wide, at most 1370px; panel radius 17px; gutters 20px; header 76px.
-- Up to 1160px: 94% wide. Up to 940px: the links move to a second row and scroll sideways inside it, and the chart stacks above the details. Up to 720px: 92% wide, 14px gaps.
+- Up to 1160px: 94% wide. Up to 940px: the chart stacks above the details. Up to 720px: 92% wide, 14px gaps.
 
 ## Layout
-- Header: the Itera mark (to `/home`), Visualizer, Race Mode, Library, Approach Sketch (a `GooeyNav`), then Keys and Settings, which open dialogs.
+- Header: the shared Navbar (below): the Itera mark (to `/home`), Visualizer, Race Mode, Library, Approach Sketch, then Keys and Settings, which open dialogs.
 - Input Studio is not in the header: it is the "Edit input" dialog of the Visualizer and Race Mode, and `/input` still opens it as a screen.
 - Desktop: the chart about two thirds, the inspector at least 335px.
 - 4/8px spacing scale.
@@ -167,14 +167,20 @@ Solid bars, Show bar values, Reduce motion (from the device until chosen), kept 
 - One row per key in the algorithm's `metrics`, then worst-case time and extra space from the catalog. Binary Search shows Target and Probes; Kadane leaves comparisons out.
 - On the last step: a "Final totals" heading with a check icon, a `text` border and larger bold numbers.
 
-## Top bar links (GooeyNav)
+## Navbar
+One `Navbar` on every screen but the Splash page (`src/components/Navbar.jsx`). Colours are the brand Black and Silver (`--color-brand-black`, `--color-brand-silver`), Mint and Milky (`ivory`), whichever page palette is on.
+
 | Item | Direction |
 |---|---|
-| Colours | Pill `accent` with `bg` text; inactive `muted`; hover and focus text `text`; hover highlight `line`; frame edge `line`; focus ring `accent` |
-| Motion | The pill travels as droplets, 500 ms. With reduced motion, or without hardware WebGL, it jumps. Nothing draws while at rest or in a hidden tab |
-| No item | On unknown addresses no item is marked and there is no pill. `/home` has its own bar |
-| Phones (up to 940px) | A second row that scrolls sideways, the current link kept in view. Tap targets 44px |
-| No WebGL2 | A plain `accent` pill behind the current item |
+| Shape | A floating pill, centred, 94% wide up to 68rem, 12px below the top edge, `rounded-full`. Black at 70%, `backdrop-blur-md`, a 1px Silver border at 20% |
+| Left | The dot-grid mark and "Itera" (to `/home`) |
+| Centre | Visualizer, Race Mode, Library, Approach Sketch. The same four on the Landing page (all four exist; the hero's "Explore" is the link to its Algorithms section) |
+| Right | Keys and Settings (icon only below 1024px, with an `aria-label`), and on the Landing page a Mint "Open lab" button |
+| Current page | `aria-current="page"`, black text on a Mint pill that slides between links (Motion `layoutId`, a spring). A Library entry page marks Library; an unknown address marks nothing |
+| Hover, focus | Inactive links are Silver (6:1 over the translucent bar); hover is Milky with an underline. Focus ring: 2px Mint, 2px offset. Links are at least 44px tall |
+| Scroll | Sticky on every page. After 24px: the bar sits 4px higher, loses 8px of height, goes to 80% Black and `backdrop-blur-xl`. The wrapper keeps its height, so no page moves. On the Landing page the wrapper has none (the hero sits under the bar), as the old bar did |
+| Reduced motion | The pill jumps, and the shrink and hover transitions are off. Either the device setting or the "Reduce motion" setting |
+| Under 768px | The mark and a menu button (`aria-label="Menu"`). It opens a full-width sheet, a native modal `<dialog>`: the four links, Keys, Settings and (on the Landing page) Open lab, all at least 48px tall. Tab stays inside, Esc and the close button shut it and give focus back to the menu button, and the page behind cannot scroll. A link closes it |
 
 ## Landing page
 From the Itera Hero Design Guide (values below are the guide's).
@@ -197,7 +203,7 @@ Variables in `index.css`; the hero and walkthrough use only these.
 `radial-gradient(ellipse at 75% 50%, rgba(159,213,200,0.08), transparent 55%)` over two 64px grid lines at 0.025, on `#080a0b`, fixed behind the canvas. No vignette or grain. No neon, glass, floating icons, 3D decoration, custom cursor, typewriter or particles behind the chart.
 
 ### Hero
-- At least `100svh`, 6vw side padding, 45/55 split from 1024px. Its own top bar: ITERA, Algorithms (to the walkthrough), Library, "Open lab" pill. Below 640px: ITERA, "Open lab" and a menu with Home, Algorithms, Library.
+- At least `100svh`, 6vw side padding, 45/55 split from 1024px. The shared Navbar, with an "Open lab" button. Below 768px: the mark and the menu button; "Open lab" is in the sheet.
 - Headline "See algorithms think.": 90 to 128px (56px on phones), line height 0.95, letter spacing -0.045em.
 - Description, 17 to 19px: "Watch each comparison and swap as it happens."
 - "Open Visualizer": 52px ivory pill, dark text; on hover the arrow shifts diagonally, the fill eases to mint and it leans up to 5px. "Explore": text link with a moving underline and down arrow, to the first walkthrough section.
@@ -263,7 +269,7 @@ Each section links to its algorithms' Library pages.
 ### Landing page
 ```
 +--------------------------------------------+
-| ITERA            Algorithms Library (lab)  |
+| Itera  Visualizer Race Library Sketch [Open lab] |
 | See               |   particle bars        |  (phones: stacked)
 | algorithms        |   12 27 18 46 ...      |
 | think.            |   BUBBLE SORT          |
