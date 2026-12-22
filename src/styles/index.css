@@ -131,7 +131,7 @@ h2 {
   justify-items: center;
   gap: clamp(12px, 2svh, 24px);
   padding: 24px 16px;
-  background: #060809;
+  background: var(--color-night);
 }
 .entrance__art {
   width: min(82vw, 80svh, 900px);

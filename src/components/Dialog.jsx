@@ -31,7 +31,7 @@ export default function Dialog({ title, onClose, children }) {
         event.stopPropagation()
         onClose()
       }}
-      className="m-auto max-h-[90svh] w-[min(92vw,34rem)] overflow-auto rounded-xl border border-line bg-surface p-4 text-text backdrop:bg-black/70"
+      className="m-auto max-h-[90svh] w-[min(92vw,34rem)] overflow-auto rounded-xl border border-line bg-surface p-4 text-text backdrop:bg-night/80"
     >
       <div className="mb-3 flex items-center justify-between gap-4">
         <h2 id={titleId} className="text-2xl">
