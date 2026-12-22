@@ -80,7 +80,7 @@ export default function CodePanel({ entry, snapshots, index }) {
               aria-controls="code-view"
               tabIndex={id === language.id ? 0 : -1}
               onClick={() => choose(id)}
-              className={`min-h-11 shrink-0 border-b-2 border-transparent px-1.5 text-sm font-semibold whitespace-nowrap text-muted aria-selected:border-mint aria-selected:text-text ${ring}`}
+              className={`min-h-11 min-w-11 shrink-0 border-b-2 border-transparent px-1.5 text-sm font-semibold whitespace-nowrap text-muted aria-selected:border-mint aria-selected:text-text ${ring}`}
             >
               {label}
             </button>

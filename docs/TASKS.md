@@ -43,7 +43,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] RaceSession and shared tick, with tests
 - [x] Race Mode screen: lane picker and lanes
 - [x] Algorithm Library screen: cards with search and filter, detail pages, open in the Visualizer or add to Race Mode
-- [ ] Responsive layout down to 360px
+- [x] Responsive layout down to 360px: audited every screen and state; no sideways scroll or clipping was found, and the controls under 44px were raised (`e2e/responsive.spec.js` holds the line)
 - [ ] Accessibility pass: keyboard, focus, labels, contrast
 - [ ] Empty, error and cap-reached states
 - [ ] Logo, favicon, fonts

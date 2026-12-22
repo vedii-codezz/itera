@@ -74,7 +74,7 @@ Note on S9: since the Splash page was added, a visitor to `/` needs one more cli
 - Binary Search with duplicates may stop at any matching index.
 - Kadane on all-negative input returns the largest element.
 - Custom input is not saved.
-- Desktop first; usable on mobile widths from 360px.
+- Desktop first; usable on mobile widths from 360px. At 360px nothing scrolls sideways or is cut off, and every button and link that is not inside a sentence is at least 44px tall and wide (checked by `e2e/responsive.spec.js`).
 
 ## TODO
 - Project deadline and evaluation criteria for the minor project
