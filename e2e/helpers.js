@@ -1,14 +1,13 @@
 import { expect } from '@playwright/test'
 
-/** On a phone the top bar is a menu button: opens the sheet. On a wider screen the links are already there. */
+/** On a phone, Keys and Settings are behind the menu button: opens the sheet. On a wider screen they are in the bar. */
 export async function openNav(page) {
   const menu = page.getByRole('button', { name: 'Menu', exact: true })
   if (await menu.isVisible()) await menu.click()
 }
 
-/** Follows a top bar link, by the menu on a phone. */
+/** Follows a top bar link. The four screens are in the glass bar at every width. */
 export async function goTo(page, name) {
-  await openNav(page)
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
 }
 

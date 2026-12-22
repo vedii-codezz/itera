@@ -130,10 +130,11 @@ test('without WebGL2 the chart is a still diagram that still works', async ({ pa
 
 test('the shared Navbar has the four screens and Open lab; the screens open from it', async ({ page }) => {
   await page.goto('/home')
-  await openNav(page)
   const nav = page.getByRole('navigation', { name: 'Main' })
   await expect(nav.getByRole('link')).toHaveText(['Visualizer', 'Race Mode', 'Library', 'Approach Sketch'])
+  await openNav(page) // Open lab is in the menu sheet on a phone
   await expect(page.getByRole('link', { name: 'Open lab' })).toBeVisible()
+  if (await page.getByRole('button', { name: 'Menu', exact: true }).isVisible()) await page.keyboard.press('Escape')
   await nav.getByRole('link', { name: 'Library' }).click()
   await expect(page).toHaveURL('/library')
   await expect(page.getByRole('link', { name: 'Open lab' })).toHaveCount(0) // only on the Landing page

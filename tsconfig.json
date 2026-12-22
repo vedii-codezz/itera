@@ -1,0 +1,20 @@
+{
+  // Only the TypeScript files are checked (npm run typecheck). The rest of the app is JavaScript
+  // (see AGENTS.md); it is read for its types but not checked.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": false,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src/components/ui/**/*.ts", "src/components/ui/**/*.tsx", "src/components/layout/**/*.ts", "src/components/layout/**/*.tsx"],
+  "exclude": ["src/**/*.test.*"]
+}

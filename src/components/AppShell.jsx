@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import Navbar from './Navbar.jsx'
+import Navbar from './layout/Navbar'
 
 /** The shared top bar around every screen but the Splash page. */
 export default function AppShell() {

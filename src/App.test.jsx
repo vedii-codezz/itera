@@ -68,10 +68,10 @@ test('the skip link points at the main content', async () => {
 test('the top bar has four links, Keys and Settings', async () => {
   await render('/library')
   expect([...container.querySelectorAll('nav a')].map((a) => a.textContent)).toEqual(['Visualizer', 'Race Mode', 'Library', 'Approach Sketch'])
-  click(byText('button', 'Keys'))
+  click(container.querySelector('button[aria-label="Keys"]'))
   expect(container.querySelector('dialog').textContent).toContain('Reset playback')
   click(byText('button', 'Close'))
-  click(byText('button', 'Settings'))
+  click(container.querySelector('button[aria-label="Settings"]'))
   expect(container.querySelectorAll('dialog input[type="checkbox"]')).toHaveLength(3)
 })
 
