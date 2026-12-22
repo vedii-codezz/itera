@@ -1,6 +1,7 @@
 // The row of indexed cells of a worked pattern, with pointer labels above and an optional second row.
 
-const box = 'flex h-11 items-center justify-center rounded-lg border px-0.5 font-mono text-[16px] tabular-nums'
+// The same stroke width and corner radius as every diagram (diagramStyle.js), in its state colours.
+const box = 'flex h-11 items-center justify-center rounded-[3px] border-2 px-0.5 font-mono text-[16px] tabular-nums'
 
 /** @param {{values: number[], frame: import('../data/walks.js').Frame, rowName?: string}} props */
 export default function Cells({ values, frame, rowName }) {
@@ -22,16 +23,17 @@ export default function Cells({ values, frame, rowName }) {
               data-dim={dim || undefined}
               className="flex min-w-8 flex-col gap-1 text-center sm:min-w-14"
             >
-              <span data-pointer className="h-5 font-mono text-sm whitespace-nowrap text-active">
+              <span data-pointer className="h-5 font-mono text-sm font-bold whitespace-nowrap text-state-compare">
                 {frame.pointers[i]}
               </span>
-              {/* A dropped cell is dashed and muted: it reads without its colour, and keeps its contrast. */}
-              <span className={`${box} ${active ? 'border-2 border-active bg-active/10 text-text' : dim ? 'border-dashed border-line text-muted' : 'border-muted text-text'}`}>
+              {/* The cell in play has the compare colour and its pointer label above it; a dropped cell is dashed
+                  and muted. Neither reads by colour alone, and the text keeps its contrast. */}
+              <span className={`${box} ${active ? 'border-state-compare bg-state-compare/10 text-state-ink' : dim ? 'border-dashed border-state-rest/60 text-state-rest/70' : 'border-state-rest text-state-ink'}`}>
                 {value}
               </span>
               <span className="font-mono text-sm text-muted">{i}</span>
               {frame.row && (
-                <span data-second aria-label={`${rowName} at ${i}: ${frame.row[i] === '' ? 'not yet known' : frame.row[i]}`} role="img" className={`${box} border-line ${frame.row[i] === '' ? '' : 'text-accent'}`}>
+                <span data-second aria-label={`${rowName} at ${i}: ${frame.row[i] === '' ? 'not yet known' : frame.row[i]}`} role="img" className={`${box} border-state-rest/50 ${frame.row[i] === '' ? '' : 'border-state-sorted text-state-sorted'}`}>
                   {frame.row[i]}
                 </span>
               )}
