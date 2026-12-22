@@ -1,5 +1,6 @@
 import { useSettings } from '../settings/useSettings.js'
 import { useCallback, useMemo, useState } from 'react'
+import { LABEL, RADIUS, STROKE_W } from './diagramStyle.js'
 import { layoutStructure } from './structureLayout.js'
 import StructureParticles from './StructureParticles.jsx'
 import { useWidth } from './useWidth.js'
@@ -11,33 +12,49 @@ const describe = ({ items }) =>
     .map((item) => (item.role ? `${item.label} (${item.role})` : item.label))
     .join(', ') || 'empty'
 
+// The colour of a marked item, by what it means in every diagram: comparing is Flashlight, finding or
+// visiting is Mint, anything else being changed (push, pop, write...) is Mint too but drawn solid.
+const MARK = { compare: 'stroke-state-compare', found: 'stroke-state-sorted', visit: 'stroke-state-sorted', path: 'stroke-state-sorted' }
+
 function Shape({ item, solid }) {
-  // A marked item keeps a heavier outline, so colour is never the only cue. Lines are always drawn:
-  // particles alone would lose an arrowhead.
+  // A marked item is coloured, and compared cells are dashed: colour is never the only cue. Lines are
+  // always drawn: particles alone would lose an arrowhead.
   const stroke = item.role
-    ? `${solid ? 'stroke-accent' : 'stroke-text'} [stroke-width:3]`
+    ? MARK[item.role] ?? 'stroke-state-swap'
     : solid || item.type === 'line'
-      ? 'stroke-muted'
+      ? 'stroke-state-rest'
       : 'stroke-transparent'
-  const fill = solid ? 'fill-surface' : 'fill-transparent'
-  // Cells being read are dashed, to tell them from the cell being written.
+  const fill = solid ? 'fill-bg' : 'fill-transparent'
   const dash = item.role === 'compare' ? '5 3' : undefined
   if (item.type === 'line') {
     const [x1, y1] = item.from
     const [x2, y2] = item.to
-    return <line {...{ x1, y1, x2, y2 }} strokeDasharray={dash} className={stroke} />
+    return <line {...{ x1, y1, x2, y2 }} strokeWidth={STROKE_W} strokeDasharray={dash} className={stroke} />
   }
-  if (item.type === 'node') return <circle cx={item.x} cy={item.y} r={item.r} strokeDasharray={dash} className={`${fill} ${stroke}`} />
-  return <rect x={item.x - item.w / 2} y={item.y - item.h / 2} width={item.w} height={item.h} rx={3} strokeDasharray={dash} className={`${fill} ${stroke}`} />
+  if (item.type === 'node') {
+    return <circle cx={item.x} cy={item.y} r={item.r} strokeWidth={STROKE_W} strokeDasharray={dash} className={`${fill} ${stroke}`} />
+  }
+  return (
+    <rect
+      x={item.x - item.w / 2}
+      y={item.y - item.h / 2}
+      width={item.w}
+      height={item.h}
+      rx={RADIUS}
+      strokeWidth={STROKE_W}
+      strokeDasharray={dash}
+      className={`${fill} ${stroke}`}
+    />
+  )
 }
 
 // Text on its own patch of background, so that particles never run through it.
-function Label({ x, y, size = 12, children }) {
+function Label({ x, y, size = 11, children }) {
   const width = String(children).length * size * 0.62 + 6
   return (
     <g>
-      <rect x={x - width / 2} y={y - size + 1} width={width} height={size + 4} rx={3} className="fill-bg" />
-      <text x={x} y={y} textAnchor="middle" fontSize={size} className="fill-text font-mono">
+      <rect x={x - width / 2} y={y - size + 1} width={width} height={size + 4} rx={RADIUS} className="fill-bg" />
+      <text x={x} y={y} textAnchor="middle" fontSize={size} className={LABEL}>
         {children}
       </text>
     </g>

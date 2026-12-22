@@ -38,7 +38,8 @@ function Preview({ values }) {
           y={1 + (max - Math.max(value, 0)) * unit}
           width="4"
           height={Math.max(Math.abs(value) * unit, 1)}
-          className="fill-muted"
+          rx="1"
+          className="fill-state-rest"
         />
       ))}
     </svg>

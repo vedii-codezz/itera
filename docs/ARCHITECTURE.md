@@ -20,16 +20,31 @@ registry (AlgorithmEntry)  +  input (values, target)
      views: Visualizer, Pseudocode Panel, Metrics Panel
 ```
 
+Key: Silver = inputs, Mint = the pure engine, Flashlight = playback, Milky = screens.
+
 ```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 28, "rankSpacing": 36},
+  "themeVariables": {"fontFamily": "Inter, sans-serif", "fontSize": "14px", "primaryColor": "#0B0B0E",
+  "primaryTextColor": "#F1EDE6", "primaryBorderColor": "#C8CDD2", "lineColor": "#C8CDD2",
+  "edgeLabelBackground": "#0B0B0E"}}}%%
 flowchart LR
   R["registry.js<br/>AlgorithmEntry list"] --> G["entry.run(values, target)<br/>generator function*"]
   I["input<br/>values, target"] --> G
-  G -->|"yields Snapshot"| B["buildRun<br/>clone + deep freeze, cap 20,000"]
+  G -->|"yields Snapshot"| B["buildRun<br/>clone, deep freeze, cap 20,000"]
   B --> C[("Snapshot[]<br/>run cache")]
-  C --> P["createPlayback<br/>index, speed 0.25x-4x,<br/>play, pause, step, seek"]
-  P --> V["Visualizer: Bars / StructureView<br/>Pseudocode Panel, Metrics Panel"]
-  C --> RS["createRaceSession<br/>one run per lane"]
-  RS --> RM["Race Mode<br/>lane shows min(tick, last)"]
+  C --> P["createPlayback<br/>index, speed 0.25x to 4x,<br/>play, pause, step, seek"]
+  C --> S["createRaceSession<br/>one run per lane"]
+  P --> V["Visualizer<br/>Bars or StructureView,<br/>Pseudocode and Metrics Panels"]
+  S --> M["Race Mode<br/>each lane shows min(tick, last)"]
+
+  classDef data stroke:#C8CDD2,stroke-width:2px
+  classDef engine stroke:#9FD5C8,stroke-width:2px
+  classDef player stroke:#B76CDE,stroke-width:2px
+  classDef screen stroke:#F1EDE6,stroke-width:2px
+  class R,I data
+  class G,B,C,S engine
+  class P player
+  class V,M screen
 ```
 
 ## How the parts fit

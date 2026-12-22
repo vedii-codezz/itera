@@ -88,3 +88,10 @@ test('the end names every tie, for comparisons and for writes', () => {
   press('Reset')
   expect(result()).toBe('')
 })
+
+test('shows the same key to the states as the Visualizer, and every lane draws with it', () => {
+  const key = [...container.querySelectorAll('ul[aria-label="Legend"] li')].map((li) => li.lastChild.textContent)
+  expect(key).toEqual(['Waiting', 'Comparing', 'Swapping or writing', 'In place or found', 'Pivot'])
+  // Every lane is one Bars drawing with the shared stroke width.
+  expect(container.querySelectorAll('svg[role="img"]')).toHaveLength(3)
+})

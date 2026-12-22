@@ -27,7 +27,7 @@ export default function SketchCanvas({ keyframes, index, reducedMotion, label })
     const canvas = canvasRef.current
     const renderer = createParticleRenderer(canvas, { onLost: () => setFailed(true) })
     if (!renderer) return setFailed(true)
-    const state = { renderer, bg: cssColor('bg'), line: cssColor('line'), muted: cssColor('muted'), accent: cssColor('accent'), visible: true, frame: null }
+    const state = { renderer, bg: cssColor('bg'), line: cssColor('line'), muted: cssColor('muted'), accent: cssColor('state-compare'), visible: true, frame: null }
     state.draw = (morph) => {
       const { size, detail } = window.innerWidth < 640 ? PHONE : DESKTOP
       if (state.visible) renderer.draw({ morph, size, detail })
