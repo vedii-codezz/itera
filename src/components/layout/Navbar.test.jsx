@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test } from 'vitest'
-import Navbar from './Navbar.jsx'
+import Navbar from './Navbar'
 
 let root
 let container
@@ -69,12 +69,13 @@ test('the bar shrinks after 24px of scroll and returns at the top', () => {
   expect(bar().hasAttribute('data-scrolled')).toBe(false)
 })
 
-test('the menu sheet opens with the links and locks scroll; Esc closes it and unlocks', () => {
+test('the menu sheet opens with Keys and Settings and locks scroll; Esc closes it and unlocks', () => {
   draw('/sketch')
   expect(sheet()).toBeNull()
   act(() => menu().click())
   expect(menu().getAttribute('aria-expanded')).toBe('true')
-  expect(sheet().querySelector('nav[aria-label="Main"] [aria-current="page"]').textContent).toBe('Approach Sketch')
+  expect([...sheet().querySelectorAll('button:not([aria-label])')].map((b) => b.textContent)).toEqual(['Keys', 'Settings'])
+  expect(sheet().querySelector('a[href="/visualizer"]')).toBeNull() // Open lab is for the Landing page only
   expect(document.documentElement.style.overflow).toBe('hidden')
   // Not inside the header, which lets clicks through to the page: a dialog in it could not be clicked.
   expect(sheet().closest('header')).toBeNull()
@@ -83,11 +84,17 @@ test('the menu sheet opens with the links and locks scroll; Esc closes it and un
   expect(document.documentElement.style.overflow).toBe('')
 })
 
-test('choosing a link in the sheet closes it', () => {
-  draw('/visualizer')
+test('on the Landing page the sheet has Open lab, and choosing it closes the sheet', () => {
+  draw('/home')
   act(() => menu().click())
-  act(() => sheet().querySelector('a[href="/race"]').click())
+  act(() => sheet().querySelector('a[href="/visualizer"]').click())
   expect(sheet()).toBeNull()
+})
+
+test('the glass bar keeps the four screens on a phone, and Keys and Settings are not in it', () => {
+  draw('/visualizer')
+  expect(nav().querySelectorAll('a').length).toBe(4)
+  expect(nav().querySelector('button')).toBeNull()
 })
 
 test('Keys and Settings open their dialogs, from the sheet too', () => {

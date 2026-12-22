@@ -18,9 +18,14 @@
   --color-champagne: #d5cf98;
   --color-silver: #a3aeaf;
   --color-night: #060809; /* the Splash page */
-  /* The shared Navbar: brand Black and Silver. (`silver` above is the hero's grey.) */
-  --color-brand-black: #0b0b0e;
+  /* The phone menu sheet's border: brand Silver. (`silver` above is the hero's grey.) */
   --color-brand-silver: #c8cdd2;
+
+  /* Names the glass Navbar reads (src/components/ui). Mapped to the Itera palette; nothing else uses them. */
+  --color-card: #0b0b0e; /* the glass: Black */
+  --color-card-foreground: #f1ede6; /* its text: Milky */
+  --color-primary: #9fd5c8; /* the contour and the icons: Mint */
+  --color-ring: #9fd5c8; /* focus: Mint */
 
   /* Diagram states, in the brand palette: one meaning on every page. Red is only ever a fill with a
      Milky outline or label: on Black it is 2.5:1, under the 3:1 a line needs. */
@@ -206,4 +211,28 @@ h1.hero-title {
 }
 :root[data-particles='off'] .particle-fallback {
   opacity: 1;
+}
+
+/* The glass Navbar (src/components/ui/liquid-glass-contour-navigation.tsx). The component sets the --glass-*
+   variables; here is what they do. */
+.liquid-glass {
+  background-color: color-mix(in srgb, var(--color-card) calc(var(--glass-opacity) * 100%), transparent);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow:
+    inset 0 0 0 var(--glass-edge) color-mix(in srgb, var(--color-card-foreground) 22%, transparent),
+    inset 0 var(--glass-edge) 0 color-mix(in srgb, var(--color-card-foreground) 14%, transparent);
+  color: var(--color-card-foreground);
+}
+/* The labels sit on a see-through bar: a shadow keeps them readable over bright lines in the page. */
+.liquid-glass-text {
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-card) 80%, transparent);
+}
+/* With "reduce transparency" the glass is a plain, solid bar. */
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background-color: var(--color-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

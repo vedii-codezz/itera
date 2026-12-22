@@ -168,19 +168,20 @@ Solid bars, Show bar values, Reduce motion (from the device until chosen), kept 
 - On the last step: a "Final totals" heading with a check icon, a `text` border and larger bold numbers.
 
 ## Navbar
-One `Navbar` on every screen but the Splash page (`src/components/Navbar.jsx`). Colours are the brand Black and Silver (`--color-brand-black`, `--color-brand-silver`), Mint and Milky (`ivory`), whichever page palette is on.
+One `Navbar` on every screen but the Splash page (`src/components/layout/Navbar.tsx`), built on a glass bar with a contour (`src/components/ui/liquid-glass-contour-navigation.tsx`). Both files are TypeScript (checked by `npm run typecheck`); the glass is our own, written from numbers, not a copy of a published component. Colours come from four theme tokens, mapped to the Itera palette: `--color-card` Black, `--color-card-foreground` Milky, `--color-primary` Mint, `--color-ring` Mint. Nothing else reads them.
 
 | Item | Direction |
 |---|---|
-| Shape | A floating pill, centred, 94% wide up to 68rem, 12px below the top edge, `rounded-full`. Black at 70%, `backdrop-blur-md`, a 1px Silver border at 20% |
-| Left | The dot-grid mark and "Itera" (to `/home`) |
-| Centre | Visualizer, Race Mode, Library, Approach Sketch. The same four on the Landing page (all four exist; the hero's "Explore" is the link to its Algorithms section) |
-| Right | Keys and Settings (icon only below 1024px, with an `aria-label`), and on the Landing page a Mint "Open lab" button |
-| Current page | `aria-current="page"`, black text on a Mint pill that slides between links (Motion `layoutId`, a spring). A Library entry page marks Library; an unknown address marks nothing |
-| Hover, focus | Inactive links are Silver (12:1 over the page, 6:1 over the Mint hero particles, 4.7:1 even over pure white); hover is Milky with an underline. Focus ring: 2px Mint, 2px offset. Links are at least 44px tall |
-| Scroll | Sticky on every page. After 24px: the bar sits 4px higher, loses 8px of height, goes to 80% Black and `backdrop-blur-xl`. The wrapper keeps its height, so no page moves. On the Landing page the wrapper has none (the hero sits under the bar), as the old bar did |
-| Reduced motion | The pill jumps, and the shrink and hover transitions are off. Either the device setting or the "Reduce motion" setting |
-| Under 768px | The mark and a menu button (`aria-label="Menu"`). It opens a full-width sheet, a native modal `<dialog>`: the four links, Keys, Settings and (on the Landing page) Open lab, all at least 48px tall. Tab stays inside, Esc and the close button shut it and give focus back to the menu button, and the page behind cannot scroll. A link closes it |
+| Glass | `backdrop-filter`: blur 8px, the card colour at 0.58, edge 1px, and where the browser allows (Chromium) an SVG displacement of 16 to look refracted; elsewhere a frosted blur. The glass dims what is behind it to 80%, so the Milky labels keep at least 7:1 over any screen (measured: 16.9:1 over the Visualizer's bars, 7.2:1 at worst, over the Landing page's Milky button). With "reduce transparency" it is a solid Black bar |
+| Place | Sticky on every page, centred, 94% wide up to 68rem, 16px below the top edge. The wrapper keeps its height (80px), so no page moves; on the Landing page it has none (the hero sits under the bar). Above the page, below the dialogs (`z-30`) |
+| Left | The dot-grid mark (to `/home`, `aria-label="Itera"`), with "Itera" from 1024px, on its own piece of glass |
+| Centre | The glass bar: Visualizer (Activity), Race Mode (Flag), Library, Approach Sketch (PenTool), as real links. A click goes through the router; a new-tab click is left to the browser. From 1024px icon and full name; below it icon and short name (Race, Sketch); below 768px the short name sits under the icon, so the four fit beside the mark and the menu button at 360px |
+| Contour | A faint line along the bottom of the bar; under the current item it rises into a Mint bump (10px at height 0.8), and slides there on a spring when the screen changes. A Library entry page marks Library. An unknown address and the Landing page mark nothing: the line stays flat |
+| Right | Keys and Settings as round glass icon buttons (`aria-label`), and on the Landing page a Mint "Open lab" button. Under 768px one "Menu" button holds them |
+| Keys | Left and Right (and Home, End) move between the four links and wrap; they do not also step the playback. Focus ring: 2px Mint, 2px offset. Every control is at least 44px |
+| Scroll | After 24px the bar sits 8px from the top and the bar's padding loses 4px |
+| Reduced motion | The contour jumps, and the shrink and hover transitions are off. Either the device setting or the "Reduce motion" setting |
+| Under 768px | The "Menu" button opens a full-width sheet, a native modal `<dialog>`: Keys, Settings and (on the Landing page) Open lab, all at least 48px tall. Tab stays inside, Esc and the close button shut it and give focus back to the menu button, and the page behind cannot scroll |
 
 ## Landing page
 From the Itera Hero Design Guide (values below are the guide's).

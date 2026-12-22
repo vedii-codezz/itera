@@ -24,9 +24,9 @@ for (const [width, height] of SIZES) {
     await page.goto('/visualizer')
     const header = page.locator('header')
     const controls = header.locator('a:visible, button:visible')
-    // Under 768px: the mark and the menu button. Above: the mark, the four screens, Keys and Settings.
+    // The mark and the four screens; then Keys and Settings, or under 768px the menu button that holds them.
     const links = ['Visualizer', 'Race Mode', 'Library', 'Approach Sketch']
-    const expected = width < 768 ? ['Itera', 'Menu'] : ['Itera', ...links, 'Keys', 'Settings']
+    const expected = width < 768 ? ['Itera', ...links, 'Menu'] : ['Itera', ...links, 'Keys', 'Settings']
     await expect(controls).toHaveCount(expected.length)
     const names = []
     await page.keyboard.press('Tab') // the skip link

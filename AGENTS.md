@@ -12,11 +12,12 @@ Read before working: `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md
 | `npm run dev` | Dev server |
 | `npm test` | Vitest |
 | `npm run lint` | oxlint |
+| `npm run typecheck` | tsc, on the TypeScript files only |
 | `npm run e2e` | Playwright, Chromium, on a production build |
 | `npm run build` | Production build |
 
 ## Conventions
-- JavaScript only (no TypeScript). JSDoc for shared shapes.
+- JavaScript, with one exception: the files in `src/components/ui/` and `src/components/layout/` are TypeScript (the glass Navbar), checked by `npm run typecheck`. No other TypeScript without asking. JSDoc for shared shapes.
 - Function components and hooks.
 - Components `PascalCase.jsx`; other files `camelCase.js`.
 - Unit tests next to the source as `*.test.js` (or `*.test.jsx`); E2E in `e2e/`.
