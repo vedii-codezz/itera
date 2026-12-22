@@ -19,6 +19,15 @@
   --color-silver: #a3aeaf;
   --color-night: #060809; /* the Splash page */
 
+  /* Diagram states, in the brand palette: one meaning on every page. Red is only ever a fill with a
+     Milky outline or label: on Black it is 2.5:1, under the 3:1 a line needs. */
+  --color-state-rest: #c8cdd2; /* Silver: waiting */
+  --color-state-compare: #b76cde; /* Flashlight: being compared */
+  --color-state-swap: #9fd5c8; /* Mint outline: being swapped or written */
+  --color-state-sorted: #9fd5c8; /* Mint fill: in its final place, found */
+  --color-state-pivot: #a01f2d; /* Red fill: the pivot */
+  --color-state-ink: #f1ede6; /* Milky: labels, outlines on Red, pointers */
+
   /* Self-hosted: see main.jsx. */
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;

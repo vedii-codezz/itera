@@ -52,4 +52,18 @@ describe('layoutBars', () => {
     expect(during.baseline).toBe(before.baseline)
     expect(during.bars[0].height).toBeCloseTo(before.bars[0].height)
   })
+
+  test('keeps every one of 18 values readable on a phone, in two staggered rows', () => {
+    const values = [64, 36, 82, 48, 95, 59, 26, 72, 42, 88, 54, 32, -20, 15, 77, 3, 91, 60]
+    const narrow = layoutBars(snapshot(values), 296)
+    expect(narrow.showValues).toBe(true)
+    expect(narrow.labelRows).toBe(2)
+    expect(narrow.extra).toBeGreaterThan(0)
+    // Labels two apart are on the same row, and are 2 slots apart: more than a label is wide.
+    expect(2 * narrow.slot).toBeGreaterThanOrEqual(3 * 6.6 + 2)
+    const wide = layoutBars(snapshot(values), 700)
+    expect(wide.labelRows).toBe(1)
+    expect(wide.extra).toBe(0)
+    expect(wide.height).toBeLessThan(narrow.height)
+  })
 })

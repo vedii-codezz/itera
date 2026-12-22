@@ -38,17 +38,17 @@ test('draws one bar per value, up to 48', () => {
 })
 
 test.each([
-  ['compare', 'fill-active', 'compare'],
-  ['swap', 'fill-active', 'swap'],
-  ['write', 'fill-active', 'write'],
-  ['pivot', 'fill-active', 'pivot'],
-  ['sorted', 'fill-accent', 'check'],
-  ['found', 'fill-accent', 'check'],
+  ['compare', 'fill-state-compare', 'compare'],
+  ['swap', 'fill-state-swap', 'swap'],
+  ['write', 'fill-state-swap', 'write'],
+  ['pivot', 'fill-state-pivot', 'pivot'],
+  ['sorted', 'fill-state-sorted', 'check'],
+  ['found', 'fill-state-sorted', 'check'],
 ])('shows %s with its color and a non-color cue', (role, color, cue) => {
   draw([3, 1], [{ role, indices: [0] }])
   expect(rect(0).getAttribute('class')).toContain(color)
   expect(bar(0).querySelector(`[data-cue="${cue}"]`)).not.toBeNull()
-  expect(rect(1).getAttribute('class')).toContain('fill-muted')
+  expect(rect(1).getAttribute('class')).toContain('fill-state-rest')
   expect(bar(1).querySelector('[data-cue]')).toBeNull()
 })
 
@@ -103,6 +103,23 @@ test.each([0, 2])('draws the gap marker at position %i', (gap) => {
 
 test('puts only the text color on text, and no NaN anywhere', () => {
   draw([0, -1], [{ role: 'pivot', indices: [0] }, { role: 'target', gap: 1 }])
-  for (const text of all('text')) expect(text.getAttribute('class')).toContain('fill-text')
+  for (const text of all('text')) expect(text.getAttribute('class')).toContain('fill-state-ink')
   expect(container.innerHTML).not.toContain('NaN')
+})
+
+test('each state has its own marker shape, so colour is never the only cue', () => {
+  const shapeOf = (role) => {
+    draw([3, 1], [{ role, indices: [0] }])
+    return bar(0).querySelector('[data-cue]').outerHTML.replace(/ class="[^"]*"/, '')
+  }
+  const shapes = ['compare', 'swap', 'sorted', 'pivot'].map(shapeOf)
+  expect(new Set(shapes).size).toBe(4)
+})
+
+test('every outline is one width and every corner one radius', () => {
+  draw([3, 1, 2], [{ role: 'compare', indices: [0] }, { role: 'swap', indices: [1] }, { role: 'target', indices: [2] }])
+  const widths = new Set([...container.querySelectorAll('[stroke-width]')].map((el) => el.getAttribute('stroke-width')))
+  expect([...widths]).toEqual(['2'])
+  const radii = new Set([...container.querySelectorAll('rect[rx]')].map((el) => el.getAttribute('rx')))
+  expect([...radii]).toEqual(['3'])
 })

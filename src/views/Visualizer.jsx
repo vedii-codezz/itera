@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import AlgorithmPicker from '../components/AlgorithmPicker.jsx'
 import Bars from '../components/Bars.jsx'
+import DiagramLegend from '../components/DiagramLegend.jsx'
 import Dialog from '../components/Dialog.jsx'
 import InputStudio from '../components/InputStudio.jsx'
 import Inspector from '../components/Inspector.jsx'
@@ -18,11 +19,6 @@ import NotFound from './NotFound.jsx'
 const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const action = `inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-semibold ${ring}`
 const STEP_MS = 710 // at 1x (the Redesign Guide)
-const LEGEND = [
-  ['bg-muted', 'Waiting'],
-  ['bg-active', 'Looking or moving'],
-  ['bg-accent', 'In place'],
-]
 
 /** `/visualizer` shows the last algorithm; `/visualizer/:id` the one named. */
 export default function Visualizer({ algorithmId, setAlgorithmId, ...props }) {
@@ -142,14 +138,7 @@ function Lab({ entry, input, setInput, structures, setStructure }) {
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-[390px]:gap-x-2">
             {!entry.input && (
-              <ul aria-label="Legend" className="flex flex-wrap gap-x-4 gap-y-1 text-sm max-[390px]:gap-x-2">
-                {LEGEND.map(([color, label]) => (
-                  <li key={label} className="flex items-center gap-1.5">
-                    <span aria-hidden="true" className={`size-3 rounded-sm ${color}`} />
-                    {label}
-                  </li>
-                ))}
-              </ul>
+              <DiagramLegend />
             )}
             <button type="button" aria-pressed={full} onClick={() => setFull(!full)} className={`${action} ml-auto`}>
               <FullIcon size={16} aria-hidden="true" />
