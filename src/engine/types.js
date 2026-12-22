@@ -15,12 +15,15 @@
  *  @typedef {{kind: 'stack'|'queue'|'list'|'hash'|'table'|'tree'|'graph', data: object,
  *             highlights: readonly {role: string, ids: string[], label?: string}[], line: number,
  *             explanation: string, metrics: Readonly<Record<string, number>>, done: boolean}} StructureSnapshot */
+/** One language of an entry's `code`: `map[i]` is the 0-based line of `source` that pseudocode line `i` points at, or null.
+ *  @typedef {{source: string, map: (number|null)[]}} CodeSample */
 /** `input` names a kind in data/structureInputs.js; without it the algorithm takes an array. */
 /** @typedef {{id: string, name: string, category: 'sorting'|'searching'|'array'|'structure'|'dp'|'tree'|'graph', input?: string, summary: string,
  *             about: string, useWhen: string, avoidWhen: string, stable?: boolean, inPlace?: boolean,
  *             complexity: {best: string, average: string, worst: string, space: string},
  *             pseudocode: string[], metrics: string[], needsTarget: boolean, requiresSorted: boolean,
- *             run: (values: number[], target?: number) => Generator<Snapshot>}} AlgorithmEntry */
+ *             run: (values: number[], target?: number) => Generator<Snapshot>,
+ *             code?: Record<string, CodeSample>}} AlgorithmEntry */
 /** @typedef {{snapshots: readonly Snapshot[], truncated: boolean}} RunResult */
 /** @typedef {{index: number, length: number, isPlaying: boolean, speed: 0.25|0.5|1|1.5|2|4, done: boolean}} PlaybackState */
 /** @typedef {{input: number[], lanes: {algorithmId: string, run: readonly Snapshot[]}[],

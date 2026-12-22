@@ -25,6 +25,7 @@ RaceSession: 1 input, 2-3 AlgorithmEntry, 1 run per lane, played by 1 PlaybackSt
 | `stable`, `inPlace` | boolean | Sorts only. Quick Sort counts as in place: only its call stack grows |
 | `complexity` | `{ best, average, worst, space }` | Strings |
 | `pseudocode` | string[] | `Snapshot.line` indexes into this |
+| `code` | object (optional) | Real code, only for Bubble, Insertion, Merge, Quick, Binary Search and Kadane. One key per language id in `data/codeLanguages.js`; each is `{source: string, map: (number\|null)[]}`. `map[i]` is the 0-based line of `source` that pseudocode line `i` points at; `null` means the nearest mapped line is shown (`engine/codeLine.js`) |
 | `metrics` | string[] | Keys this algorithm reports |
 | `needsTarget` | boolean | True for Binary Search |
 | `requiresSorted` | boolean | True for Binary Search; its generator sorts its own copy if needed |
