@@ -45,7 +45,7 @@ export default function StructureParticles({ layouts, index, width, height, spee
     const renderer = createParticleRenderer(canvas, { onLost: onError })
     if (!renderer) return onError()
     const state = { renderer, visible: true, frame: null }
-    state.colors = Object.fromEntries(['bg', 'line', 'muted', 'accent'].map((name) => [name, cssColor(name)]))
+    state.colors = Object.fromEntries(['bg', 'line', 'muted', 'accent'].map((name) => [name, cssColor(name === 'accent' ? 'state-swap' : name)]))
     state.draw = (morph) => {
       if (state.visible) renderer.draw({ morph, size: device().size })
     }

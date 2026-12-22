@@ -63,6 +63,22 @@ Each role has a color **and** a non-color cue.
 | Solid bars | The Settings switch: solid fills with `text` outlines |
 | Heights | Ease over 120 ms, instant with reduced motion |
 
+## Diagram states
+Every diagram (Bars, structures, Library pictures, Landing scenes, Approach Sketch cells) shows a state in the same colour and with the same shape, so colour is never the only cue. The colours are the `--color-state-*` tokens in `src/styles/index.css`; the shapes, stroke width (2), corner radius (3), label size (11px) and timing are in `src/components/diagramStyle.js`.
+
+| State | Colour | Cue |
+|---|---|---|
+| Waiting | Silver `#C8CDD2` | outlined, no marker |
+| Compare | Flashlight `#B76CDE` | down triangle; a dashed outline in structures |
+| Swap, write | Mint `#9FD5C8` outline | diamond |
+| Sorted, found | Mint `#9FD5C8` fill | check mark |
+| Pivot | Red `#A01F2D` fill with a Milky `#F1EDE6` outline | a circle with a "P" |
+
+- Labels and outlines on Red are Milky; Red alone is 2.5:1 on Black `#0B0B0E`, so it is never a line or text colour.
+- Moves last `min(0.25, 0.4 / speed)` seconds with an ease-out, so they end before the next step at 4x, and are cut to zero with reduced motion.
+- 18 values on a phone: the value labels alternate between two rows, so none is dropped or overlaps.
+- The Landing page keeps Mint as its resting colour (the hero is Mint on Obsidian); its highlight is the Compare colour.
+
 ## Typography
 All faces are self-hosted with `@fontsource`, latin subset, `font-display: swap`.
 

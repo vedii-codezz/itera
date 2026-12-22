@@ -75,6 +75,7 @@ function Stage({ still }) {
     if (!renderer) return off()
 
     const colors = Object.fromEntries(['obsidian', 'mint', 'champagne', 'ivory'].map((name) => [name, cssColor(name)]))
+    colors.champagne = cssColor('state-compare') // the scenes' highlight is the compare colour of every diagram
     colors.dim = colors.mint.map((c, i) => c * 0.3 + colors.obsidian[i] * 0.7)
 
     const cache = new WeakMap() // element -> {key, buffer}

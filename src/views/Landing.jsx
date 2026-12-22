@@ -54,7 +54,12 @@ function Walkthrough({ scene, label, title, links, reducedMotion }) {
         </ul>
       </div>
       <div ref={measure} data-draw className="relative w-full max-w-3xl self-center" style={{ height: DIAGRAM }}>
-        <StageDiagram items={SECTION_SCENES[scene](1, { x: 0, y: 0, width, height: DIAGRAM })} width={width} height={DIAGRAM} />
+        <StageDiagram
+          items={SECTION_SCENES[scene](1, { x: 0, y: 0, width, height: DIAGRAM })}
+          width={width}
+          height={DIAGRAM}
+          label={`${label}: ${title}`}
+        />
       </div>
     </section>
   )

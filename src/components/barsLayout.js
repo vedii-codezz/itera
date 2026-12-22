@@ -5,6 +5,7 @@ export const AUX_HEIGHT = 92
 const MARKERS = 48 // room above the tallest bar
 export const PLOT = 180
 const UNDER = 92 // value labels, pointer rows and brackets
+export const LABEL_ROW = 12
 const AUX_PLOT = 44
 const AUX_TOP = 28 // leaves room for the labels and the "next" marker
 
@@ -45,8 +46,12 @@ export function layoutBars({ array, highlights, aux = [] }, width, { hasAux = fa
   const domain = input ?? [...array, ...aux.flatMap((buffer) => buffer.values)]
   const main = scale(domain, top + MARKERS, plot)
   const small = scale(domain, AUX_TOP, AUX_PLOT)
-  // Room for the longest value at about 6.6px a character.
-  const showValues = slot >= Math.max(1, ...domain.map((v) => String(v).length)) * 6.6 + 2
+  // Room for the longest value at about 6.6px a character. Too tight for one row: alternate two,
+  // so each label has two slots. Too tight for that: none.
+  const need = Math.max(1, ...domain.map((v) => String(v).length)) * 6.6 + 2
+  const labelRows = slot >= need ? 1 : 2 * slot >= need ? 2 : 0
+  const showValues = labelRows > 0
+  const extra = labelRows === 2 ? LABEL_ROW : 0 // height of the second row, pushed on to what is below
 
   const bars = array.map((value, i) => {
     const roles = highlights.filter((h) => h.role !== 'range' && h.role !== 'best' && covers(h, i))
@@ -87,12 +92,14 @@ export function layoutBars({ array, highlights, aux = [] }, width, { hasAux = fa
   const plotTop = top + MARKERS
   return {
     width,
-    height: plotTop + plot + UNDER,
+    height: plotTop + plot + UNDER + extra,
     plotTop,
     plotBottom: plotTop + plot,
     baseline: main.zero,
     slot,
     showValues,
+    labelRows,
+    extra,
     bars,
     spans,
     gap,

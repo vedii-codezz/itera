@@ -89,7 +89,7 @@ export default function HeroDemo({ reducedMotion, startDelay }) {
       className="flex min-w-0 flex-col gap-3"
     >
       <div ref={measure} data-draw className="relative" style={{ height }}>
-        <StageDiagram items={scene} width={width} height={height} />
+        <StageDiagram items={scene} width={width} height={height} label={`${demo.name}, drawn step by step`} />
       </div>
       {/* The values, under their bars or inside their nodes. */}
       <ul data-after aria-label="Values" className="relative z-10 h-5 font-mono text-sm text-silver">
@@ -101,7 +101,7 @@ export default function HeroDemo({ reducedMotion, startDelay }) {
               key={item.id}
               data-label={item.id}
               data-role={item.role}
-              className={`absolute -translate-x-1/2 ${tree ? 'rounded bg-obsidian px-1 text-ivory' : ''} ${item.role === 'champagne' ? 'text-champagne!' : ''}`}
+              className={`absolute -translate-x-1/2 ${tree ? 'rounded bg-obsidian px-1 text-ivory' : ''} ${item.role === 'champagne' ? 'font-bold text-state-compare! underline underline-offset-4' : ''}`}
               style={{ left: at.x, top: tree ? at.y - height - 22 : 0 }}
             >
               {item.value}
@@ -114,7 +114,7 @@ export default function HeroDemo({ reducedMotion, startDelay }) {
         <div>
           <p className="font-mono text-xs tracking-widest text-mint uppercase">
             {demo.name}
-            {input.target !== undefined && <span className="text-champagne"> · target {input.target}</span>}
+            {input.target !== undefined && <span className="text-state-compare"> · target {input.target}</span>}
           </p>
           {/* Not announced: it changes all the time. */}
           <p data-caption className="min-h-12 text-ivory">
