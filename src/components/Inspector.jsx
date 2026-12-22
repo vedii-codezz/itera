@@ -1,20 +1,23 @@
 import { useState } from 'react'
+import CodePanel from './CodePanel.jsx'
 import MetricsPanel from './MetricsPanel.jsx'
 import PseudocodePanel from './PseudocodePanel.jsx'
 
 const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
-const TABS = ['Pseudocode', 'Overview']
 
 /** Beside the chart: the code or what the algorithm is for, then the counts. */
 export default function Inspector({ entry, snapshots, index, target }) {
-  const [tab, setTab] = useState(TABS[0])
+  // Only the algorithms that have real code get a Code tab.
+  const TABS = entry.code ? ['Pseudocode', 'Code', 'Overview'] : ['Pseudocode', 'Overview']
+  const [chosen, setTab] = useState(TABS[0])
+  const tab = TABS.includes(chosen) ? chosen : TABS[0]
 
   // Arrows move between tabs here, so they do not step the run.
   const arrows = (event) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
     event.stopPropagation()
-    const next = TABS[1 - TABS.indexOf(tab)]
+    const next = TABS[(TABS.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]
     setTab(next)
     event.currentTarget.querySelector(`[data-tab="${next}"]`).focus()
   }
@@ -43,6 +46,11 @@ export default function Inspector({ entry, snapshots, index, target }) {
         <div role="tabpanel" id="panel-Pseudocode" aria-labelledby="tab-Pseudocode" hidden={tab !== 'Pseudocode'}>
           <PseudocodePanel bare lines={entry.pseudocode} snapshots={snapshots} index={index} />
         </div>
+        {entry.code && (
+          <div role="tabpanel" id="panel-Code" aria-labelledby="tab-Code" hidden={tab !== 'Code'}>
+            <CodePanel entry={entry} snapshots={snapshots} index={index} />
+          </div>
+        )}
         <div role="tabpanel" id="panel-Overview" aria-labelledby="tab-Overview" hidden={tab !== 'Overview'}>
           <div className="flex flex-col gap-2 text-sm">
             <p>{entry.about}</p>

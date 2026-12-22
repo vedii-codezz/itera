@@ -1,13 +1,5 @@
 import { useEffect, useRef } from 'react'
-
-// The nearest line at or before `index`. Worked out from the run, so step back and seek agree.
-function activeLine(snapshots, index, count) {
-  for (let i = index; i >= 0; i--) {
-    const { line } = snapshots[i]
-    if (Number.isInteger(line) && line >= 0 && line < count) return line
-  }
-  return null
-}
+import { activeLine } from './activeLine.js'
 
 /**
  * @param {{lines: string[], snapshots: readonly {line?: number}[], index: number, bare?: boolean}} props
