@@ -1,0 +1,100 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeEach, expect, test } from 'vitest'
+import Navbar from './Navbar.jsx'
+
+let root
+let container
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  container = document.body.appendChild(document.createElement('div'))
+  root = null
+})
+afterEach(() => {
+  if (root) act(() => root.unmount())
+  container.remove()
+  document.documentElement.style.overflow = ''
+})
+
+// A new router each time: a MemoryRouter keeps the first address it was given.
+const draw = (path) => {
+  if (root) act(() => root.unmount())
+  root = createRoot(container)
+  act(() => root.render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>))
+}
+const nav = () => container.querySelector('nav[aria-label="Main"]')
+const menu = () => container.querySelector('button[aria-label="Menu"]')
+const sheet = () => document.querySelector('#nav-sheet')
+
+test('the four screens are in the Main nav, and exactly the current one is marked', () => {
+  draw('/race')
+  expect([...nav().querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+    ['Visualizer', '/visualizer'],
+    ['Race Mode', '/race'],
+    ['Library', '/library'],
+    ['Approach Sketch', '/sketch'],
+  ])
+  expect([...nav().querySelectorAll('[aria-current="page"]')].map((a) => a.textContent)).toEqual(['Race Mode'])
+})
+
+test('a Library entry page marks Library; an unknown address marks nothing', () => {
+  draw('/library/bubble')
+  expect(nav().querySelector('[aria-current="page"]').textContent).toBe('Library')
+  draw('/nope')
+  expect(nav().querySelector('[aria-current="page"]')).toBeNull()
+})
+
+test('Open lab is only on the Landing page', () => {
+  const lab = () => [...container.querySelectorAll('a')].filter((a) => a.textContent === 'Open lab')
+  draw('/home')
+  expect(lab().map((a) => a.getAttribute('href'))).toEqual(['/visualizer'])
+  draw('/visualizer')
+  expect(lab()).toEqual([])
+})
+
+test('the bar shrinks after 24px of scroll and returns at the top', () => {
+  draw('/visualizer')
+  const bar = () => container.querySelector('[data-scrolled], .pointer-events-auto')
+  const scrollTo = (y) => {
+    window.scrollY = y
+    act(() => window.dispatchEvent(new Event('scroll')))
+  }
+  scrollTo(24)
+  expect(bar().hasAttribute('data-scrolled')).toBe(false)
+  scrollTo(25)
+  expect(bar().hasAttribute('data-scrolled')).toBe(true)
+  scrollTo(0)
+  expect(bar().hasAttribute('data-scrolled')).toBe(false)
+})
+
+test('the menu sheet opens with the links and locks scroll; Esc closes it and unlocks', () => {
+  draw('/sketch')
+  expect(sheet()).toBeNull()
+  act(() => menu().click())
+  expect(menu().getAttribute('aria-expanded')).toBe('true')
+  expect(sheet().querySelector('nav[aria-label="Main"] [aria-current="page"]').textContent).toBe('Approach Sketch')
+  expect(document.documentElement.style.overflow).toBe('hidden')
+  act(() => sheet().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+  expect(sheet()).toBeNull()
+  expect(document.documentElement.style.overflow).toBe('')
+})
+
+test('choosing a link in the sheet closes it', () => {
+  draw('/visualizer')
+  act(() => menu().click())
+  act(() => sheet().querySelector('a[href="/race"]').click())
+  expect(sheet()).toBeNull()
+})
+
+test('Keys and Settings open their dialogs, from the sheet too', () => {
+  draw('/visualizer')
+  act(() => container.querySelector('button[aria-label="Keys"]').click())
+  expect(document.querySelector('dialog h2').textContent).toBe('Keys')
+  act(() => document.querySelector('dialog button').click()) // its Close
+  act(() => menu().click())
+  act(() => [...sheet().querySelectorAll('button')].find((b) => b.textContent === 'Settings').click())
+  expect(sheet()).toBeNull()
+  expect(document.querySelector('dialog h2').textContent).toBe('Settings')
+})
