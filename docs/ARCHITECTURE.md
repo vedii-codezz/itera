@@ -31,7 +31,7 @@ registry (AlgorithmEntry)  +  input (values, target)
 | Views | Render the current Snapshot | Compute or mutate algorithm state |
 
 - The whole run is generated before playback, so step back and restart are index changes.
-- At 48 values the longest run should be far below the cap. If the cap is hit: stop, keep what exists, show a notice (assumption).
+- At the 18-value limit (`LAB_LIMITS`) the longest run should be far below the cap. If the cap is hit: stop, keep what exists, show a notice (assumption).
 - **Race Mode**: one run per lane, one shared tick. Each lane shows `min(tick, lastIndex)`.
   - A tick is one Snapshot, not equal CPU time. Compare metrics, not just who finishes first; the UI should say so.
 - Adding an algorithm = one generator file + one registry entry + one test.
