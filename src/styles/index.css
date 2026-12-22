@@ -27,6 +27,7 @@
   --color-state-sorted: #9fd5c8; /* Mint fill: in its final place, found */
   --color-state-pivot: #a01f2d; /* Red fill: the pivot */
   --color-state-ink: #f1ede6; /* Milky: labels, outlines on Red, pointers */
+  --color-state-black: #0b0b0e; /* Black: text on a Mint fill */
 
   /* Self-hosted: see main.jsx. */
   --font-sans: 'Inter', system-ui, sans-serif;
