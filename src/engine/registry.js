@@ -1,9 +1,15 @@
 import { bubbleSort, bubbleSortPseudocode } from './algorithms/bubbleSort.js'
+import { bubbleSortCode } from './algorithms/bubbleSortCode.js'
 import { insertionSort, insertionSortPseudocode } from './algorithms/insertionSort.js'
+import { insertionSortCode } from './algorithms/insertionSortCode.js'
 import { mergeSort, mergeSortPseudocode } from './algorithms/mergeSort.js'
+import { mergeSortCode } from './algorithms/mergeSortCode.js'
 import { quickSort, quickSortPseudocode } from './algorithms/quickSort.js'
+import { quickSortCode } from './algorithms/quickSortCode.js'
 import { binarySearch, binarySearchPseudocode } from './algorithms/binarySearch.js'
+import { binarySearchCode } from './algorithms/binarySearchCode.js'
 import { kadane, kadanePseudocode } from './algorithms/kadane.js'
+import { kadaneCode } from './algorithms/kadaneCode.js'
 import { selectionSort, selectionSortPseudocode } from './algorithms/selectionSort.js'
 import { heapSort, heapSortPseudocode } from './algorithms/heapSort.js'
 import { countingSort, countingSortPseudocode } from './algorithms/countingSort.js'
@@ -31,6 +37,7 @@ export const algorithms = [
     inPlace: true,
     complexity: { best: 'O(n)', average: 'O(n^2)', worst: 'O(n^2)', space: 'O(1)' },
     pseudocode: bubbleSortPseudocode,
+    code: bubbleSortCode,
     metrics: ['comparisons', 'writes'],
     needsTarget: false,
     requiresSorted: false,
@@ -48,6 +55,7 @@ export const algorithms = [
     inPlace: true,
     complexity: { best: 'O(n)', average: 'O(n^2)', worst: 'O(n^2)', space: 'O(1)' },
     pseudocode: insertionSortPseudocode,
+    code: insertionSortCode,
     metrics: ['comparisons', 'writes'],
     needsTarget: false,
     requiresSorted: false,
@@ -65,6 +73,7 @@ export const algorithms = [
     inPlace: false,
     complexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)' },
     pseudocode: mergeSortPseudocode,
+    code: mergeSortCode,
     metrics: ['comparisons', 'writes'],
     needsTarget: false,
     requiresSorted: false,
@@ -82,6 +91,7 @@ export const algorithms = [
     inPlace: true,
     complexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n^2)', space: 'O(log n) average, O(n) worst case' },
     pseudocode: quickSortPseudocode,
+    code: quickSortCode,
     metrics: ['comparisons', 'writes'],
     needsTarget: false,
     requiresSorted: false,
@@ -97,6 +107,7 @@ export const algorithms = [
     avoidWhen: 'The data is unsorted and you only search once: a single pass is cheaper than sorting first.',
     complexity: { best: 'O(1)', average: 'O(log n)', worst: 'O(log n)', space: 'O(1)' },
     pseudocode: binarySearchPseudocode,
+    code: binarySearchCode,
     metrics: ['comparisons'],
     needsTarget: true,
     requiresSorted: true,
@@ -112,6 +123,7 @@ export const algorithms = [
     avoidWhen: 'The chosen values need not be next to each other, or every value is positive (the whole array wins).',
     complexity: { best: 'O(n)', average: 'O(n)', worst: 'O(n)', space: 'O(1)' },
     pseudocode: kadanePseudocode,
+    code: kadaneCode,
     metrics: ['comparisons', 'currentSum', 'bestSum'],
     needsTarget: false,
     requiresSorted: false,

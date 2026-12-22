@@ -142,8 +142,9 @@ Tests sit next to the source as `*.test.js(x)`; end-to-end specs are in `e2e/`.
 1. Write the generator in `src/engine/algorithms/` (`export function*`). Copy the shape of `bubbleSort.js`: a `pseudocode` string array, and each `yield` a Snapshot whose `line` indexes that array and whose `metrics` keys are listed in the entry.
 2. Add an `AlgorithmEntry` to `algorithms` in `registry.js`, in SPEC order.
 3. Add its id to `VISUALIZED` in `data/catalog.js` (`catalog.test.js` requires "visualized" to equal the registry) and a drawing to `data/algorithmSketches.js` (every algorithm needs one).
-4. Only if needed: a new metric name goes in `components/metricLabels.js`; an input that is not a plain array needs a kind in `data/structureInputs.js` and `input` on the entry.
-5. Tests: a generator test (its final Snapshot against a plain reference loop, as in `engine/reference.test.js`) and the id added to the order list in `registry.test.js`. Run `npm test`.
+4. Optional real code: a `code` map on the entry (`engine/algorithms/*Code.js`), one `{source, map}` for each language in `data/codeLanguages.js`; the Inspector shows a Code tab only when the entry has it. A new language is one item in `LANGUAGES` plus one key under each `code`; `engine/code.test.js` fails until every algorithm that has `code` has it.
+5. Only if needed: a new metric name goes in `components/metricLabels.js`; an input that is not a plain array needs a kind in `data/structureInputs.js` and `input` on the entry.
+6. Tests: a generator test (its final Snapshot against a plain reference loop, as in `engine/reference.test.js`) and the id added to the order list in `registry.test.js`. Run `npm test`.
 
 The Visualizer, Pseudocode Panel, Metrics Panel and playback need no change. Race Mode takes only the six comparison sorts in `RACER_IDS` (`raceSession.js`).
 

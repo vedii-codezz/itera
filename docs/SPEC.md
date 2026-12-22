@@ -10,6 +10,7 @@
 | Visualizer | Particle bars (solid SVG as fallback) with highlights and a one-line explanation per step |
 | Playback Controls | Reset, Back, Play/Pause/Replay, Next, timeline, speed 0.25x-4x; keys Space, Left, Right, R, E, Esc |
 | Pseudocode Panel | Current line highlighted, in sync with the step |
+| Code tab | Read-only real code for the six MVP algorithms in C++, C, Java, JavaScript and Python (a tab in the Inspector, next to Pseudocode). The same step marks the matching line; Copy; the chosen language is kept in `localStorage`. It is not a code editor and runs nothing |
 | Input Studio | 2 to 18 integers from -99 to 99, 8 presets, target value for Binary Search; also the "Edit input" dialog |
 | Metrics Panel | Live counts for the algorithm, then its worst-case time and extra space |
 | Race Mode | Sorting algorithms side by side on identical input |

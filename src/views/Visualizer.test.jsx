@@ -227,7 +227,11 @@ test('switching the inspector tab leaves the step where it is', () => {
   expect(position()).toMatch(/^2 /)
   expect(container.querySelector('#panel-Pseudocode').hidden).toBe(true)
   expect(container.querySelector('#panel-Overview').hidden).toBe(false)
-  act(() => void byText('Overview').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })))
+  // Bubble Sort has real code, so its tabs are Pseudocode, Code, Overview.
+  const left = (name) => act(() => void byText(name).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })))
+  left('Overview')
+  expect(container.querySelector('#panel-Code').hidden).toBe(false)
+  left('Code')
   expect(container.querySelector('#panel-Pseudocode').hidden).toBe(false)
   expect(position()).toMatch(/^2 /)
 })

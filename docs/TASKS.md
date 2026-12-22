@@ -22,6 +22,7 @@ Each task fits one sitting. Do milestones in order.
 - [x] SVG bars with highlight roles, negative values and `aux` values
 - [x] Playback Controls with keyboard shortcuts
 - [x] Pseudocode Panel synced to `line`
+- [x] Code tab: real code in five languages for the six MVP algorithms, with a line map to the pseudocode (`engine/*Code.js`, `engine/codeLine.js`, `components/CodePanel.jsx`)
 - [x] Metrics Panel and explanation text
 - [x] Assemble the Visualizer screen (top-bar nav and "Edit input" are in the app-shell and Input Studio tasks)
 - [x] Input Studio: parsing, validation, tests
