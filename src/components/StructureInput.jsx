@@ -4,7 +4,7 @@ import { structureInputs } from '../data/structureInputs.js'
 import MetallicButton from './MetallicButton.jsx'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
-const secondary = `inline-flex min-h-10 items-center justify-center rounded-lg border border-muted px-3 text-sm ${focusRing}`
+const secondary = `inline-flex min-h-11 items-center justify-center rounded-lg border border-muted px-3 text-sm ${focusRing}`
 const field = `w-full resize-y rounded-lg border border-muted bg-bg p-2 font-mono text-[14px] text-text aria-invalid:border-2 aria-invalid:border-text ${focusRing}`
 
 /**

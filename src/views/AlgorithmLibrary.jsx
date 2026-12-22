@@ -160,7 +160,7 @@ function Card({ entry, saved }) {
 }
 
 const back = (
-  <Link to="/library" className={`self-start underline underline-offset-4 ${focusRing}`}>
+  <Link to="/library" className={`inline-flex min-h-11 items-center self-start underline underline-offset-4 ${focusRing}`}>
     Back to the Algorithm Library
   </Link>
 )
@@ -209,7 +209,7 @@ function Study({ entry }) {
           <ul>
             {entry.prerequisites.map((id) => (
               <li key={id}>
-                <Link to={`/library/${id}`} className={`inline-flex min-h-8 items-center underline underline-offset-4 ${focusRing}`}>
+                <Link to={`/library/${id}`} className={`inline-flex min-h-11 items-center underline underline-offset-4 ${focusRing}`}>
                   {findEntry(id).name}
                 </Link>
               </li>

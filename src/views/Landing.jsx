@@ -168,7 +168,7 @@ export default function Landing() {
       </section>
 
       <footer className="relative z-10 flex flex-col gap-2 border-t border-deep bg-obsidian px-[6vw] py-4 text-sm text-silver">
-        <a href="https://github.com/vedii-codezz/itera" className={ring}>
+        <a href="https://github.com/vedii-codezz/itera" className={`inline-flex min-h-11 items-center self-start ${ring}`}>
           GitHub
         </a>
         {/* TODO: author and license */}

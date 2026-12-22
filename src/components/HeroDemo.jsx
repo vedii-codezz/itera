@@ -123,7 +123,7 @@ export default function HeroDemo({ reducedMotion, startDelay }) {
         </div>
         <div role="group" aria-label="Demo" className="flex flex-wrap gap-2">
           {DEMOS.map((d) => (
-            <button key={d.id} type="button" aria-pressed={d.id === id} onClick={() => choose(d.id)} className={`min-h-10 rounded-full border px-3 text-sm ${ring} ${d.id === id ? 'border-mint bg-deep text-ivory' : 'border-deep text-silver'}`}>
+            <button key={d.id} type="button" aria-pressed={d.id === id} onClick={() => choose(d.id)} className={`min-h-11 rounded-full border px-3 text-sm ${ring} ${d.id === id ? 'border-mint bg-deep text-ivory' : 'border-deep text-silver'}`}>
               {d.label}
             </button>
           ))}
