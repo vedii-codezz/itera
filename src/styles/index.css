@@ -179,6 +179,11 @@ h1.hero-title {
 .explore:focus-visible {
   background-size: 100% 1px;
 }
+@media (prefers-reduced-motion: reduce) {
+  .explore {
+    transition: none;
+  }
+}
 
 /* Still pictures and plain words, for when particles cannot be drawn. Kept for screen readers. */
 .particle-fallback {
